@@ -1,0 +1,220 @@
+# The site's whole delivery pipeline.
+#
+# Every branch: lint, format, type check and build, then build the arm64 image and scan it.
+# main only: build arm64 and amd64, push to GHCR by digest, scan that exact digest again,
+# sign it and attach an SBOM with cosign keyless (GitHub OIDC, no stored keys), then commit
+# the new digest to deploy/apps/site. Argo CD is the only thing that deploys.
+name: web
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/web.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: web-${{ github.ref }}
+  # Never cancel a main run halfway through publishing or committing a deploy.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  IMAGE: ghcr.io/nupurshaha/nupurshahalabs-web
+  TRIVY_IMAGE: aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+  # Fail on HIGH or CRITICAL findings that have a fix available.
+  TRIVY_ARGS: --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress --scanners vuln
+
+jobs:
+  check:
+    name: Lint, typecheck and build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: apps/web/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run check
+      - name: Build
+        run: npm run build
+        env:
+          GIT_SHA: ${{ github.sha }}
+
+  scan:
+    name: Build and scan image
+    needs: check
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build arm64 image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/web
+          platforms: linux/arm64
+          outputs: type=docker,dest=${{ runner.temp }}/image.tar
+          tags: web:scan
+          build-args: GIT_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Cache Trivy database
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/trivy-cache
+          key: trivy-db-${{ github.run_id }}
+          restore-keys: trivy-db-
+      - name: Trivy scan
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy-cache"
+          docker run --rm \
+            -v "$RUNNER_TEMP/image.tar:/image.tar:ro" \
+            -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
+            "$TRIVY_IMAGE" image --input /image.tar $TRIVY_ARGS
+
+  publish:
+    name: Publish, scan, sign
+    needs: scan
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # keyless signing with the workflow's OIDC identity
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: meta
+        name: Image tag and build time
+        run: |
+          echo "tag=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+          echo "time=$(git log -1 --format=%cI)" >> "$GITHUB_OUTPUT"
+      # The runtime stage runs apk upgrade, so the amd64 half needs emulation on this arm64 runner.
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: amd64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        name: Build and push arm64 and amd64
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/web
+          platforms: linux/arm64,linux/amd64
+          push: true
+          tags: ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+            BUILD_TIME=${{ steps.meta.outputs.time }}
+          provenance: false
+          sbom: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Cache Trivy database
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/trivy-cache
+          key: trivy-db-${{ github.run_id }}
+          restore-keys: trivy-db-
+      # Scan the exact digest that will be signed, for both platforms. Nothing unscanned is signed,
+      # and the cluster only admits signed images.
+      - name: Trivy scan of the pushed digest
+        env:
+          REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy-cache"
+          for platform in linux/arm64 linux/amd64; do
+            docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD \
+              -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
+              "$TRIVY_IMAGE" image --platform "$platform" $TRIVY_ARGS "$REF"
+          done
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6
+      # Legacy signature format: the admission controller (policy-controller 0.13) reads it.
+      # See docs/adr/0002-image-admission.md.
+      - name: Sign
+        env:
+          REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+        run: cosign sign --yes --new-bundle-format=false --use-signing-config=false "$REF"
+      - name: SBOM (Syft, SPDX)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          format: spdx-json
+          output-file: ${{ runner.temp }}/sbom.spdx.json
+          artifact-name: sbom-${{ steps.meta.outputs.tag }}.spdx.json
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Attach SBOM as a signed attestation
+        env:
+          REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+        run: >-
+          cosign attest --yes --new-bundle-format=false --use-signing-config=false
+          --type spdxjson --predicate "$RUNNER_TEMP/sbom.spdx.json" "$REF"
+      - name: Verify signature
+        env:
+          REF: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+        run: >-
+          cosign verify --new-bundle-format=false
+          --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          --certificate-identity "https://github.com/${GITHUB_REPOSITORY}/.github/workflows/web.yml@refs/heads/main"
+          "$REF" > /dev/null
+
+  deploy:
+    name: Commit the new digest
+    needs: publish
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    permissions:
+      contents: write # one commit to deploy/; pushes made with this token start no workflows
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Update deploy/apps/site
+        env:
+          TAG: ${{ needs.publish.outputs.tag }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
+        run: |
+          file=deploy/apps/site/kustomization.yaml
+          sed -i -E "s|^( +newTag: ).*|\1${TAG}|; s|^( +digest: ).*|\1${DIGEST}|" "$file"
+          git diff --exit-code --quiet "$file" && { echo "Digest unchanged"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "deploy(site): ${TAG}" -m "Image ${IMAGE}@${DIGEST}, built, scanned and signed from ${GITHUB_SHA}." "$file"
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1

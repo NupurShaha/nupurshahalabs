@@ -1,0 +1,20 @@
+# The site namespace: the Astro build served by unprivileged nginx.
+# CI rewrites newTag and digest on every release from main. Do not edit them by hand;
+# to roll back, revert the deploy commit (docs/runbooks/deploy-and-rollback.md).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: site
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: nupurshahalabs
+resources:
+  - namespace.yaml
+  - quota.yaml
+  - networkpolicy.yaml
+  - deployment.yaml
+  - service.yaml
+  - pdb.yaml
+images:
+  - name: ghcr.io/nupurshaha/nupurshahalabs-web
+    newTag: sha-pending
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000

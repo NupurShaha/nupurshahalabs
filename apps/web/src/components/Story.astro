@@ -45,9 +45,13 @@ const scene = buildScene({
 });
 
 const insideHref = site.features.liveConsole ? "#inside" : "/platform";
-const terminals = Object.fromEntries(chapters.map((c) => [c.data.order, c.data.terminal]));
+// Terminal lines may say {domain}; it comes from site.config.ts, so a new domain is one edit.
+const withDomain = (lines: string[]) => lines.map((l) => l.replaceAll("{domain}", site.domain));
+const terminals = Object.fromEntries(
+  chapters.map((c) => [c.data.order, withDomain(c.data.terminal)]),
+);
 const healthFallback = JSON.stringify({ status: "ok" });
-const finalLines = (chapters.at(-1)?.data.terminal ?? []).map((l) =>
+const finalLines = withDomain(chapters.at(-1)?.data.terminal ?? []).map((l) =>
   l.replace("{health}", healthFallback),
 );
 const storyData = JSON.stringify({
