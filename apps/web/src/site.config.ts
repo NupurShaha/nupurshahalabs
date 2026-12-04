@@ -43,7 +43,7 @@ export interface SiteConfig {
   nav: NavLink[];
   primaryCta: { label: string; shortLabel: string };
   footer: {
-    /** {sha} is the short commit, {date} the build date. Phase 4 changes this to name Argo CD and signing once true. */
+    /** {sha} is the short commit, {date} the build date (optional). Keep it to what the pipeline really does. */
     provenance: string;
   };
   features: {
@@ -96,7 +96,7 @@ export const site: SiteConfig = {
   ],
   primaryCta: { label: "Book a free 30-minute call", shortLabel: "Book a call" },
   footer: {
-    provenance: "Built from {sha} on {date}",
+    provenance: "Deployed from {sha} via Argo CD, image signed",
   },
   features: {
     liveConsole: true,
