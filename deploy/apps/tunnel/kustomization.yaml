@@ -11,5 +11,5 @@ resources:
   - namespace.yaml
   - quota.yaml
   - networkpolicy.yaml
-  # - sealedsecret.yaml  (added once the tunnel token is sealed)
+  - sealedsecret.yaml
   - deployment.yaml

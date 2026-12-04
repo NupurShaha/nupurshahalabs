@@ -14,13 +14,13 @@ In the tunnel's Public Hostname tab, each hostname points to the site Service:
 The token is a SealedSecret, which only the cluster's sealed-secrets controller can decrypt, so
 it is safe in Git. Needs `kubeseal` and the controller's public certificate.
 
+Fetch the controller's public certificate (it can only encrypt), then run the script. It reads
+the token without echoing it and writes `deploy/apps/tunnel/sealedsecret.yaml`. You can paste
+the whole `cloudflared ... --token ...` command from the dashboard.
+
 ```bash
-kubeseal --fetch-cert --controller-namespace kube-system --controller-name sealed-secrets > /tmp/sealed-secrets.pem
-read -s TOKEN   # paste the tunnel token; it is not echoed or saved in shell history
-kubectl create secret generic cloudflared-token -n tunnel --from-literal=token="$TOKEN" \
-  --dry-run=client -o yaml \
-  | kubeseal --cert /tmp/sealed-secrets.pem -o yaml > deploy/apps/tunnel/sealedsecret.yaml
-unset TOKEN
+kubectl get --raw /api/v1/namespaces/kube-system/services/http:sealed-secrets:8080/proxy/v1/cert.pem > /tmp/sealed-secrets.pem
+scripts/seal-tunnel-token.sh /tmp/sealed-secrets.pem
 ```
 
 Commit the file. To rotate, refresh the token in the dashboard and repeat. cloudflared reads the
