@@ -1,0 +1,117 @@
+/**
+ * Everything about the brand, contact details and feature switches lives here.
+ * Components read from this file and never hard-code these values.
+ * Page and section copy lives in src/content/.
+ */
+
+export interface NavLink {
+  label: string;
+  href: string;
+}
+
+export interface SiteConfig {
+  /** Shown in the header, page titles and structured data. */
+  name: string;
+  /** Bare domain, no protocol. Used for canonical URLs and the sitemap. */
+  domain: string;
+  /** One-line description used as the default meta description. */
+  description: string;
+  /** Short role line used in structured data and the OG image. */
+  jobTitle: string;
+  locale: string;
+  location: { city: string; region: string; country: string; countryCode: string };
+  contact: {
+    email: string;
+    /** Empty until a booking tool exists. The "Book a call" button then falls back to email. */
+    bookingUrl: string;
+    linkedinUrl: string;
+    githubUrl: string;
+    /** Empty hides the Status link in the footer. */
+    statusUrl: string;
+    /** Subject line used by mailto links. */
+    emailSubject: string;
+  };
+  hours: {
+    /** Short line used in the header area of the contact band and the contact page. */
+    summary: string;
+    replyTime: string;
+    /** Availability sentence. Keep the [[AVAILABILITY]] marker until the owner gives the wording. */
+    availability: string;
+  };
+  credentials: string[];
+  pricing: string;
+  nav: NavLink[];
+  primaryCta: { label: string; shortLabel: string };
+  footer: {
+    /** {sha} is the short commit, {date} the build date. Phase 4 changes this to name Argo CD and signing once true. */
+    provenance: string;
+  };
+  features: {
+    /** Live, read-only cluster console on the home page (phase 5). */
+    liveConsole: boolean;
+    /** The "Delete a demo pod" button inside the console (phase 5). */
+    chaosButton: boolean;
+  };
+}
+
+export const site: SiteConfig = {
+  name: "Nupur Shaha",
+  domain: "nupurshahalabs.work",
+  description:
+    "DevOps, SRE and cloud consultant. I build and run the cloud your product depends on: Kubernetes, CI/CD and GitOps, observability, security and cost, on AWS and GCP.",
+  jobTitle: "DevOps and Site Reliability Engineering Consultant",
+  locale: "en_US",
+  location: { city: "Pune", region: "Maharashtra", country: "India", countryCode: "IN" },
+  contact: {
+    email: "shahns079@gmail.com",
+    bookingUrl: "",
+    linkedinUrl: "",
+    githubUrl: "https://github.com/NupurShaha",
+    statusUrl: "",
+    emailSubject: "Free 30-minute call",
+  },
+  hours: {
+    summary: "Based in Pune, working in IST, with US hours available.",
+    replyTime: "I usually reply within one working day.",
+    availability: "[[AVAILABILITY]]",
+  },
+  credentials: [
+    "Google Cloud Professional Cloud Architect",
+    "Google Cloud Associate Cloud Engineer",
+    "6+ years running production",
+  ],
+  pricing: "Pricing on request. Every engagement starts with a free 30-minute call.",
+  nav: [
+    { label: "Services", href: "/#services" },
+    { label: "How it's built", href: "/#build" },
+    { label: "Work", href: "/work" },
+    { label: "Live platform", href: "/platform" },
+    { label: "Ways to work", href: "/#ways" },
+    { label: "Contact", href: "/contact" },
+  ],
+  primaryCta: { label: "Book a free 30-minute call", shortLabel: "Book a call" },
+  footer: {
+    provenance: "Built from {sha} on {date}",
+  },
+  features: {
+    liveConsole: false,
+    chaosButton: false,
+  },
+};
+
+/** Where "Book a call" goes: the booking tool if set, otherwise an email. */
+export function bookingHref(config: SiteConfig = site): string {
+  if (config.contact.bookingUrl) return config.contact.bookingUrl;
+  return mailtoHref(config.contact.emailSubject, config);
+}
+
+export function mailtoHref(subject: string, config: SiteConfig = site): string {
+  return `mailto:${config.contact.email}?subject=${encodeURIComponent(subject)}`;
+}
+
+/** True when a value still holds an owner placeholder such as [[METRIC]]. */
+export function isPlaceholder(value: string): boolean {
+  return /\[\[[^\]]+\]\]/.test(value);
+}
+
+export const siteUrl = `https://${site.domain}`;

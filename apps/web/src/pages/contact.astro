@@ -1,0 +1,106 @@
+---
+import { render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import { getPage, str } from "../lib/content";
+import { bookingHref, mailtoHref, site } from "../site.config";
+
+const page = await getPage("contact");
+const { Content } = await render(page);
+const elsewhere = [
+  { label: "GitHub", href: site.contact.githubUrl },
+  { label: "LinkedIn", href: site.contact.linkedinUrl },
+].filter((l) => l.href);
+---
+
+<Base title={page.data.title} description={page.data.description} ogImage="contact">
+  <section class="wrap contact">
+    <div>
+      <h1>{page.data.heading}</h1>
+      {page.data.lede && <p class="lede">{page.data.lede}</p>}
+      <div class="row">
+        <a class="btn primary" href={bookingHref()}>
+          {str(page, "bookCta")}
+        </a>
+        <a class="btn" href={mailtoHref(str(page, "briefSubject"))}>
+          {str(page, "briefCta")}
+        </a>
+      </div>
+      <p class="hours">
+        {site.hours.summary} {site.hours.replyTime}
+      </p>
+    </div>
+    <aside>
+      <h2>{str(page, "briefHeading")}</h2>
+      <div class="prose">
+        <Content />
+      </div>
+      <dl>
+        <div>
+          <dt>{str(page, "emailLabel")}</dt>
+          <dd>
+            <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+          </dd>
+        </div>
+        {elsewhere.length > 0 && (
+          <div>
+            <dt>{str(page, "elsewhereLabel")}</dt>
+            <dd>
+              {elsewhere.map((l, i) => (
+                <>
+                  {i > 0 && ", "}
+                  <a href={l.href} rel="noopener" target="_blank">
+                    {l.label}
+                  </a>
+                </>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </aside>
+  </section>
+</Base>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 4vw;
+    padding-block: clamp(48px, 9vh, 110px);
+  }
+  .hours {
+    margin-top: 28px;
+    color: var(--mut);
+    font-size: var(--fs-small);
+  }
+  aside {
+    border: 1px solid var(--ink);
+    border-radius: var(--r-card);
+    padding: 28px;
+    align-self: start;
+  }
+  aside h2 {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  dl {
+    margin: 24px 0 0;
+    display: grid;
+    gap: 14px;
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+  dt {
+    font-size: var(--fs-note);
+    color: var(--mut);
+  }
+  dd {
+    margin: 0;
+    word-break: break-word;
+  }
+  @media (max-width: 900px) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
