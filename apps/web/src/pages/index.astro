@@ -1,127 +1,49 @@
 ---
 /**
- * Home, phase 2: every section renders as plain HTML from the content collections.
- * Phase 3 adds the scroll story, the drawings and the console on top of this markup,
- * and this version stays as the no-JS fallback.
+ * Home: the approved scroll prototype (docs/redesign/prototype) built from content and config.
+ * Order: story, live console, services, ways to work, selected work, FAQ, contact.
+ * Every section renders as plain HTML first; the islands add motion and data on top.
  */
 import CaseStudyCard from "../components/CaseStudyCard.astro";
+import Console from "../components/Console.astro";
 import ContactBand from "../components/ContactBand.astro";
+import LiveConfig from "../components/LiveConfig.astro";
+import ServiceStack from "../components/ServiceStack.astro";
+import Story from "../components/Story.astro";
 import Base from "../layouts/Base.astro";
-import {
-  getCaseStudies,
-  getChapters,
-  getFaq,
-  getPage,
-  getServices,
-  getWaysToWork,
-  str,
-} from "../lib/content";
-import { bookingHref, site } from "../site.config";
+import { getCaseStudies, getFaq, getPage, getWaysToWork, str } from "../lib/content";
+import { site } from "../site.config";
 
-const [page, workPage, chapters, services, studies, ways, faq] = await Promise.all([
+const [page, workPage, studies, ways, faq] = await Promise.all([
   getPage("home"),
   getPage("work"),
-  getChapters(),
-  getServices(),
   getCaseStudies(),
   getWaysToWork(),
   getFaq(),
 ]);
-const serviceTitle = new Map(services.map((s) => [s.id, s.data.title]));
-for (const ch of chapters) {
-  for (const id of ch.data.services) {
-    if (!serviceTitle.has(id))
-      throw new Error(`Chapter "${ch.id}" links to unknown service "${id}"`);
-  }
-}
-const pad = (n: number) => String(n).padStart(2, "0");
-const insideHref = site.features.liveConsole ? "#inside" : "/platform";
-/** Proof links into the console fall back to /platform until the console is switched on. */
-const proofHref = (href: string) =>
-  href.startsWith("/#inside") && !site.features.liveConsole ? "/platform" : href;
 ---
 
 <Base description={page.data.description}>
-  <section class="wrap intro" aria-labelledby="intro-title">
-    <h1 id="intro-title">{page.data.heading}</h1>
-    {page.data.lede && <p class="lede">{page.data.lede}</p>}
-    <div class="row">
-      <a class="btn primary" href={bookingHref()}>
-        {site.primaryCta.label}
-      </a>
-      <a class="btn" href="#services">
-        {str(page, "secondaryCta")}
-      </a>
-    </div>
-    <p class="creds">{str(page, "credentials")}</p>
-  </section>
+  <LiveConfig />
+  <Story />
 
-  <section class="wrap story" id="build" aria-labelledby="build-title">
-    <h2 id="build-title" class="visually-hidden">
-      {str(page, "storyHeading")}
-    </h2>
-    <ol class="chapters">
-      {chapters.map((ch) => (
-        <li class="ch">
-          <span class="num">{pad(ch.data.order)}</span>
-          <h3>{ch.data.title}</h3>
-          <p>{ch.data.body}</p>
-          {ch.data.live && (
-            <>
-              <p class="note">{str(page, "liveNote")}</p>
-              <div class="row">
-                <a class="btn primary" href={insideHref}>
-                  {str(page, "liveCta")}
-                </a>
-                <a class="btn" href="#contact">
-                  {site.primaryCta.shortLabel}
-                </a>
-              </div>
-            </>
-          )}
-          {ch.data.services.length > 0 && (
-            <ul class="pills">
-              {ch.data.services.map((id) => (
-                <li>
-                  <a class="pill" href={`#svc-${id}`}>
-                    {serviceTitle.get(id)}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </li>
-      ))}
-    </ol>
-  </section>
+  {site.features.liveConsole && <Console />}
 
-  <section class="band" id="services" aria-labelledby="services-title">
+  <ServiceStack />
+
+  <section class="band ways-band" id="ways" aria-labelledby="ways-title">
     <div class="wrap">
-      <h2 id="services-title">{str(page, "servicesHeading")}</h2>
-      <p class="sub">{str(page, "servicesLede")}</p>
-      <ol class="services">
-        {services.map((s, i) => (
-          <li class="svc" id={`svc-${s.id}`}>
-            <span class="num">
-              {pad(i + 1)} / {pad(services.length)}
-            </span>
-            <h3>{s.data.title}</h3>
-            <p class="pitch">{s.data.pitch}</p>
-            <ul class="bullets">
-              {s.data.bullets.map((b) => (
-                <li>{b}</li>
-              ))}
-            </ul>
-            <div class="meta">
-              <span>
-                <b>{str(page, "timelineLabel")}</b>
-                {s.data.timeline}
-              </span>
-              <a href={proofHref(s.data.proof.href)}>{s.data.proof.label}</a>
-            </div>
-          </li>
+      <h2 id="ways-title">{str(page, "waysHeading")}</h2>
+      <div class="ways">
+        {ways.map((w) => (
+          <div>
+            <small>{w.data.label}</small>
+            <h3>{w.data.title}</h3>
+            <p>{w.data.body}</p>
+          </div>
         ))}
-      </ol>
+      </div>
+      <p class="after">{site.pricing}</p>
     </div>
   </section>
 
@@ -136,22 +58,6 @@ const proofHref = (href: string) =>
       <p class="after">
         <a href="/work">{str(page, "workCta")}</a>
       </p>
-    </div>
-  </section>
-
-  <section class="band" id="ways" aria-labelledby="ways-title">
-    <div class="wrap">
-      <h2 id="ways-title">{str(page, "waysHeading")}</h2>
-      <div class="ways">
-        {ways.map((w) => (
-          <div>
-            <small>{w.data.label}</small>
-            <h3>{w.data.title}</h3>
-            <p>{w.data.body}</p>
-          </div>
-        ))}
-      </div>
-      <p class="after">{site.pricing}</p>
     </div>
   </section>
 
@@ -173,104 +79,8 @@ const proofHref = (href: string) =>
 </Base>
 
 <style>
-  .intro {
-    padding-block: clamp(48px, 9vh, 110px) 40px;
-  }
-  .intro .lede {
-    max-width: 34em;
-  }
-  .creds {
-    margin: 30px 0 0;
-    color: var(--mut);
-    font-size: var(--fs-small);
-    max-width: 34em;
-  }
-  .chapters {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 clamp(56px, 8vw, 110px);
-    display: grid;
-    gap: 56px;
-    max-width: 40em;
-  }
-  .ch h3 {
-    font-size: var(--fs-h2-chapter);
-    line-height: 1.08;
-    letter-spacing: -0.02em;
-    margin: 6px 0 16px;
-  }
-  .ch p {
-    max-width: 31em;
-  }
-  .ch .num,
-  .svc .num {
-    font-size: var(--fs-note);
-    color: var(--mut);
-  }
-  .services {
-    list-style: none;
-    padding: 0;
-    margin: 36px 0 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-    gap: 20px;
-  }
-  .svc {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--ink);
-    border-radius: var(--r-card);
-    padding: 24px;
-  }
-  .svc h3 {
-    font-size: clamp(22px, 2vw, 26px);
-    margin: 10px 0;
-  }
-  .pitch {
-    color: var(--mut);
-    margin: 0 0 18px;
-  }
-  .bullets {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 18px;
-    display: grid;
-    gap: 10px;
-    font-size: var(--fs-small);
-    line-height: 1.45;
-  }
-  .bullets li {
-    display: grid;
-    grid-template-columns: 12px minmax(0, 1fr);
-    gap: 12px;
-  }
-  .bullets li::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    margin-top: 8px;
-    background: var(--ink);
-    transform: rotate(45deg);
-  }
-  .meta {
-    margin-top: auto;
-    padding-top: 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: 12px 16px;
+  .ways-band {
     border-top: 1px solid var(--line);
-    font-size: 14px;
-  }
-  .meta b {
-    display: block;
-    font-size: 12px;
-    color: var(--mut);
-    font-weight: 500;
-  }
-  .meta a {
-    font-weight: 600;
   }
   .grid {
     display: grid;

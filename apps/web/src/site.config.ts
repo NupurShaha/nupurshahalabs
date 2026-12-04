@@ -47,10 +47,15 @@ export interface SiteConfig {
     provenance: string;
   };
   features: {
-    /** Live, read-only cluster console on the home page (phase 5). */
+    /** Read-only cluster console on the home page. Runs on sample data until liveData is "auto". */
     liveConsole: boolean;
-    /** The "Delete a demo pod" button inside the console (phase 5). */
+    /** The "Delete a demo pod" button inside the console. */
     chaosButton: boolean;
+    /**
+     * Where console numbers come from. "mock": labelled sample data (until the gateway exists).
+     * "auto": the live gateway, then the last snapshot, then sample data.
+     */
+    liveData: "mock" | "auto";
   };
 }
 
@@ -85,7 +90,7 @@ export const site: SiteConfig = {
     { label: "Services", href: "/#services" },
     { label: "How it's built", href: "/#build" },
     { label: "Work", href: "/work" },
-    { label: "Live platform", href: "/platform" },
+    { label: "Live platform", href: "/#inside" },
     { label: "Ways to work", href: "/#ways" },
     { label: "Contact", href: "/contact" },
   ],
@@ -94,8 +99,9 @@ export const site: SiteConfig = {
     provenance: "Built from {sha} on {date}",
   },
   features: {
-    liveConsole: false,
-    chaosButton: false,
+    liveConsole: true,
+    chaosButton: true,
+    liveData: "mock",
   },
 };
 
