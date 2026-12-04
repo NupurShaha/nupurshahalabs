@@ -16,5 +16,5 @@ resources:
   - pdb.yaml
 images:
   - name: ghcr.io/nupurshaha/nupurshahalabs-web
-    newTag: sha-pending
-    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+    newTag: sha-c6ac118fc8ed
+    digest: sha256:456976f87e88f4e0458dd8f84cb7024bdb9f344cdac27abef61d4a214ea188e7
