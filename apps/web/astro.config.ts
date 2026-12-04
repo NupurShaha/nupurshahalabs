@@ -20,6 +20,8 @@ export default defineConfig({
   trailingSlash: "never",
   build: { format: "file" },
   integrations: [sitemap()],
+  // Never inline scripts into the HTML: the CSP allows only script-src 'self'.
+  vite: { build: { assetsInlineLimit: 0 } },
   fonts: [
     {
       provider: fontProviders.local(),

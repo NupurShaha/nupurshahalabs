@@ -7,6 +7,13 @@ bullets:
   - A cutover runbook, then a quiet first week
 timeline: 2 to 8 weeks
 proof: { label: Watch stage 1 of the build, href: "/#build" }
+# Words inside the animated drawing on the card.
+drawingLabels:
+  oldHost: "Old host"
+  zone: "AWS landing zone"
+  web: "web"
+  workers: "workers"
+  database: "database"
 drawing: migration
 order: 1
 ---

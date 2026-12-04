@@ -7,6 +7,12 @@ bullets:
   - Evidence ready for SOC 2 and ISO 27001
 timeline: 2 to 6 weeks
 proof: { label: How this site stays locked down, href: "/platform" }
+# Words inside the animated drawing on the card.
+drawingLabels:
+  left: "Internet"
+  right: "Your cluster"
+  caption: "WAF, rate limits, signed images"
+  blocked: "Blocked"
 drawing: security
 order: 8
 ---

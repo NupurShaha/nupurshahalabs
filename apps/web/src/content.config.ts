@@ -36,6 +36,8 @@ const services = defineCollection({
     timeline: text,
     proof: link,
     drawing: z.enum(drawingKeys),
+    /** Words inside the card's animated drawing (see src/lib/drawings.ts for the keys). */
+    drawingLabels: z.record(z.string(), text).default({}),
     order: z.number().int(),
   }),
 });
@@ -112,6 +114,36 @@ const pages = defineCollection({
   }),
 });
 
+/** Template strings: text that may hold {name} markers filled in at runtime. */
+const lines = z.array(z.string().refine(noDashes, { message: "Use no em or en dashes in copy." }));
+
+/** Copy for the read-only console (#inside). One entry, id "console". */
+const consoleCopy = defineCollection({
+  loader: file("./src/content/console.yaml"),
+  schema: z.object({
+    heading: text,
+    lede: text,
+    sourceNotes: z.object({ mock: text, snapshot: text, live: text }),
+    status: z.object({ mock: text, snapshot: text, live: text, synced: text, loading: text }),
+    tabs: z.object({ cluster: text, delivery: text, traffic: text, data: text, terminal: text }),
+    tabsLabel: text,
+    strings: z.record(z.string(), text),
+    terminal: z.object({
+      greeting: lines,
+      help: lines,
+      whoami: lines,
+      forbidden: lines,
+      unknown: text,
+      paused: lines,
+    }),
+    safety: z
+      .array(
+        z.object({ icon: z.enum(["lock", "fields", "edge", "shield"]), title: text, body: text }),
+      )
+      .length(4),
+  }),
+});
+
 export const collections = {
   services,
   "case-studies": caseStudies,
@@ -119,4 +151,5 @@ export const collections = {
   faq,
   chapters,
   pages,
+  console: consoleCopy,
 };

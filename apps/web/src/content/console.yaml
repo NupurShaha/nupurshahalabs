@@ -1,0 +1,160 @@
+# Copy for the read-only console on the home page (#inside).
+# {name} markers are filled in by the console script. Keep every key: the build checks them.
+console:
+  heading: Look inside the running platform.
+  lede: >-
+    This is a read-only window into the cluster that served this page. Click around, run a
+    command, or break something on purpose.
+  sourceNotes:
+    mock: >-
+      Sample data for now. Once the read-only gateway is running, this window fills from the
+      cluster every few seconds.
+    snapshot: The live feed is paused. You are looking at a snapshot taken {time}.
+    live: Filled from the cluster through a read-only gateway, refreshed every few seconds.
+  status:
+    mock: Sample data, read-only
+    snapshot: Snapshot, read-only
+    live: Live, read-only
+    synced: synced {time}
+    loading: connecting
+  tabs:
+    cluster: Cluster
+    delivery: Delivery
+    traffic: Traffic
+    data: Database
+    terminal: Terminal
+  tabsLabel: Platform views
+  strings:
+    sampleBadge: Sample data
+    noScript: >-
+      The console needs JavaScript. The platform page describes everything it shows.
+    # Cluster
+    kpiNodes: node ready, arm64
+    kpiNodesValue: "{ready} of {total}"
+    kpiPods: pods ready
+    kpiCpu: CPU cores in use
+    kpiMem: memory in use
+    ofValue: "{used} of {total}"
+    memValue: "{used} of {total} GB"
+    podLabel: "{name}, {phase}"
+    detailNamespace: Namespace
+    detailNode: Node
+    detailAge: Age
+    detailRestarts: Restarts
+    detailImage: Image
+    detailCpu: CPU {used}m of {req}m requested
+    detailMem: Memory {used} Mi of {lim} Mi limit
+    eventsLabel: Recent cluster events
+    chaosButton: Delete a demo pod
+    chaosBusy: Deleting a pod
+    chaosWait: Next run in {time}
+    chaosNote: >-
+      Runs only in the isolated sandbox namespace. One run every 10 minutes for the whole site.
+    chaosDone: Kubernetes replaced the pod in {seconds} seconds. The new one is yellow.
+    chaosRefused: Someone ran this a moment ago. The next run opens in {time}.
+    # Delivery
+    kpiLastDeploy: last deploy
+    kpiDeploys: deploys in 30 days
+    kpiMedian: median commit to live
+    kpiMedianValue: "{min} min"
+    kpiBlocked: builds blocked by the scan
+    argoLine: "Argo CD {app}: {sync}, {health} at {revision}"
+    signedLine: Image signed with cosign, verified
+    sbomLine: "SBOM: {packages} packages, {high} high or critical"
+    runsCommit: Commit
+    runsChange: Change
+    runsPipeline: Pipeline
+    runsTook: Took
+    runsResult: Result
+    runsTookValue: "{min} min"
+    runOk: Live
+    runBlocked: Blocked at scan
+    runOkLabel: All four stages passed
+    runBlockedLabel: Stopped at the scan stage
+    legendBuild: Build arm64
+    legendScan: Trivy scan
+    legendSign: Sign and push
+    legendSync: Argo CD sync
+    # Traffic
+    kpiP95: p95 latency
+    kpiP99: p99 latency
+    kpiRpm: requests per minute
+    kpiErr: 5xx errors, last hour
+    msValue: "{ms} ms"
+    pctValue: "{pct}%"
+    rpmHeading: Requests per minute, last 30 minutes
+    rpmUnit: per min
+    budgetHeading: Error budget, 30 days
+    budgetNote: >-
+      Target is {slo}% availability over 30 days. {used} of {total} budget minutes used, {left}%
+      left.
+    logHeading: Live request log
+    logNote: >-
+      IPs and user agents are dropped at the gateway. Only method, path, status, time and edge
+      city are shown.
+    chartStart: 30 min ago
+    chartEnd: "now, {value} {unit}"
+    # Database
+    kpiPool: pooled connections busy
+    kpiTps: transactions per second
+    kpiHit: cache hit ratio
+    kpiSize: database size
+    sizeValue: "{mb} MB"
+    poolHeading: Connections, PostgreSQL 16 via PgBouncer
+    poolNote: >-
+      {busy} busy (black), {idle} idle (grey), {free} free. Up to 100 app connections share this
+      pool of {size}.
+    tpsHeading: Transactions per second
+    tpsUnit: per s
+    queriesHeading: Slowest query shapes, last hour
+    queryShape: Query shape
+    queryMean: Mean
+    queryCalls: Calls
+    queriesNote: >-
+      Values are normalized by pg_stat_statements, so no real parameters ever leave the database.
+    # Terminal
+    terminalPlaceholder: type help, or pick a command below
+    terminalInputLabel: Command
+    terminalChipsLabel: Commands you can run
+  terminal:
+    greeting:
+      - Connected to the read-only gateway as visitor.
+      - Type help, or pick a command below.
+    help:
+      - "Commands you can run here:"
+      - "{commands}"
+      - ""
+      - Anything that changes the cluster is refused. To break something
+      - safely, use "Delete a demo pod" on the Cluster tab.
+    whoami:
+      - visitor
+      - Read-only and rate limited. Commands read cached data from the gateway,
+      - never the Kubernetes API directly.
+    forbidden:
+      - "Error from server (Forbidden): visitors can get, list and watch, nothing else."
+      - To break something safely, use "Delete a demo pod" on the Cluster tab.
+    unknown: "{cmd}: not available. This console runs a fixed list of read-only commands. Type help."
+    paused:
+      - The live feed is paused, so the terminal is offline for now.
+      - The other tabs show the last snapshot.
+  safety:
+    - icon: lock
+      title: One door, read-only
+      body: >-
+        A small Go gateway is the only thing this page talks to. Its Kubernetes account can list
+        and watch, nothing else.
+    - icon: fields
+      title: Only safe fields leave
+      body: >-
+        Every response is built from an allowlist. No IPs, hostnames, secrets, env vars or raw
+        logs.
+    - icon: edge
+      title: Your visit costs nothing
+      body: >-
+        Answers are cached for 10 seconds and served from the edge, so a traffic spike never
+        reaches the cluster.
+    - icon: shield
+      title: Abuse is boring
+      body: >-
+        Rate limits and bot checks at Cloudflare. The terminal is not a shell, and the one write
+        action is fenced into a sandbox.
