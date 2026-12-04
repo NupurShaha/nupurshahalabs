@@ -63,20 +63,23 @@
   services: [observability-sre, managed-devops]
   terminal:
     - "alert PodOOMKilled firing: web-7f9c"
-    - "kubelet: new pod web-8a1d Ready in 9s"
+    - "kubelet: new pod web-8a1d Ready"
     - "alert resolved, postmortem filed"
 - id: cost
   order: 6
   title: It costs what it needs.
-  # Verify the AWS figure and date it before launch (ARCHITECTURE.md, claims to make true).
+  # AWS figure: r8g.large (2 vCPU, 16 GiB, Arm), on demand in us-east-1, about $0.1178 an hour
+  # (730 hours = about $86). Checked 2026-12-04 on a third-party price list; confirm on the AWS
+  # price list and date it before launch (ARCHITECTURE.md, claims to make true).
   body: >-
     Requests and limits are sized from real usage, not guesses, so the whole platform fits in
-    Oracle's free tier. A similar machine on AWS on demand runs about $80 a month before you add
-    a load balancer.
+    Oracle's free tier. A similar Arm machine on AWS, on demand, runs about $86 a month before
+    storage and a load balancer.
   services: [cost-optimization]
+  # Node usage measured with kubectl top node on 2026-12-04. Refresh when the new stack is live.
   terminal:
     - "$ kubectl top node"
-    - "cpu 21%   memory 3.1Gi of 12Gi"
+    - "cpu 241m (12%)   memory 7.4Gi (63%)"
     - "monthly cost: $0.00"
 - id: running
   order: 7
@@ -85,6 +88,7 @@
     This drawing is the live system that served you this page. The numbers below come from it.
   services: []
   live: true
+  # {health} is replaced with the health reply from the console's data source.
   terminal:
     - "$ curl -s nupurshahalabs.work/api/health"
-    - '{"status":"ok","pods":"12/12"}'
+    - "{health}"

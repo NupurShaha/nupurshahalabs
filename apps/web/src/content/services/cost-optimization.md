@@ -7,6 +7,11 @@ bullets:
   - Budgets and alerts, so the bill never surprises you
 timeline: 1 to 2 weeks
 proof: { label: See the cost stage, href: "/#build" }
+# Words inside the animated drawing on the card.
+drawingLabels:
+  before: "Before"
+  after: "After right-sizing"
+  done: "Same traffic, smaller bill"
 drawing: cost
 order: 9
 ---

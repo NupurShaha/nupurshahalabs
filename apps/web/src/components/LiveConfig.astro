@@ -1,0 +1,21 @@
+---
+/**
+ * One JSON block per page with what the data adapter needs (src/lib/live.ts).
+ * The story tiles and the console both read it, so they share one data source.
+ */
+import { getEntry } from "astro:content";
+import type { LiveOptions } from "../lib/live";
+import { buildInfo } from "../lib/build-info";
+import { site } from "../site.config";
+
+const copy = await getEntry("console", "console");
+if (!copy) throw new Error("Missing console copy: src/content/console.yaml");
+const options: LiveOptions = {
+  mode: site.features.liveData,
+  revision: buildInfo.sha,
+  terminal: copy.data.terminal,
+};
+const json = JSON.stringify(options).replace(/</g, "\\u003c");
+---
+
+<script type="application/json" id="live-config" is:inline set:html={json} />
