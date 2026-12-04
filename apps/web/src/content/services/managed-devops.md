@@ -7,6 +7,14 @@ bullets:
   - A short write-up after every incident
 timeline: Monthly retainer
 proof: { label: See the retainer option, href: "/#ways" }
+# Words inside the animated drawing on the card.
+drawingLabels:
+  zone: "IST"
+  zoneSub: "plus US hours"
+  paged: "Paged"
+  ack: "Acknowledged"
+  mitigated: "Mitigated"
+  writeup: "Write-up shared"
 drawing: oncall
 order: 7
 ---

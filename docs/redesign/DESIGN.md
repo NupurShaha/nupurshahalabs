@@ -64,8 +64,8 @@ console band background #f6f6f3, window shadow 8px 8px 0 var(--c2) (hard, no blu
      2. **Then it gets a control plane.** Node and four namespaces (web, gitops, observe, system) and pods appear, first as pencil ghosts.
      3. **Code ships itself.** Pipeline stations (build, scan, sign, registry). A yellow token travels, Argo rolls the web pod (a yellow new pod replaces the old one).
      4. **Every door stays closed.** Cloudflare cloud, outbound tunnel to Traefik, a bad packet is blocked.
-     5. **It tells me before you notice.** Scrape lines to Prometheus, a chart card, the "OOMKilled, alert fired" and "Replaced in 9 seconds" labels.
-     6. **It costs what it needs.** A $0 cost tag; the text compares about $80 a month on AWS (verify the number before launch).
+     5. **It tells me before you notice.** Scrape lines to Prometheus, a chart card, the "OOMKilled, alert fired" and "Pod replaced, alert resolved" labels (no replacement time until phase 6 measures a real one).
+     6. **It costs what it needs.** A $0 cost tag; the text compares about $86 a month on AWS (r8g.large on demand in us-east-1, checked 2026-12-04 on a third-party price list; confirm on the AWS price list before launch).
      7. **And it's running right now.** Live KPIs (p95, 30-day uptime, pods ready, time since last deploy), then "Look inside the cluster" and "Book a call". The drawing keeps looping packets and the pipeline token.
    - Technique: no animation library. `progress()` sums each chapter's clamped progress past a reading line (60% of the viewport on desktop, 78% on phones). `render(p)` sets opacity, transform and stroke-dashoffset. Isometric projection: `P(x,y,z) = [500 + (x-y)*0.866, 200 + (x+y)*0.5 - z]`. The terminal shows the lines for the current chapter, typed according to scroll progress.
 3. **"Look inside the running platform."** (`#inside`): a read-only console window with five tabs, plus a four-item safety strip. Full behaviour is below.

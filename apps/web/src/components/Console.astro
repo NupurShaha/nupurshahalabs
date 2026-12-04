@@ -1,0 +1,1104 @@
+---
+/**
+ * "Look inside the running platform": the read-only console window (#inside).
+ * The frame, tabs, KPI tiles and table heads render here. The data app (src/scripts/console.ts)
+ * is loaded only when the console comes near the viewport, and reads through src/lib/live.ts.
+ */
+import { getEntry } from "astro:content";
+import { TERMINAL_COMMANDS } from "../lib/live-types";
+import { site } from "../site.config";
+
+const entry = await getEntry("console", "console");
+if (!entry) throw new Error("Missing console copy: src/content/console.yaml");
+const c = entry.data;
+
+/** Every key the console script reads. A missing one fails the build instead of shipping blank text. */
+const REQUIRED = [
+  "kpiNodes",
+  "kpiNodesValue",
+  "kpiPods",
+  "kpiCpu",
+  "kpiMem",
+  "ofValue",
+  "memValue",
+  "podLabel",
+  "detailNamespace",
+  "detailNode",
+  "detailAge",
+  "detailRestarts",
+  "detailImage",
+  "detailCpu",
+  "detailMem",
+  "eventsLabel",
+  "chaosButton",
+  "chaosBusy",
+  "chaosWait",
+  "chaosNote",
+  "chaosDone",
+  "chaosRefused",
+  "kpiLastDeploy",
+  "kpiDeploys",
+  "kpiMedian",
+  "kpiMedianValue",
+  "kpiBlocked",
+  "argoLine",
+  "signedLine",
+  "sbomLine",
+  "runsCommit",
+  "runsChange",
+  "runsPipeline",
+  "runsTook",
+  "runsResult",
+  "runsTookValue",
+  "runOk",
+  "runBlocked",
+  "runOkLabel",
+  "runBlockedLabel",
+  "legendBuild",
+  "legendScan",
+  "legendSign",
+  "legendSync",
+  "kpiP95",
+  "kpiP99",
+  "kpiRpm",
+  "kpiErr",
+  "msValue",
+  "pctValue",
+  "rpmHeading",
+  "rpmUnit",
+  "budgetHeading",
+  "budgetNote",
+  "logHeading",
+  "logNote",
+  "chartStart",
+  "chartEnd",
+  "kpiPool",
+  "kpiTps",
+  "kpiHit",
+  "kpiSize",
+  "sizeValue",
+  "poolHeading",
+  "poolNote",
+  "tpsHeading",
+  "tpsUnit",
+  "queriesHeading",
+  "queryShape",
+  "queryMean",
+  "queryCalls",
+  "queriesNote",
+  "terminalPlaceholder",
+  "terminalInputLabel",
+  "terminalChipsLabel",
+  "noScript",
+  "sampleBadge",
+] as const;
+for (const key of REQUIRED) {
+  if (c.strings[key] === undefined)
+    throw new Error(`Missing console string "${key}" in src/content/console.yaml`);
+}
+const s = (key: (typeof REQUIRED)[number]) => c.strings[key] as string;
+
+const copy = JSON.stringify({ strings: c.strings, status: c.status, notes: c.sourceNotes });
+const tabs = [
+  ["cluster", c.tabs.cluster],
+  ["delivery", c.tabs.delivery],
+  ["traffic", c.tabs.traffic],
+  ["data", c.tabs.data],
+  ["terminal", c.tabs.terminal],
+] as const;
+const kpis = (keys: [string, string][]) => keys;
+const icons: Record<string, string> = {
+  lock: "M4 11h16v10H4zM8 11V7a4 4 0 0 1 8 0v4",
+  fields: "M3 5h18v14H3zM3 9h18M8 13h8",
+  edge: "M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5",
+  shield: "M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z",
+};
+const sourceNote = c.sourceNotes[site.features.liveData === "mock" ? "mock" : "live"];
+const sourceStatus = c.status[site.features.liveData === "mock" ? "mock" : "loading"];
+const chips = ["help", ...TERMINAL_COMMANDS];
+---
+
+<section
+  class="band console"
+  id="inside"
+  aria-labelledby="inside-title"
+  data-console={copy}
+  data-chaos={String(site.features.chaosButton)}
+>
+  <div class="wrap">
+    <div class="conhead">
+      <div>
+        <h2 id="inside-title">{c.heading}</h2>
+        <p class="sub">{c.lede}</p>
+      </div>
+      <p class="note" data-source-note>
+        {site.features.liveData === "mock" && <span class="badge">{s("sampleBadge")}</span>}
+        <span>{sourceNote}</span>
+      </p>
+    </div>
+
+    <p class="noscript note">
+      <a href="/platform">{s("noScript")}</a>
+    </p>
+
+    <div class="win">
+      <div class="wbar">
+        <div class="tabs" role="tablist" aria-label={c.tabsLabel}>
+          {tabs.map(([key, label], i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tb-${key}`}
+              aria-controls={`pn-${key}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <span class="stl">
+          <i class="dot" aria-hidden="true"></i>
+          <span data-status>{sourceStatus}</span> <span data-synced></span>
+        </span>
+      </div>
+
+      <div class="pane" id="pn-cluster" role="tabpanel" aria-labelledby="tb-cluster" tabindex="0">
+        <div class="kpis" data-kpis="cluster">
+          {kpis([
+            ["nodes", s("kpiNodes")],
+            ["pods", s("kpiPods")],
+            ["cpu", s("kpiCpu")],
+            ["mem", s("kpiMem")],
+          ]).map(([k, label]) => (
+            <div>
+              <b data-v={k}>&hellip;</b>
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+        <div class="cl">
+          <div>
+            <div data-nsrows></div>
+            {site.features.chaosButton && (
+              <div class="chaos">
+                <button class="btn primary small" type="button" data-chaos-btn disabled>
+                  {s("chaosButton")}
+                </button>
+                <span class="note" data-chaos-note aria-live="polite">
+                  {s("chaosNote")}
+                </span>
+              </div>
+            )}
+          </div>
+          <div class="detail" data-detail aria-live="polite"></div>
+        </div>
+        <h3 class="visually-hidden">{s("eventsLabel")}</h3>
+        <div class="feed" data-events></div>
+      </div>
+
+      <div
+        class="pane"
+        id="pn-delivery"
+        role="tabpanel"
+        aria-labelledby="tb-delivery"
+        tabindex="0"
+        hidden
+      >
+        <div class="kpis" data-kpis="delivery">
+          {kpis([
+            ["last", s("kpiLastDeploy")],
+            ["deploys", s("kpiDeploys")],
+            ["median", s("kpiMedian")],
+            ["blocked", s("kpiBlocked")],
+          ]).map(([k, label]) => (
+            <div>
+              <b data-v={k}>&hellip;</b>
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+        <div class="argo">
+          <span data-v="argo"></span>
+          <span>{s("signedLine")}</span>
+          <span data-v="sbom"></span>
+        </div>
+        <div class="scroll">
+          <table class="runs">
+            <thead>
+              <tr>
+                <th>{s("runsCommit")}</th>
+                <th>{s("runsChange")}</th>
+                <th>{s("runsPipeline")}</th>
+                <th>{s("runsTook")}</th>
+                <th>{s("runsResult")}</th>
+              </tr>
+            </thead>
+            <tbody data-runs></tbody>
+          </table>
+        </div>
+        <div class="legend">
+          <span>
+            <i class="sg-build"></i>
+            {s("legendBuild")}
+          </span>
+          <span>
+            <i class="sg-scan"></i>
+            {s("legendScan")}
+          </span>
+          <span>
+            <i class="sg-sign"></i>
+            {s("legendSign")}
+          </span>
+          <span>
+            <i class="sg-sync"></i>
+            {s("legendSync")}
+          </span>
+        </div>
+      </div>
+
+      <div
+        class="pane"
+        id="pn-traffic"
+        role="tabpanel"
+        aria-labelledby="tb-traffic"
+        tabindex="0"
+        hidden
+      >
+        <div class="kpis" data-kpis="traffic">
+          {kpis([
+            ["p95", s("kpiP95")],
+            ["p99", s("kpiP99")],
+            ["rpm", s("kpiRpm")],
+            ["err", s("kpiErr")],
+          ]).map(([k, label]) => (
+            <div>
+              <b data-v={k}>&hellip;</b>
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+        <div class="tr2">
+          <div>
+            <h3 class="h3">{s("rpmHeading")}</h3>
+            <div class="chart">
+              <svg data-chart="rpm" role="img" aria-label={s("rpmHeading")}></svg>
+            </div>
+            <h3 class="h3">{s("budgetHeading")}</h3>
+            <div class="meter">
+              <i data-budget></i>
+            </div>
+            <p class="note budget-note" data-budget-note></p>
+          </div>
+          <div>
+            <h3 class="h3">{s("logHeading")}</h3>
+            <div class="feed tall" data-reqlog></div>
+            <p class="note">{s("logNote")}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane" id="pn-data" role="tabpanel" aria-labelledby="tb-data" tabindex="0" hidden>
+        <div class="kpis" data-kpis="data">
+          {kpis([
+            ["pool", s("kpiPool")],
+            ["tps", s("kpiTps")],
+            ["hit", s("kpiHit")],
+            ["size", s("kpiSize")],
+          ]).map(([k, label]) => (
+            <div>
+              <b data-v={k}>&hellip;</b>
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+        <div class="tr2">
+          <div>
+            <h3 class="h3">{s("poolHeading")}</h3>
+            <div class="cgrid" data-pool aria-hidden="true"></div>
+            <p class="connl" data-pool-note></p>
+            <h3 class="h3">{s("tpsHeading")}</h3>
+            <div class="chart">
+              <svg data-chart="tps" role="img" aria-label={s("tpsHeading")}></svg>
+            </div>
+          </div>
+          <div>
+            <h3 class="h3">{s("queriesHeading")}</h3>
+            <div class="scroll">
+              <table class="qs">
+                <thead>
+                  <tr>
+                    <th>{s("queryShape")}</th>
+                    <th>{s("queryMean")}</th>
+                    <th>{s("queryCalls")}</th>
+                  </tr>
+                </thead>
+                <tbody data-queries></tbody>
+              </table>
+            </div>
+            <p class="note">{s("queriesNote")}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane" id="pn-terminal" role="tabpanel" aria-labelledby="tb-terminal" hidden>
+        <div class="term2">
+          <div class="tout" data-tout role="log" aria-live="polite" tabindex="0"></div>
+          <form class="tform" data-tform autocomplete="off">
+            <label for="tin" aria-hidden="true">
+              $
+            </label>
+            <input
+              id="tin"
+              spellcheck="false"
+              autocapitalize="off"
+              aria-label={s("terminalInputLabel")}
+              placeholder={s("terminalPlaceholder")}
+            />
+          </form>
+        </div>
+        <div class="chips" role="group" aria-label={s("terminalChipsLabel")}>
+          {chips.map((cmd) => (
+            <button type="button" data-cmd={cmd}>
+              {cmd}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <ul class="safe">
+      {c.safety.map((item) => (
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={icons[item.icon]} />
+          </svg>
+          <b>{item.title}</b>
+          <span>{item.body}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { initConsoleShell } from "../scripts/console-shell";
+  initConsoleShell();
+</script>
+
+<style is:global>
+  .console {
+    background: var(--band);
+    border-block: 1px solid var(--line);
+  }
+  .console .conhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px 48px;
+    margin-bottom: 28px;
+  }
+  .console .conhead .note {
+    max-width: 24em;
+    margin: 0;
+  }
+  .console .noscript {
+    display: none;
+  }
+  @media (scripting: none) {
+    .console .noscript {
+      display: block;
+    }
+    .console .win {
+      display: none;
+    }
+  }
+  .console .win {
+    background: var(--bg);
+    border: 1px solid var(--ink);
+    border-radius: var(--r-window);
+    box-shadow: var(--shadow-window);
+    overflow: hidden;
+  }
+  .console .wbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding: 0 18px 0 8px;
+  }
+  .console .tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .console .tabs button {
+    font: 600 15px/1 var(--sans);
+    color: var(--mut);
+    background: none;
+    border: 0;
+    padding: 19px 14px 18px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: inset 0 -2px 0 transparent;
+  }
+  .console .tabs button[aria-selected="true"] {
+    color: var(--ink);
+    box-shadow: inset 0 -2px 0 var(--ink);
+  }
+  .console .tabs button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -7px;
+    border-radius: 9px;
+  }
+  .console .stl {
+    font-size: 13px;
+    color: var(--mut);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .console .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--y);
+    box-shadow: 0 0 0 1px var(--ink);
+    animation: console-pulse 2.4s var(--ease-in-out) infinite;
+  }
+  .console.paused .dot {
+    animation-play-state: paused;
+  }
+  @keyframes console-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  .console .pane {
+    padding: 22px;
+  }
+  .console .pane:focus-visible {
+    outline-offset: -4px;
+  }
+  .console .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .console .kpis div {
+    background: var(--bg);
+    padding: 14px 16px;
+  }
+  .console .kpis b {
+    display: block;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .console .kpis span {
+    font-size: 13px;
+    color: var(--mut);
+  }
+  .console .h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 10px;
+    letter-spacing: 0;
+  }
+  .console .cl {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .console .nsr {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .console .nsr:first-child {
+    padding-top: 0;
+  }
+  .console .nsn b {
+    display: block;
+    font-size: 15px;
+  }
+  .console .nsn span {
+    font-size: 12px;
+    color: var(--mut);
+  }
+  .console .pods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .console .pod {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid var(--ink);
+    background: var(--c2);
+    cursor: pointer;
+    padding: 0;
+    transition:
+      background-color 500ms ease,
+      opacity 300ms ease,
+      transform var(--press) var(--ease-out);
+  }
+  .console .pod:active {
+    transform: scale(0.92);
+  }
+  .console .pod[aria-pressed="true"] {
+    box-shadow:
+      0 0 0 2px var(--bg),
+      0 0 0 4px var(--ink);
+  }
+  .console .pod.fresh {
+    background: var(--y);
+  }
+  .console .pod.pending {
+    background: repeating-linear-gradient(45deg, var(--y) 0 4px, var(--bg) 4px 8px);
+  }
+  .console .pod.terminating {
+    opacity: 0.35;
+    border-style: dashed;
+    background: var(--bg);
+  }
+  .console .chaos {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .console .chaos .btn {
+    flex: none;
+    min-width: 170px;
+    font-variant-numeric: tabular-nums;
+  }
+  .console .chaos .note {
+    max-width: 32em;
+    margin: 0;
+  }
+  .console .detail {
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    padding: 16px;
+    font-size: 14px;
+    align-self: start;
+    min-height: 210px;
+  }
+  .console .dh {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .console .dh b {
+    font-size: 14px;
+    word-break: break-all;
+  }
+  .console .chip {
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--ink);
+    border-radius: var(--r-pill);
+    padding: 2px 9px;
+    white-space: nowrap;
+  }
+  .console .chip.Running {
+    background: var(--c2);
+  }
+  .console .chip.Pending {
+    background: var(--y);
+  }
+  .console .chip.Terminating {
+    border-style: dashed;
+    color: var(--mut);
+  }
+  .console .detail dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    margin: 0 0 6px;
+  }
+  .console .detail dt {
+    font-size: 12px;
+    color: var(--mut);
+  }
+  .console .detail dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .console .detail .w {
+    grid-column: 1 / -1;
+  }
+  .console .detail .w dd {
+    word-break: break-all;
+  }
+  .console .mbar {
+    margin-top: 10px;
+  }
+  .console .mbar span {
+    display: block;
+    font-size: 12px;
+    color: var(--mut);
+    margin-bottom: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .console .mbar i {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--grid);
+    overflow: hidden;
+  }
+  .console .mbar b {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 600ms var(--ease-out);
+  }
+  .console .feed {
+    margin-top: 22px;
+    border-top: 1px solid var(--ink);
+    font-size: 13px;
+  }
+  .console .evr {
+    display: grid;
+    grid-template-columns: 70px 130px minmax(0, 1fr);
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .console .evr time,
+  .console .lr time {
+    color: var(--mut);
+    font-variant-numeric: tabular-nums;
+  }
+  .console .evr span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .console .evr span i {
+    font-style: normal;
+    color: var(--mut);
+  }
+  .console .argo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+  .console .argo span::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink);
+    margin-right: 8px;
+    vertical-align: 1px;
+  }
+  .console .scroll {
+    overflow-x: auto;
+  }
+  .console table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+  }
+  .console th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mut);
+    text-align: left;
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--ink);
+  }
+  .console td {
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .console td.msg {
+    white-space: normal;
+    min-width: 200px;
+  }
+  .console td small {
+    color: var(--mut);
+    font-size: 12px;
+  }
+  .console .sha {
+    font: 13px var(--mono);
+  }
+  .console .stg {
+    display: flex;
+    width: 200px;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: var(--grid);
+    gap: 2px;
+  }
+  .console .stg i {
+    display: block;
+    height: 100%;
+  }
+  .console .sg-build {
+    background: #111;
+  }
+  .console .sg-scan {
+    background: #6d6d66;
+  }
+  .console .sg-sign {
+    background: #b9b9b1;
+  }
+  .console .sg-sync {
+    background: var(--y);
+  }
+  .console .stg i.fail {
+    background: repeating-linear-gradient(45deg, #111 0 3px, var(--bg) 3px 6px);
+  }
+  .console .res {
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: var(--r-pill);
+    padding: 3px 10px;
+    border: 1px solid var(--ink);
+  }
+  .console .res.ok {
+    background: var(--c2);
+  }
+  .console .res.no {
+    border-style: dashed;
+  }
+  .console .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 13px;
+    color: var(--mut);
+    margin-top: 14px;
+  }
+  .console .legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: -1px;
+    border: 1px solid var(--ink);
+  }
+  .console .tr2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 28px;
+  }
+  .console .chart {
+    height: 180px;
+    margin-bottom: 24px;
+  }
+  .console .chart svg {
+    width: 100%;
+    height: 100%;
+  }
+  .console .chart text {
+    font: 500 11px var(--sans);
+    fill: var(--mut);
+  }
+  .console .cg {
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .console .ca {
+    fill: var(--c2);
+    opacity: 0.6;
+  }
+  .console .cline {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .console .cdot {
+    fill: var(--y);
+    stroke: var(--ink);
+    stroke-width: 1.2;
+  }
+  .console .meter {
+    height: 12px;
+    border-radius: 6px;
+    background: var(--grid);
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .console .meter i {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .console .budget-note {
+    margin: 8px 0 0;
+  }
+  .console .feed.tall {
+    margin-top: 0;
+    height: 304px;
+    overflow: hidden;
+  }
+  .console .lr {
+    display: grid;
+    grid-template-columns: 64px 34px minmax(0, 1fr) 34px 46px 32px;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+  .console .lr .p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .console .lr .s4 {
+    font-weight: 700;
+  }
+  .console .lr .c {
+    color: var(--mut);
+  }
+  .console .cgrid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+    max-width: 340px;
+  }
+  .console .cgrid i {
+    aspect-ratio: 1;
+    border-radius: 5px;
+    border: 1px solid var(--ink);
+    background: var(--bg);
+    transition: background-color 400ms ease;
+  }
+  .console .cgrid i.a {
+    background: var(--ink);
+  }
+  .console .cgrid i.d {
+    background: var(--c2);
+  }
+  .console .connl {
+    font-size: 13px;
+    color: var(--mut);
+    margin: 8px 0 24px;
+  }
+  .console .qs td:first-child {
+    font: 12.5px/1.5 var(--mono);
+    white-space: normal;
+    min-width: 230px;
+  }
+  .console .term2 {
+    background: var(--term);
+    color: var(--term-ink);
+    border-radius: var(--r-panel);
+    font: 13px/1.65 var(--mono);
+    padding: 14px 16px;
+  }
+  .console .tout {
+    height: 300px;
+    overflow: auto;
+    white-space: pre;
+    scrollbar-width: thin;
+    scrollbar-color: #44443f transparent;
+  }
+  .console .tout:focus-visible {
+    outline-color: var(--y);
+  }
+  .console .tout .e {
+    color: #fff;
+  }
+  .console .tout .m {
+    color: #b4b4ab;
+  }
+  .console .tout .x {
+    color: var(--y);
+  }
+  .console .tform {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border-top: 1px solid #33332f;
+    padding-top: 10px;
+    margin: 8px 0 0;
+  }
+  .console .tform label {
+    color: var(--y);
+  }
+  .console #tin {
+    flex: 1;
+    background: none;
+    border: 0;
+    color: #fff;
+    font: inherit;
+    min-width: 0;
+  }
+  .console #tin:focus-visible {
+    outline: none;
+  }
+  .console .tform:focus-within {
+    box-shadow: inset 0 -2px 0 var(--y);
+  }
+  .console #tin::placeholder {
+    color: #8d8d84;
+  }
+  .console .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .console .chips button {
+    font: 13px var(--mono);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    padding: 7px 12px;
+    cursor: pointer;
+    color: var(--ink);
+    transition: transform var(--press) var(--ease-out);
+  }
+  .console .chips button:active {
+    transform: scale(0.97);
+  }
+  .console .safe {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px;
+    margin: 44px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .console .safe li {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+  .console .safe svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .console .safe b {
+    font-size: 16px;
+  }
+  .console .safe span {
+    font-size: 14px;
+    color: var(--mut);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .console .chips button:hover {
+      border-color: var(--ink);
+    }
+    .console .pod:not(.fresh):not(.pending):not(.terminating):hover {
+      background-color: var(--c3);
+    }
+  }
+  @media (max-width: 900px) {
+    .console .conhead {
+      display: block;
+    }
+    .console .conhead .note {
+      margin-top: 12px;
+    }
+    .console .kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .console .kpis b {
+      font-size: 20px;
+    }
+    .console .kpis div {
+      padding: 12px;
+    }
+    .console .cl,
+    .console .tr2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .console .nsr {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .console .chaos {
+      flex-wrap: wrap;
+    }
+    .console .pane {
+      padding: 16px;
+    }
+    .console .evr {
+      grid-template-columns: 62px minmax(0, 1fr);
+      gap: 2px 10px;
+    }
+    .console .evr span {
+      grid-column: 2;
+    }
+    .console .lr {
+      grid-template-columns: 58px 32px minmax(0, 1fr) 32px 44px;
+    }
+    .console .lr .c {
+      display: none;
+    }
+    .console #tin {
+      font-size: 16px;
+    }
+    .console .tout {
+      height: 260px;
+      font-size: 12px;
+    }
+    .console .safe {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .console .win {
+      box-shadow: 5px 5px 0 var(--c2);
+    }
+  }
+  @media (max-width: 600px) {
+    .console .safe {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .console .stl {
+      display: none;
+    }
+    .console .wbar {
+      padding: 0 4px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .console .dot {
+      animation: none;
+    }
+    .console .pod,
+    .console .mbar b,
+    .console .cgrid i {
+      transition: none;
+    }
+  }
+</style>

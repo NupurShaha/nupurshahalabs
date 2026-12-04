@@ -7,6 +7,12 @@ bullets:
   - Upgrade runbooks your team can repeat without me
 timeline: 2 to 6 weeks
 proof: { label: Look inside a live cluster, href: "/#inside", tab: cluster }
+# Words inside the animated drawing on the card.
+drawingLabels:
+  node: "node, namespace web"
+  oom: "OOMKilled"
+  replaced: "replaced"
+  scaled: "scaled 2 to 4"
 drawing: kubernetes
 order: 3
 ---
