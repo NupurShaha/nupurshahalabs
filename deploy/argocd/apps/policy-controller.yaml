@@ -50,8 +50,18 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
+      - RespectIgnoreDifferences=true
     managedNamespaceMetadata:
       labels:
         pod-security.kubernetes.io/enforce: baseline
         pod-security.kubernetes.io/warn: restricted
         pod-security.kubernetes.io/audit: restricted
+  # The controller manages its own webhook configs at runtime (CA bundle, rules and a namespace
+  # selector), so Argo CD owns only their existence.
+  ignoreDifferences:
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      jsonPointers: [/webhooks]
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+      jsonPointers: [/webhooks]
