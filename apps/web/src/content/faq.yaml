@@ -1,0 +1,37 @@
+# Draft answers built only from facts already on the site. The owner reviews these before launch.
+- id: pricing
+  order: 1
+  question: How much does it cost?
+  answer: >-
+    Pricing is on request, because it depends on scope. Every engagement starts with a free
+    30-minute call, and an audit has a fixed scope agreed up front.
+- id: clouds
+  order: 2
+  question: Which clouds do you work with?
+  answer: >-
+    Mostly AWS and GCP, with EKS, GKE and K3s for Kubernetes. This site runs on Oracle Cloud,
+    behind Cloudflare.
+- id: hours
+  order: 3
+  question: What hours do you work?
+  answer: >-
+    I am based in Pune and work in IST, with US hours available for calls, handovers and
+    on-call.
+- id: existing-stack
+  order: 4
+  question: Do we have to change our tools?
+  answer: >-
+    No. I would rather make the stack you already run reliable than replace it. If something
+    should change, you get the reasons and the trade-offs in writing first.
+- id: compliance
+  order: 5
+  question: Have you worked under SOC 2 or ISO 27001?
+  answer: >-
+    Yes. I have run production in SOC 2 Type II and ISO 27001 environments, and I can help you
+    put the controls and the evidence in place.
+- id: start
+  order: 6
+  question: How do we get started?
+  answer: >-
+    Book a free 30-minute call or send a short brief by email. I usually reply within one working
+    day, and after the call you get a suggested starting point: an audit, a project or a retainer.

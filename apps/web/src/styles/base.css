@@ -1,0 +1,289 @@
+/* Base styles shared by every page. Ported from the prototype; component styles live in components. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-padding-top: calc(var(--header-h) + 8px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--fs-body) / var(--lh-body) var(--sans);
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+code,
+kbd,
+pre,
+.mono {
+  font-family: var(--mono);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--fs-h1);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+.num,
+time,
+[data-live] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus: always visible for keyboard users, never removed. */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: 8px;
+  z-index: 50;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--r-btn);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Layout */
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+.band {
+  padding-block: clamp(56px, 8vw, 110px);
+}
+
+.band + .band {
+  border-top: 1px solid var(--line);
+}
+
+.band h2 {
+  margin: 0 0 14px;
+}
+
+.lede,
+.sub {
+  color: var(--mut);
+  max-width: 40em;
+}
+
+.lede {
+  margin: 22px 0 0;
+}
+
+.note {
+  font-size: var(--fs-note);
+  color: var(--mut);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+/* Buttons: 48px tall, primary is black, secondary is outlined. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--r-btn);
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font: 600 16px / 1.2 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--press) var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn.primary {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.btn.small {
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Black contact band: buttons and focus invert. */
+.inverse {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.inverse .btn {
+  border-color: var(--bg);
+  color: var(--bg);
+}
+
+.inverse .btn.primary {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.inverse p {
+  color: color-mix(in srgb, var(--bg) 72%, var(--ink));
+  max-width: 34em;
+}
+
+.inverse :focus-visible {
+  outline-color: var(--bg);
+}
+
+/* Pills used for tags and chips. */
+.pill {
+  display: inline-block;
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: 6px 12px;
+  color: var(--ink);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Long-form copy (case studies, platform page). */
+.prose {
+  max-width: 44em;
+}
+
+.prose h2 {
+  font-size: clamp(24px, 2.4vw, 30px);
+  margin: 2.2em 0 0.6em;
+}
+
+.prose ul {
+  padding-left: 1.2em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.prose th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mut);
+  text-align: left;
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--ink);
+}
+
+.prose td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.pill:hover {
+    border-color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}

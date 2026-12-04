@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Scroll Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  calm, exact, quietly confident: an engineer's monograph, not a pitch
+   IDEA   an architect's construction drawing of the platform, assembled stage by stage as you scroll
+   PICTURE one large isometric drawing of the real cluster, pinned, that builds and then runs
+   COLOUR white ground, black ink, concrete planes, safety yellow only on what is new or moving
+   TYPE   Hanken Grotesk for everything, JetBrains Mono only inside the terminal
+   LAYOUT laptop: text chapters left, pinned drawing right; phone: title, pinned drawing, chapters under it */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--mut:#55554f;--line:#e4e4df;--grid:#f0f0ec;--c1:#ffffff;--c2:#e6e6e1;--c3:#d2d2cb;--con:#d8d8d4;--y:#ffe600;--term:#121211}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;margin-right:auto}
+.nav a.l{text-decoration:none;color:var(--mut);font-size:15px}
+.nav a.l:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid var(--ink);transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.btn:active{transform:scale(.97)}
+.btn.k{background:var(--ink);color:var(--bg)}
+.nav .btn{min-height:42px;padding:0 16px;font-size:14px}
+.story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"intro stage" "chs stage";column-gap:4vw}
+.intro{grid-area:intro;padding:clamp(48px,9vh,110px) 0 40px}
+.chs{grid-area:chs;padding-bottom:18svh}
+.stage{grid-area:stage;position:sticky;top:76px;height:calc(100svh - 92px);display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;padding-bottom:8px}
+h1{font-size:clamp(36px,4.3vw,54px);line-height:1.04;letter-spacing:-.025em;margin:0;text-wrap:balance;font-weight:700}
+.lede{color:var(--mut);margin:22px 0 0;max-width:34em}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.creds{margin-top:30px;color:var(--mut);font-size:15px;max-width:34em}
+.hint{margin-top:40px;font-size:15px;display:flex;align-items:center;gap:10px;color:var(--mut)}
+.hint i{width:22px;height:34px;border:1.5px solid var(--ink);border-radius:12px;position:relative}
+.hint i::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--ink);animation:wheel 1.8s cubic-bezier(.23,1,.32,1) infinite}
+@keyframes wheel{from{opacity:1;transform:none}to{opacity:0;transform:translateY(10px)}}
+.ch{min-height:88svh;display:flex;flex-direction:column;justify-content:center;padding:40px 0;color:var(--mut);transition:color 300ms ease}
+.ch.on{color:var(--ink)}
+.ch h2{font-size:clamp(28px,3vw,38px);line-height:1.08;letter-spacing:-.02em;margin:0 0 16px;color:var(--ink);text-wrap:balance}
+.ch p{margin:0 0 18px;max-width:31em}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags a{font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink)}
+.tags a:hover{border-color:var(--ink)}
+.live{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0 14px;max-width:440px}
+.live div{background:var(--bg);padding:14px 16px}
+.live b{display:block;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.live span{font-size:14px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.term{background:var(--term);color:#e9e9e3;border-radius:12px;padding:12px 16px;font:13px/1.7 "JetBrains Mono",monospace;height:118px;overflow:hidden}
+.term .d{color:#8b8b84}
+.term .c::after{content:"";display:inline-block;width:7px;height:14px;background:var(--y);vertical-align:-2px;margin-left:2px}
+svg text{font:500 18px "Hanken Grotesk",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.t{fill:var(--c1);stroke:var(--ink);stroke-width:1}.l{fill:var(--c2);stroke:var(--ink);stroke-width:1}.r{fill:var(--c3);stroke:var(--ink);stroke-width:1}
+.ty{fill:var(--y);stroke:#111;stroke-width:1}
+.dead .t{fill:var(--ink)}
+.gh polygon{fill:none;stroke:var(--mut);stroke-width:.8;stroke-dasharray:3 4}
+.gr{stroke:var(--grid);stroke-width:1;fill:none}
+.ln{fill:none;stroke:var(--ink);stroke-width:1.2}
+.thin{fill:none;stroke:var(--ink);stroke-width:.8;opacity:.55}
+.band{padding-block:clamp(56px,8vw,110px)}
+.band h2{font-size:clamp(32px,3.6vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4vw;margin-top:36px}
+.ways h3{font-size:24px;margin:10px 0 6px}
+.ways p{margin:0;color:var(--mut)}
+.ways small{font-size:14px;color:var(--mut)}
+.cta{background:var(--ink);color:var(--bg)}
+.cta .btn{border-color:var(--bg)}.cta .btn.k{background:var(--bg);color:var(--ink)}
+.cta p{color:color-mix(in srgb,var(--bg) 72%,var(--ink));max-width:34em}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;padding-block:24px}
+@media(max-width:900px){.nav a.l{display:none}.story{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "stage" "chs"}.intro{padding:36px 0 20px}.stage{top:64px;height:48svh;background:var(--bg);z-index:5;grid-template-rows:minmax(0,1fr) auto;border-bottom:1px solid var(--line)}.term{height:44px;font-size:12px;padding:6px 12px}.fig{min-height:0}.ch{min-height:70svh}.ways{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.hint i::after{animation:none}.ch,.btn{transition:none}}
+section[id]{scroll-margin-top:72px}
+.sub{color:var(--mut);margin:0;max-width:40em}
+/* live console */
+.con{background:#f6f6f3;border-block:1px solid var(--line)}
+.conhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 48px;margin-bottom:28px}
+.conhead .note{max-width:22em;margin:0}
+.win{background:var(--bg);border:1px solid var(--ink);border-radius:16px;box-shadow:8px 8px 0 var(--c2);overflow:hidden}
+.wbar{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:0 18px 0 8px}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none}
+.tabs button{font:600 15px/1 "Hanken Grotesk",sans-serif;color:var(--mut);background:none;border:0;padding:19px 14px 18px;cursor:pointer;white-space:nowrap;box-shadow:inset 0 -2px 0 transparent}
+.tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:-7px;border-radius:9px}
+.stl{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--y);box-shadow:0 0 0 1px var(--ink);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.pane{padding:22px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:22px}
+.kpis div{background:var(--bg);padding:14px 16px}
+.kpis b{display:block;font-size:24px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--mut)}
+.h3{font-size:14px;font-weight:600;margin:0 0 10px}
+.cl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px}
+.nsr{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.nsr:first-child{padding-top:0}
+.nsn b{display:block;font-size:15px}.nsn span{font-size:12px;color:var(--mut)}
+.pods{display:flex;flex-wrap:wrap;gap:8px}
+.pod{width:30px;height:30px;border-radius:7px;border:1px solid var(--ink);background:var(--c2);cursor:pointer;padding:0;transition:background-color 500ms ease,opacity 300ms ease,transform 160ms cubic-bezier(.23,1,.32,1)}
+.pod:active{transform:scale(.92)}
+.pod.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.pod.fresh{background:var(--y)}
+.pod.pending{background:repeating-linear-gradient(45deg,var(--y) 0 4px,var(--bg) 4px 8px)}
+.pod.terminating{opacity:.35;border-style:dashed;background:var(--bg)}
+.pod:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.chaos{display:flex;align-items:center;gap:14px;margin-top:18px}
+.chaos .btn{min-height:42px;font-size:14px;padding:0 16px;flex:none;cursor:pointer;font-family:inherit}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.chaos .note{max-width:32em;margin:0}
+.detail{border:1px solid var(--line);border-radius:12px;padding:16px;font-size:14px;align-self:start}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.dh b{font-size:14px;word-break:break-all}
+.chip{font-size:12px;font-weight:600;border:1px solid var(--ink);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.chip.Running{background:var(--c2)}.chip.Pending{background:var(--y)}.chip.Terminating{border-style:dashed;color:var(--mut)}
+.detail dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0 0 6px}
+.detail dt{font-size:12px;color:var(--mut)}.detail dd{margin:0;font-variant-numeric:tabular-nums}
+.detail .w{grid-column:1/-1}.detail .w dd{word-break:break-all}
+.mbar{margin-top:10px}.mbar span{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;font-variant-numeric:tabular-nums}
+.mbar i{display:block;height:6px;border-radius:3px;background:var(--grid);overflow:hidden}
+.mbar b{display:block;height:100%;background:var(--ink);transform-origin:left;transition:transform 600ms cubic-bezier(.23,1,.32,1)}
+.feed{margin-top:22px;border-top:1px solid var(--ink);font-size:13px}
+.evr{display:grid;grid-template-columns:70px 130px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.evr time,.lr time{color:var(--mut);font-variant-numeric:tabular-nums}
+.evr span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evr span i{font-style:normal;color:var(--mut)}
+.argo{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;margin-bottom:18px}
+.argo span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:8px;vertical-align:1px}
+.scroll{overflow-x:auto}
+#inside table{border-collapse:collapse;width:100%;font-size:14px}
+#inside th{font-size:12px;font-weight:600;color:var(--mut);text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--ink)}
+#inside td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap;font-variant-numeric:tabular-nums}
+#inside td.msg{white-space:normal;min-width:200px}
+#inside td small{color:var(--mut);font-size:12px}
+.sha{font:13px "JetBrains Mono",monospace}
+.stg{display:flex;width:200px;height:10px;border-radius:5px;overflow:hidden;background:var(--grid);gap:2px}
+.stg i{display:block;height:100%}
+.stg i.fail{background:repeating-linear-gradient(45deg,#111 0 3px,var(--bg) 3px 6px)!important}
+.res{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;border:1px solid var(--ink)}
+.res.ok{background:var(--c2)}.res.no{border-style:dashed}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mut);margin-top:14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1px solid var(--ink)}
+.tr2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+.chart{height:180px;margin-bottom:24px}.chart svg{width:100%;height:100%;display:block}
+.chart svg text{font:500 11px "Hanken Grotesk",sans-serif;fill:var(--mut);stroke:none}
+.cg{stroke:var(--line);stroke-width:1}.ca{fill:var(--c2);opacity:.6}.cline{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}.cdot{fill:var(--y);stroke:var(--ink);stroke-width:1.2}
+.meter{height:12px;border-radius:6px;background:var(--grid);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--ink)}
+#budgetnote{margin:8px 0 0}
+.feed.tall{margin-top:0;height:304px;overflow:hidden}
+.lr{display:grid;grid-template-columns:64px 34px minmax(0,1fr) 34px 46px 32px;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.lr .p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr .s4{font-weight:700}.lr .c{color:var(--mut)}
+.cgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:340px}
+.cgrid i{aspect-ratio:1;border-radius:5px;border:1px solid var(--ink);background:var(--bg);transition:background-color 400ms ease}
+.cgrid i.a{background:var(--ink)}.cgrid i.d{background:var(--c2)}
+.connl{font-size:13px;color:var(--mut);margin:8px 0 24px}
+#inside .qs td:first-child{font:12.5px/1.5 "JetBrains Mono",monospace;white-space:normal;min-width:230px}
+.term2{background:var(--term);color:#e9e9e3;border-radius:12px;font:13px/1.65 "JetBrains Mono",monospace;padding:14px 16px}
+#tout{height:300px;overflow:auto;white-space:pre;scrollbar-width:thin;scrollbar-color:#44443f transparent}
+#tout .e{color:#fff}#tout .m{color:#b4b4ab}#tout .x{color:var(--y)}
+#tform{display:flex;gap:10px;align-items:center;border-top:1px solid #33332f;padding-top:10px;margin:8px 0 0}
+#tform label{color:var(--y)}
+#tin{flex:1;background:none;border:0;color:#fff;font:inherit;outline:none;min-width:0}
+#tin::placeholder{color:#7d7d74}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{font:13px "JetBrains Mono",monospace;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;color:var(--ink);transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.chips button:active{transform:scale(.97)}
+.safe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:44px}
+.safe div{display:grid;gap:6px;align-content:start}
+.safe svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.safe b{font-size:16px}.safe span{font-size:14px;color:var(--mut)}
+/* services as a stack */
+.svw{display:grid;grid-template-columns:290px minmax(0,1fr);gap:56px;align-items:start}
+.svidx{position:sticky;top:110px}
+.svidx ol{list-style:none;padding:0;margin:30px 0 0;border-left:1px solid var(--line);position:relative}
+.svidx ol::before{content:"";position:absolute;left:-1px;top:0;width:2px;height:100%;background:var(--ink);transform-origin:top;transform:scaleY(var(--p,0));transition:transform 400ms cubic-bezier(.23,1,.32,1)}
+.svidx li button{display:flex;gap:12px;width:100%;text-align:left;background:none;border:0;padding:7px 0 7px 16px;font:500 15px/1.35 "Hanken Grotesk",sans-serif;color:var(--mut);cursor:pointer;transition:color 200ms ease}
+.svidx li button span{font-variant-numeric:tabular-nums;width:20px;flex:none}
+.svidx li.on button{color:var(--ink);font-weight:600}
+.cards{padding-bottom:14svh}
+.card{position:sticky;top:calc(96px + var(--i)*14px);height:min(520px,calc(100svh - 236px));min-height:430px;margin-bottom:64px;background:var(--bg);border:1px solid var(--ink);border-radius:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:28px;padding:28px;transform-origin:50% 0}
+.ctext{display:flex;flex-direction:column;min-height:0}
+.num{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.card h3{font-size:clamp(24px,2.3vw,31px);line-height:1.1;letter-spacing:-.02em;margin:10px 0;text-wrap:balance}
+.card .tag{margin:0 0 18px;color:var(--mut);font-size:17px;line-height:1.45}
+.card ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;font-size:15px;line-height:1.45}
+.card li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px}
+.card li::before{content:"";width:7px;height:7px;margin-top:8px;background:var(--ink);transform:rotate(45deg)}
+.meta{margin-top:auto;padding-top:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px 16px;flex-wrap:wrap;border-top:1px solid var(--line);font-size:14px}
+.meta b{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.meta a{color:var(--ink);font-weight:600;text-underline-offset:3px}
+.ill{border-radius:12px;border:1px solid var(--line);background-color:#f8f8f5;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;display:grid;min-height:0;overflow:hidden}
+.ill svg{width:100%;height:100%;min-height:0}
+.ill text{font:500 13px "Hanken Grotesk",sans-serif;fill:var(--ink);stroke:none}
+.ill .s{font-size:11px}.ill .tw{fill:#fff}.ill .tm{fill:var(--mut)}.ill .big{font-size:22px;font-weight:700}
+.ill .f1{fill:#fff;stroke:var(--ink);stroke-width:1.3}.ill .f2{fill:var(--c2);stroke:var(--ink);stroke-width:1.3}.ill .f3{fill:var(--c3);stroke:var(--ink);stroke-width:1.3}
+.ill .fy{fill:var(--y);stroke:var(--ink);stroke-width:1.3}.ill .fk{fill:var(--ink);stroke:var(--ink)}
+.ill .o{fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.ill .dash{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:6 5}.ill .dash2{fill:none;stroke:var(--mut);stroke-width:1;stroke-dasharray:3 4}
+.ill .code{fill:var(--term)}.ill .ck{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ill .thr{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 4}
+.ill .h{opacity:0}
+.ill .a{transform-box:fill-box;transform-origin:50% 50%;animation-duration:6.5s;animation-iteration-count:infinite;animation-fill-mode:both;animation-play-state:paused;animation-timing-function:cubic-bezier(.23,1,.32,1)}
+.card.on .ill .a{animation-play-state:running}
+.ill-mig .a{animation-duration:5.6s}.ill-k8s .a,.ill-plat .a{animation-duration:7s}.ill-cicd .a{animation-duration:6s}.ill-call .a{animation-duration:8s}.ill-sec .a{animation-duration:5s}
+.ill .mv{animation-name:mv;animation-timing-function:cubic-bezier(.77,0,.175,1);transform:translate(var(--dx),var(--dy))}
+.ill .lnx{transform-origin:0 50%}
+.ill .crash{animation-name:crash}
+.ill .tok{animation-name:tok;animation-timing-function:cubic-bezier(.77,0,.175,1);opacity:0}
+.ill .press{animation-name:press}
+.ill .bar{animation-name:bar;transform-origin:0 50%;animation-timing-function:cubic-bezier(.77,0,.175,1)}
+.ill .cur{animation-name:cur;animation-timing-function:cubic-bezier(.77,0,.175,1);transform-box:view-box;transform-origin:0 0;transform:translate(98px,180px)}
+.ill .draw{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;animation-name:draw;animation-timing-function:linear}
+.ill .ring{animation-name:ring;transform-origin:50% 0}
+.ill .spin{animation-name:spin;animation-timing-function:linear;transform-box:view-box;transform-origin:110px 122px}
+.ill .pg{animation-name:pg;animation-timing-function:linear;opacity:0}
+.ill .pb{animation-name:pb;opacity:0}
+.ill .shield{animation-name:shf;animation-timing-function:ease}
+.ill .sh{animation-name:sh;transform-origin:50% 100%;transform:scaleY(var(--s));animation-timing-function:cubic-bezier(.77,0,.175,1)}
+@keyframes mv{0%{opacity:0;transform:none}6%,16%{opacity:1;transform:none}46%,90%{opacity:1;transform:translate(var(--dx),var(--dy))}97%,100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+@keyframes crash{0%,18%{opacity:1;fill:var(--c2)}22%,30%{opacity:1;fill:#111}38%,100%{opacity:0;fill:#111}}
+@keyframes tok{0%{opacity:0;transform:translateX(-24px)}3%{opacity:1}8%,16%{transform:none}26%,36%{transform:translateX(80px)}46%,56%{transform:translateX(160px)}66%,76%{opacity:1;transform:translateX(240px)}80%,100%{opacity:0;transform:translateX(240px)}}
+@keyframes press{0%,36%{transform:none}39%{transform:scale(.95)}43%,100%{transform:none}}
+@keyframes bar{0%,42%{transform:scaleX(.001);opacity:1}70%,92%{transform:none;opacity:1}97%,100%{transform:none;opacity:0}}
+@keyframes cur{0%{opacity:0;transform:translate(300px,214px)}6%{opacity:1;transform:translate(290px,206px)}32%,44%{opacity:1;transform:translate(98px,180px)}54%,100%{opacity:0;transform:translate(98px,180px)}}
+@keyframes draw{0%{stroke-dashoffset:1;opacity:1}58%,92%{stroke-dashoffset:0;opacity:1}97%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ring{0%,46%{transform:none}49%{transform:rotate(14deg)}52%{transform:rotate(-12deg)}55%{transform:rotate(8deg)}58%{transform:rotate(-4deg)}61%,100%{transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pg{0%{opacity:0;transform:none}6%,90%{opacity:1}100%{opacity:0;transform:translateX(312px)}}
+@keyframes pb{0%{opacity:0;transform:none}5%{opacity:1}40%{transform:translateX(106px)}52%{opacity:1;transform:translateX(64px)}66%,100%{opacity:0;transform:translateX(56px)}}
+@keyframes shf{0%,62%{fill:#fff}65%{fill:var(--y)}80%,100%{fill:#fff}}
+@keyframes sh{0%{opacity:0;transform:scaleY(1)}6%,24%{opacity:1;transform:scaleY(1)}58%,92%{opacity:1;transform:scaleY(var(--s))}98%,100%{opacity:0;transform:scaleY(var(--s))}}
+@media (hover:hover) and (pointer:fine){.chips button:hover{border-color:var(--ink)}.pod:not(.fresh):not(.pending):not(.terminating):hover{background-color:var(--c3)}.svidx li button:hover{color:var(--ink)}}
+@media(max-width:900px){
+.conhead{display:block}.conhead .note{margin-top:12px}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis b{font-size:20px}.kpis div{padding:12px}
+.cl,.tr2{grid-template-columns:minmax(0,1fr)}
+.nsr{grid-template-columns:minmax(0,1fr);gap:8px}
+.chaos{flex-wrap:wrap}
+.pane{padding:16px}
+.evr{grid-template-columns:62px minmax(0,1fr);gap:2px 10px}.evr span{grid-column:2}
+.lr{grid-template-columns:58px 32px minmax(0,1fr) 32px 44px}.lr .c{display:none}
+#tin{font-size:16px}#tout{height:260px;font-size:12px}
+.safe{grid-template-columns:repeat(2,minmax(0,1fr))}
+.svw{grid-template-columns:minmax(0,1fr);gap:26px}
+.svidx{position:static}.svidx ol{display:none}
+.card{top:calc(72px + var(--i)*8px);height:min(600px,calc(100svh - 150px));min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:150px minmax(0,1fr);gap:16px;padding:18px;margin-bottom:32px}
+.card .ill{order:-1}
+.card h3{margin:6px 0 8px}
+.card .tag{font-size:15px;margin-bottom:12px}.card ul{font-size:14px;gap:7px}
+.win{box-shadow:5px 5px 0 var(--c2)}
+}
+@media(max-width:600px){.safe{grid-template-columns:minmax(0,1fr)}.stl{display:none}.wbar{padding:0 4px}}
+@media (prefers-reduced-motion:reduce){.ill .a{animation:none!important}.dot{animation:none}.card{transform:none!important}.pod,.mbar b,.cgrid i,.svidx ol::before{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2l10 5.8v10.4L13 24 3 18.2V7.8z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 2l10 5.8L13 13 3 7.8z" fill="#ffe600" stroke="currentColor" stroke-width="1.2"/><path d="M13 13v11" stroke="currentColor" stroke-width="1.2"/></svg>Nupur Shaha</a>
+<a class="l" href="#services">Services</a><a class="l" href="#build">How it's built</a><a class="l" href="#inside">Live platform</a><a class="l" href="#work">Ways to work</a><a class="l" href="#contact">Contact</a>
+<a class="btn k" href="#contact">Book a call</a>
+</div></header>
+
+<main id="top" class="wrap story">
+<div class="intro">
+<h1>I build and run the cloud your product depends on.</h1>
+<p class="lede">DevOps and SRE consultant with 6+ years running production for enterprise SaaS on GCP and AWS. Keep scrolling and I'll build this platform in front of you, piece by piece.</p>
+<div class="row"><a class="btn k" href="#contact">Book a free 30-minute call</a><a class="btn" href="#services">See services</a></div>
+<p class="creds">Google Cloud Professional Cloud Architect and Associate Cloud Engineer. Experienced in SOC 2 Type II and ISO 27001 environments. Working in IST, with US hours available.</p>
+<p class="hint"><i aria-hidden="true"></i>Scroll to build</p>
+</div>
+
+<div class="stage" id="build">
+<div class="fig"><svg id="scene" viewBox="10 40 980 690" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Isometric drawing of the platform: a network, one ARM virtual machine, four namespaces of pods, a delivery pipeline, a Cloudflare tunnel, monitoring and a cost tag"></svg></div>
+<div class="term" id="term" aria-live="off"></div>
+</div>
+
+<div class="chs">
+<section class="ch" data-k="1"><h2>It starts as code.</h2><p>Nothing here was clicked into existence. A Terraform plan creates the network, the subnet and the machine, so the whole platform can be rebuilt from Git. Your environments get the same treatment on AWS or GCP.</p><div class="tags"><a href="#services">Cloud setup and migration</a><a href="#services">Infrastructure as Code</a></div></section>
+<section class="ch" data-k="2"><h2>Then it gets a control plane.</h2><p>K3s turns one ARM machine into a real Kubernetes cluster. Workloads live in namespaces with their own quotas, limits and network rules, laid out the way I set up EKS and GKE for production teams.</p><div class="tags"><a href="#services">Kubernetes and containers</a></div></section>
+<section class="ch" data-k="3"><h2>Code ships itself.</h2><p>A push to main builds an arm64 image, scans it, signs it and publishes it. Argo CD pulls the change and rolls the web pod to the new version. Nobody logs into the server and no cloud keys sit in the pipeline.</p><div class="tags"><a href="#services">CI/CD and GitOps</a><a href="#services">Platform engineering</a></div></section>
+<section class="ch" data-k="4"><h2>Every door stays closed.</h2><p>Visitors reach the cluster through a Cloudflare tunnel that the node dials out to, so there are no inbound ports to scan. Bad requests are dropped at the edge, and an image that fails its scan never deploys.</p><div class="tags"><a href="#services">Security and DevSecOps</a></div></section>
+<section class="ch" data-k="5"><h2>It tells me before you notice.</h2><p>Every pod is scraped for metrics and logs. When a pod runs out of memory, an alert fires, Kubernetes replaces it, and the incident gets a short write-up. This is the loop I run for clients on retainer.</p><div class="tags"><a href="#services">Observability and SRE</a><a href="#services">Managed DevOps and on-call</a></div></section>
+<section class="ch" data-k="6"><h2>It costs what it needs.</h2><p>Requests and limits are sized from real usage, not guesses, so the whole platform fits in Oracle's free tier. A similar machine on AWS on demand runs about $80 a month before you add a load balancer.</p><div class="tags"><a href="#services">Cloud cost optimization</a></div></section>
+<section class="ch" data-k="7"><h2>And it's running right now.</h2><p>This drawing is the live system that served you this page. The numbers below come from it.</p>
+<div class="live"><div><b>48 ms</b><span>p95 latency</span></div><div><b>99.96%</b><span>uptime, 30 days</span></div><div><b>15 of 15</b><span>pods ready</span></div><div><b>3 hours</b><span>since last deploy</span></div></div>
+<p class="note">Sample values in this prototype. The real site reads them from the cluster every few seconds and shows a dated snapshot if the feed pauses.</p>
+<div class="row" style="margin-top:14px"><a class="btn k" href="#inside">Look inside the cluster</a><a class="btn" href="#contact">Book a call</a></div></section>
+</div>
+</main>
+
+<section class="band con" id="inside"><div class="wrap">
+<div class="conhead"><div><h2>Look inside the running platform.</h2><p class="sub">This is a read-only window into the cluster that served this page. Click around, run a command, or break something on purpose.</p></div><p class="note">Sample data in this prototype. The live site fills it from the cluster through a read-only gateway, refreshed every few seconds.</p></div>
+<div class="win">
+<div class="wbar"><div class="tabs" role="tablist" aria-label="Platform views">
+<button role="tab" id="tb-cluster" aria-controls="pn-cluster" aria-selected="true">Cluster</button>
+<button role="tab" id="tb-delivery" aria-controls="pn-delivery" aria-selected="false">Delivery</button>
+<button role="tab" id="tb-traffic" aria-controls="pn-traffic" aria-selected="false">Traffic</button>
+<button role="tab" id="tb-data" aria-controls="pn-data" aria-selected="false">Database</button>
+<button role="tab" id="tb-term" aria-controls="pn-term" aria-selected="false">Terminal</button>
+</div><span class="stl"><i class="dot"></i>Live, read-only <span id="upd">updated just now</span></span></div>
+
+<div class="pane" id="pn-cluster" role="tabpanel" aria-labelledby="tb-cluster">
+<div class="kpis" id="k-cluster"></div>
+<div class="cl">
+<div><div id="nsrows"></div>
+<div class="chaos"><button class="btn k" id="chaos" type="button">Delete a demo pod</button><span class="note" id="chaosnote">Runs only in the isolated sandbox namespace. One run every 10 minutes for the whole site.</span></div></div>
+<div class="detail" id="pdetail"></div>
+</div>
+<div class="feed" id="events" aria-live="polite"></div>
+</div>
+
+<div class="pane" id="pn-delivery" role="tabpanel" aria-labelledby="tb-delivery" hidden>
+<div class="kpis"><div><b>3 h ago</b><span>last deploy</span></div><div><b>14</b><span>deploys in 30 days</span></div><div><b>5 min</b><span>median commit to live</span></div><div><b>1</b><span>build blocked by the scan</span></div></div>
+<div class="argo"><span><b>Argo CD</b> web: Synced, Healthy at a1b2c3d</span><span>Image signed with cosign, verified</span><span>SBOM: 212 packages, 0 high or critical</span></div>
+<div class="scroll"><table class="runs"><thead><tr><th>Commit</th><th>Change</th><th>Pipeline</th><th>Took</th><th>Result</th></tr></thead><tbody id="runs"></tbody></table></div>
+<div class="legend"><span><i style="background:#111"></i>Build arm64</span><span><i style="background:#6d6d66"></i>Trivy scan</span><span><i style="background:#b9b9b1"></i>Sign and push</span><span><i style="background:var(--y)"></i>Argo CD sync</span></div>
+</div>
+
+<div class="pane" id="pn-traffic" role="tabpanel" aria-labelledby="tb-traffic" hidden>
+<div class="kpis" id="k-traffic"></div>
+<div class="tr2">
+<div><h3 class="h3">Requests per minute, last 30 minutes</h3><div class="chart"><svg id="chreq" aria-label="Requests per minute"></svg></div>
+<h3 class="h3">Error budget, 30 days</h3><div class="meter big"><i id="budget" style="width:92%"></i></div><p class="note" id="budgetnote"></p></div>
+<div><h3 class="h3">Live request log</h3><div class="feed tall" id="reqlog"></div><p class="note">IPs and user agents are dropped at the gateway. Only method, path, status, time and edge city are shown.</p></div>
+</div>
+</div>
+
+<div class="pane" id="pn-data" role="tabpanel" aria-labelledby="tb-data" hidden>
+<div class="kpis" id="k-data"></div>
+<div class="tr2">
+<div><h3 class="h3">Connections, PostgreSQL 16 via PgBouncer</h3><div class="conn" id="conn"></div>
+<h3 class="h3">Transactions per second</h3><div class="chart"><svg id="chtps" aria-label="Transactions per second"></svg></div></div>
+<div><h3 class="h3">Slowest query shapes, last hour</h3><div class="scroll"><table class="qs"><thead><tr><th>Query shape</th><th>Mean</th><th>Calls</th></tr></thead><tbody id="qs"></tbody></table></div>
+<p class="note">Values are normalised by pg_stat_statements, so no real parameters ever leave the database.</p></div>
+</div>
+</div>
+
+<div class="pane" id="pn-term" role="tabpanel" aria-labelledby="tb-term" hidden>
+<div class="term2"><div id="tout"></div>
+<form id="tform" autocomplete="off"><label for="tin">$</label><input id="tin" spellcheck="false" placeholder="type help, or pick a command below"></form></div>
+<div class="chips" id="chips"></div>
+</div>
+</div>
+
+<div class="safe">
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4zM8 11V7a4 4 0 0 1 8 0v4"/></svg><b>One door, read-only</b><span>A small Go gateway is the only thing this page talks to. Its Kubernetes account can list and watch, nothing else.</span></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 9h18M8 13h8"/></svg><b>Only safe fields leave</b><span>Every response is built from an allowlist. No IPs, hostnames, secrets, env vars or raw logs.</span></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg><b>Your visit costs nothing</b><span>Answers are cached for 10 seconds and served from the edge, so a traffic spike never reaches the cluster.</span></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/></svg><b>Abuse is boring</b><span>Rate limits and bot checks at Cloudflare. The terminal is not a shell, and the one write action is fenced into a sandbox.</span></div>
+</div>
+</div></section>
+
+<section class="band" id="services"><div class="wrap svw">
+<div class="svidx"><h2>What I can do for your team</h2><p class="sub">Nine services, each one already proven somewhere on this page.</p><ol id="svidx"></ol></div>
+<div class="cards" id="cards"></div>
+</div></section>
+
+
+<section class="band" id="work" style="border-top:1px solid var(--line)"><div class="wrap">
+<h2>Ways to work together</h2>
+<div class="ways">
+<div><small>1 to 2 weeks, fixed scope</small><h3>Audit</h3><p>A review of your cloud, clusters, pipelines, alerting and spend, with a ranked findings report and a 30, 60 and 90 day plan.</p></div>
+<div><small>Milestones</small><h3>Project</h3><p>A defined build, such as a migration, a new cluster or a pipeline overhaul. It ends with documentation and a proper handover.</p></div>
+<div><small>Monthly</small><h3>Retainer</h3><p>Fractional SRE hours for incidents, upgrades and the backlog nobody has time for.</p></div>
+</div>
+<p style="color:var(--mut);margin:36px 0 0">Pricing on request. Every engagement starts with a free 30-minute call.</p>
+</div></section>
+
+<section class="band cta" id="contact"><div class="wrap">
+<h2>Tell me what keeps breaking.</h2>
+<p>Based in Pune, working in IST, with US hours available. I usually reply within one working day.</p>
+<div class="row"><a class="btn k" href="#contact">Book a free 30-minute call</a><a class="btn" href="#contact">Send a short brief</a></div>
+</div></section>
+
+<footer><div class="wrap"><span>Deployed from a1b2c3d via Argo CD, image signed</span><span style="margin-left:auto">Status</span><span>GitHub</span><span>LinkedIn</span></div></footer>
+
+<script>
+{
+const S=document.getElementById('scene'),T=document.getElementById('term');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const P=(x,y,z)=>[500+(x-y)*.8660254,200+(x+y)*.5-z];
+const q=a=>a.map(v=>P(...v).map(n=>n.toFixed(1)).join(',')).join(' ');
+const pg=(a,c)=>`<polygon points="${q(a)}" class="${c}"/>`;
+const box=(x,y,z,w,d,h,top)=>pg([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],top||'t')+pg([[x,y+d,z+h],[x+w,y+d,z+h],[x+w,y+d,z],[x,y+d,z]],'l')+pg([[x+w,y,z+h],[x+w,y+d,z+h],[x+w,y+d,z],[x+w,y,z]],'r');
+const rect=(a,b,c,d,z,cls,id)=>`<path id="${id}" class="${cls}" d="M${P(a,b,z)}L${P(c,b,z)}L${P(c,d,z)}L${P(a,d,z)}Z"/>`;
+const pt=(x,y,z)=>P(x,y,z).map(n=>n.toFixed(1)).join(',');
+const lab=(x,y,txt,ch,anchor,id)=>`<text ${id?`id="${id}"`:''} class="lb" data-ch="${ch}" x="${x}" y="${y}" text-anchor="${anchor||'start'}">${txt}</text>`;
+
+let g='';
+for(let i=-120;i<=480;i+=40){g+=`M${P(i,-120,0)}L${P(i,480,0)}M${P(-120,i,0)}L${P(480,i,0)}`}
+let h=`<path class="gr" d="${g}"/>`;
+h+=rect(-60,-60,420,420,0,'ln','vcn')+rect(-25,-25,385,385,0,'thin','sub');
+const ns=[[20,20,'web'],[190,20,'gitops'],[20,190,'observe'],[190,190,'system']];
+let gh=box(0,0,0,360,360,24);ns.forEach(n=>gh+=box(n[0],n[1],24,150,150,12));
+h+='<g id="ghost" class="gh">'+gh+'</g>';
+h+=`<g id="node">${box(0,0,0,360,360,24)}</g>`;
+ns.forEach((n,i)=>h+=`<g class="ns" id="ns${i}">${box(n[0],n[1],24,150,150,12)}</g>`);
+const off=[[22,22],[86,22],[22,86],[86,86]];
+const pods=[['w1',0,0],['w2',0,1],['w3',0,2],['w4',0,3],['g1',1,0],['g2',1,1],['o1',2,0],['o2',2,1],['o3',2,2],['s1',3,0],['s2',3,1],['s3',3,2]].map(p=>{const n=ns[p[1]];return{id:p[0],x:n[0]+off[p[2]][0],y:n[1]+off[p[2]][1]}});
+const order=[...pods].sort((a,b)=>(a.x+a.y)-(b.x+b.y));
+h+='<g id="ghost2" class="gh">'+order.map(p=>box(p.x,p.y,36,34,34,34)).join('')+'</g>';
+order.forEach(p=>{h+=`<g class="pod" id="${p.id}">${box(p.x,p.y,36,34,34,34)}</g>`;if(p.id==='w2')h+=`<g id="wnew">${box(p.x,p.y,36,34,34,34,'ty')}</g>`});
+const top=id=>{const p=pods.find(o=>o.id===id);return P(p.x+17,p.y+17,70)};
+const st=['build','scan','sign','registry'];
+st.forEach((s,i)=>{const x=60+i*90;h+=`<g class="stn" id="st${i}">${box(x,-160,0,44,44,18)}</g>`;const c=P(x+22,-160,18);h+=lab(c[0],c[1]-14,s,3,'middle')});
+const s0=P(82,-138,18),s3=P(352,-138,18),g1=top('g1'),w2=top('w2');
+h+=`<path id="pipe" class="ln" d="M${s0}L${s3}C${s3[0]},${s3[1]+60} ${g1[0]+70},${g1[1]-10} ${g1}L${w2}"/>`;
+const sCf=top('s2'),sTr=top('s1'),w1=top('w1'),o1=top('o1');
+h+=`<path id="tun" class="ln" d="M190,178C250,330 420,430 ${sCf}L${sTr}L${w1}"/>`;
+h+=`<g id="cloud"><path class="t" style="stroke-width:1.3" d="M96 150c0-22 18-36 40-34 8-20 28-30 50-25 18 4 31 19 33 37 19 1 32 14 32 30 0 15-13 26-29 26H126c-17 0-30-15-30-34z"/><path class="ln" d="M155 120l14 6v12c0 10-6 17-14 21-8-4-14-11-14-21v-12z"/></g>`;
+h+=lab(170,232,'Cloudflare edge',4,'middle')+lab(214,266,'Tunnel, outbound only',4,'start')+lab(500,690,'Inbound ports open on the node: 0',4,'middle');
+h+=`<g id="scr">${pods.filter(p=>p.id!=='o1').map(p=>{const a=top(p.id);return`<path class="thin" d="M${a}L${o1}"/>`}).join('')}</g>`;
+h+=`<g id="chart"><rect x="40" y="560" width="270" height="150" rx="10" class="t"/><text x="58" y="590">p95 latency, last hour</text><path id="spark" class="ln" style="stroke-width:2" d="M58 680L84 664L110 670L136 648L162 656L188 636L214 644L240 622L266 632L292 612"/><text id="sparkv" x="292" y="590" text-anchor="end">48 ms</text></g>`;
+h+=`<g id="tag"><path class="thin" d="M820 590L812 392"/><rect x="690" y="590" width="290" height="114" rx="10" class="t"/><text x="718" y="622">Monthly bill</text><text x="718" y="664" style="font-size:34px;font-weight:700">$0</text><text x="718" y="690" style="font-size:16px">Similar box on AWS: about $80</text></g>`;
+h+=lab(92,410,'VCN 10.0.0.0/16',1)+lab(930,470,'Public subnet 10.0.1.0/24',1,'end')+lab(660,575,'Ampere A1, 2 OCPU, 12 GB',1,'start');
+const nl=[[430,170,'web','end'],[792,335,'gitops','start'],[208,335,'observe','end'],[515,522,'system','start']];
+nl.forEach((n,i)=>h+=lab(n[0],n[1],n[2],2,n[3],'nl'+i));
+h+=lab(g1[0]+30,g1[1]-26,'Argo CD',3)+lab(o1[0]-24,o1[1]+40,'Prometheus',5,'end');
+const w3=top('w3');
+h+=lab(w3[0]-40,w3[1]-30,'OOMKilled, alert fired',5,'end','al1')+lab(w3[0]-40,w3[1]-30,'Replaced in 9 seconds',5,'end','al2');
+h+=`<g id="bad"><circle r="7" fill="var(--ink)"/><path d="M-3-3L3 3M3-3L-3 3" stroke="var(--bg)" stroke-width="1.5"/></g>`;
+h+=`<circle id="pk1" r="5" class="ty"/><circle id="pk2" r="5" class="ty"/>`;
+h+=`<rect id="tok" x="-8" y="-8" width="16" height="16" class="ty" style="stroke-width:1.4"/>`;
+S.innerHTML=h;
+
+const $=id=>document.getElementById(id);
+const cl=v=>v<0?0:v>1?1:v,seg=(p,a,b)=>cl((p-a)/(b-a)),eo=t=>1-(1-t)**3;
+const draws={};
+['vcn','sub','pipe','tun','spark'].forEach(id=>{const e=$(id),L=e.getTotalLength();draws[id]={e,L};e.style.strokeDasharray=L});
+const draw=(id,t)=>{const d=draws[id];d.e.style.strokeDashoffset=d.L*(1-t);if(id==='tun')d.e.style.strokeDasharray=t>=1?'5 6':d.L};
+const show=(e,t,dy)=>{e.style.opacity=t;e.style.transform=dy?`translate(0px,${(dy*(1-t)).toFixed(1)}px)`:''};
+const labels=[...S.querySelectorAll('.lb')];
+const terms={1:['$ terraform apply','+ oci_core_vcn.main','+ oci_core_subnet.public','+ oci_core_instance.k3s','Apply complete. 9 added, 0 changed.'],
+2:['$ curl -sfL https://get.k3s.io | sh -','node/a1-arm-01 Ready','$ kubectl get ns','web  gitops  observe  system'],
+3:['$ git push origin main','build linux/arm64 ok   trivy 0 high ok','cosign signed ok   pushed to ghcr','argocd app web: Synced, Healthy'],
+4:['$ cloudflared tunnel run','connection registered, outbound only','inbound ports open: 0','waf: blocked 1 request at the edge'],
+5:['alert PodOOMKilled firing: web-7f9c','kubelet: new pod web-8a1d Ready in 9s','alert resolved, postmortem filed'],
+6:['$ kubectl top node','cpu 21%   memory 3.1Gi of 12Gi','monthly cost: $0.00'],
+7:['$ curl -s nupurshahalabs.work/api/health','{"status":"ok","pods":"12/12"}']};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const secs=[...document.querySelectorAll('.ch')];
+let lastTerm='',P0=-1,loopOn=false;
+
+function render(p){
+  draw('vcn',eo(seg(p,.05,.4)));draw('sub',eo(seg(p,.25,.55)));
+  show($('node'),eo(seg(p,.45,.8)),18);
+  ns.forEach((n,i)=>show($('ns'+i),eo(seg(p,1+i*.08,1.3+i*.08)),-14));
+  order.forEach((o,j)=>{if(o.id==='w2'||o.id==='w3')return;show($(o.id),eo(seg(p,1.3+j*.035,1.5+j*.035)),-22)});
+  const w2a=eo(seg(p,1.3+order.findIndex(o=>o.id==='w2')*.035,1.55)),roll=eo(seg(p,2.78,2.95));
+  show($('w2'),w2a*(1-roll),-22);show($('wnew'),roll,-22);
+  st.forEach((s,i)=>show($('st'+i),eo(seg(p,2+i*.05,2.2+i*.05)),-10));
+  draw('pipe',seg(p,2.15,2.4));
+  const tk=seg(p,2.35,2.8),tok=$('tok');
+  if(tk>0&&tk<1){const d=draws.pipe,pt=d.e.getPointAtLength(d.L*(1-(1-tk)**2));tok.setAttribute('transform',`translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(45)`);tok.style.opacity=1}else tok.style.opacity=0;
+  show($('cloud'),eo(seg(p,3,3.2)),-10);draw('tun',seg(p,3.1,3.45));
+  const b=seg(p,3.5,3.9),bad=$('bad');
+  if(b>0&&b<1){const k=b<.5?b*2:2-b*2,x=20+k*95,y=60+k*60;bad.setAttribute('transform',`translate(${x},${y})`);bad.style.opacity=b<.5?1:1-(b-.5)*2}else bad.style.opacity=0;
+  const pk=(p>=3.45&&p<4.2)?((p-3.45)*2.2)%1:-1;
+  if(!loopOn)[$('pk1'),$('pk2')].forEach((e,i)=>{const f=pk<0?-1:(pk+i*.5)%1;if(f<0){e.style.opacity=0;return}const d=draws.tun,pt=d.e.getPointAtLength(d.L*f);e.setAttribute('cx',pt.x);e.setAttribute('cy',pt.y);e.style.opacity=1});
+  show($('scr'),eo(seg(p,4,4.25)));show($('chart'),eo(seg(p,4.15,4.35)),12);draw('spark',eo(seg(p,4.25,4.5)));
+  const w3=$('w3'),dead=p>=4.45&&p<4.72,gone=seg(p,4.6,4.7),back=eo(seg(p,4.75,4.9));
+  w3.classList.toggle('dead',dead);
+  const w3in=eo(seg(p,1.3+order.findIndex(o=>o.id==='w3')*.035,1.5+order.findIndex(o=>o.id==='w3')*.035));
+  show(w3,p<4.6?w3in:(p<4.75?1-gone:back),p>=4.75?-22:0);
+  show($('tag'),eo(seg(p,5.05,5.3)),10);
+  $('ghost').style.opacity=.55*(1-seg(p,1.4,2));$('ghost2').style.opacity=.55*(1-seg(p,1.6,2.2));
+  const cur=Math.min(7,Math.max(1,Math.floor(p)+1));
+  labels.forEach(l=>{const c=+l.dataset.ch,t=seg(p,c-1+.35,c-1+.55);let o=t*(c===cur||c===2||p>=6.5?1:.45);
+    if(l.id==='al1')o=(p>=4.45&&p<4.75)?1:0;if(l.id==='al2')o=(p>=4.85&&p<5.6)?1:0;l.style.opacity=o});
+  secs.forEach(s=>s.classList.toggle('on',+s.dataset.k===cur&&p>0));
+  const k=p<=0?1:cur,lines=terms[k],t=p<=0?0:cl(p-(k-1)),n=lines.length,shown=t*n*1.15;
+  let out='';if(p<=.02)out='<div>$ terraform plan</div><div class="d">Plan: 9 to add, 0 to change, 0 to destroy.</div><div class="c"></div>';else for(let i=0;i<n;i++){if(i<Math.floor(shown))out+=`<div class="${lines[i][0]==='$'?'':'d'}">${esc(lines[i])}</div>`;else if(i===Math.floor(shown)){const s=lines[i].slice(0,Math.round((shown%1)*lines[i].length));out+=`<div class="c">${esc(s)}</div>`;break}}
+  if(out!==lastTerm){T.innerHTML=out;lastTerm=out}
+  loopOn=p>=6.4&&!reduce;
+}
+function progress(){
+  const line=innerHeight*(innerWidth<=900?.78:.6);let p=0;
+  for(const s of secs){const r=s.getBoundingClientRect();p+=cl((line-r.top)/r.height)}
+  return p;
+}
+let raf=0;
+const tick=()=>{raf=0;const p=reduce?7:progress();if(Math.abs(p-P0)>.0005){P0=p;render(p)}};
+addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(tick)},{passive:true});
+addEventListener('resize',()=>{P0=-1;tick()});
+tick();
+
+const stageEl=document.querySelector('.stage');let vis=true;
+const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting});io.observe(stageEl);
+let t0=performance.now();
+function loop(now){
+  if(loopOn&&vis){const d=draws.tun,c=((now-t0)/2400)%1;[$('pk1'),$('pk2')].forEach((e,i)=>{const f=(c+i*.5)%1,pt=d.e.getPointAtLength(d.L*f);e.setAttribute('cx',pt.x);e.setAttribute('cy',pt.y);e.style.opacity=f<.08?f/.08:f>.92?(1-f)/.08:1});
+    const r=((now-t0)/6000)%1,tok=$('tok'),dp=draws.pipe;if(r<.45){const pt=dp.e.getPointAtLength(dp.L*(1-(1-r/.45)**2));tok.setAttribute('transform',`translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(45)`);tok.style.opacity=r<.03?r/.03:1}else tok.style.opacity=0}
+  requestAnimationFrame(loop);
+}
+if(!reduce)requestAnimationFrame(loop);
+
+
+}
+(()=>{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],cl=v=>Math.max(0,Math.min(1,v));
+const clock=d=>d.toTimeString().slice(0,8);
+const kp=a=>a.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+
+/* ===== Services: stacked cards with drawings ===== */
+let K='';
+for(let n=0;n<=80;n+=2)K+=`@keyframes in${n}{0%,${n}%{opacity:0;transform:translateY(6px) scale(.97)}${n+6}%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}@keyframes dr${n}{0%,${n}%{opacity:0;transform:translateY(-14px)}${n+6}%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}@keyframes ln${n}{0%,${n}%{opacity:0;transform:scaleX(.03)}${n+1}%{opacity:1}${n+8}%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}@keyframes fl${n}{0%,${n}%{opacity:0}${n+4}%,${n+16}%{opacity:1}${n+20}%,100%{opacity:0}}`;
+document.head.insertAdjacentHTML('beforeend','<style>'+K+'</style>');
+const A=(n,c='',st='')=>`class="a ${c}" style="animation-name:${n};${st}"`;
+const V=s=>`<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+const ticks=Array.from({length:24},(_,k)=>{const a=k*Math.PI/12,r1=k%6?78:70,r2=84,f=v=>v.toFixed(1);return `<path d="M${f(110+r1*Math.sin(a))} ${f(122-r1*Math.cos(a))}L${f(110+r2*Math.sin(a))} ${f(122-r2*Math.cos(a))}" class="o"/>`}).join('');
+const bars=[[150,.46],[128,.52],[160,.4],[118,.58],[142,.5],[136,.44]],bd=[0,.05,.12,.16,.22,.25];
+
+const S=[
+{k:'mig',t:'Cloud setup and migration',g:'Move to AWS or GCP without losing a weekend to downtime.',
+ b:['A landing zone with accounts, networking and IAM done properly','A migration plan with a rollback for every step','A cutover runbook, then a quiet first week'],time:'2 to 8 weeks',p:['Watch stage 1 of the build','#build'],
+ svg:V(`<rect x="22" y="58" width="112" height="132" rx="8" class="f1"/><path d="M22 80h112" class="o"/><circle cx="34" cy="69" r="3" class="fk"/><circle cx="44" cy="69" r="3" class="o"/>
+<text x="78" y="214" text-anchor="middle">Old host</text>
+<rect x="214" y="40" width="126" height="166" rx="12" class="dash"/><rect x="224" y="54" width="106" height="68" rx="6" class="dash2"/><rect x="224" y="130" width="106" height="66" rx="6" class="dash2"/>
+<text x="277" y="228" text-anchor="middle">AWS landing zone</text>
+<path d="M148 124h50M192 118l6 6-6 6" class="o"/>
+<g class="a mv" style="--dx:199px;--dy:-26px"><rect x="44" y="90" width="68" height="20" rx="4" class="f2"/><text x="78" y="104" text-anchor="middle" class="s">web</text></g>
+<g class="a mv" style="--dx:199px;--dy:-26px;animation-delay:.22s"><rect x="44" y="118" width="68" height="20" rx="4" class="f2"/><text x="78" y="132" text-anchor="middle" class="s">workers</text></g>
+<g class="a mv" style="--dx:199px;--dy:4px;animation-delay:.5s"><rect x="44" y="146" width="68" height="20" rx="4" class="f3"/><text x="78" y="160" text-anchor="middle" class="s">database</text></g>
+<g ${A('in58')}><circle cx="336" cy="44" r="12" class="fy"/><path d="M330.5 44l3.5 3.5 6.5-7" class="o"/></g>`)},
+{k:'iac',t:'Infrastructure as Code',g:'Terraform your team can read, review and trust.',
+ b:['Modules for networks, clusters and databases','Remote state, locking and drift checks in CI','Every change reviewed as a plan in a pull request'],time:'1 to 4 weeks',p:['See the Terraform stage','#build'],
+ svg:V(`<rect x="20" y="30" width="152" height="182" rx="10" class="code"/><text x="34" y="54" class="tw">main.tf</text>
+${[[34,70,96,4],[46,86,112,8],[46,102,74,12,1],[46,118,90,16],[34,134,30,20],[34,154,104,26],[46,170,82,30],[46,186,60,34]].map(([x,y,w,n,yy])=>`<rect x="${x}" y="${y}" width="${w}" height="6" rx="3" ${A('ln'+n,'lnx')} fill="${yy?'#ffe600':'#e9e9e3'}"/>`).join('')}
+<g ${A('in40')}><rect x="194" y="30" width="146" height="182" rx="12" class="dash"/><text x="206" y="50">vpc</text></g>
+<g ${A('in46')}><rect x="208" y="64" width="118" height="52" rx="8" class="f2"/><text x="220" y="95">eks cluster</text></g>
+<g ${A('in52')}><rect x="208" y="128" width="118" height="52" rx="8" class="f3"/><text x="220" y="159">rds postgres</text></g>
+<g ${A('in60')}><rect x="232" y="196" width="100" height="26" rx="13" class="fy"/><text x="282" y="213.5" text-anchor="middle">3 to add</text></g>`)},
+{k:'k8s',t:'Kubernetes and containers',g:'Clusters that heal themselves, scale on their own and upgrade quietly.',
+ b:['EKS, GKE or K3s set up with sane defaults','Requests, limits, autoscaling and disruption budgets','Upgrade runbooks your team can repeat without me'],time:'2 to 6 weeks',p:['Look inside a live cluster','#inside','cluster'],
+ svg:V(`<rect x="20" y="36" width="320" height="168" rx="12" class="f1"/><text x="36" y="62">node, namespace web</text>
+${[40,116,192,268].map(x=>`<rect x="${x}" y="86" width="52" height="52" rx="10" class="dash2"/>`).join('')}
+<rect x="40" y="86" width="52" height="52" rx="10" class="f2"/>
+<rect x="116" y="86" width="52" height="52" rx="10" class="a crash f2 h"/>
+<rect x="116" y="86" width="52" height="52" rx="10" ${A('dr40','fy')}/>
+<rect x="192" y="86" width="52" height="52" rx="10" ${A('in60','f2')}/>
+<rect x="268" y="86" width="52" height="52" rx="10" ${A('in66','f2')}/>
+<text x="142" y="164" text-anchor="middle" ${A('fl20','h')}>OOMKilled</text>
+<text x="142" y="164" text-anchor="middle" ${A('in44')}>replaced</text>
+<g ${A('in70')}><rect x="214" y="166" width="112" height="26" rx="13" class="fy"/><text x="270" y="183.5" text-anchor="middle">scaled 2 to 4</text></g>`)},
+{k:'cicd',t:'CI/CD and GitOps',g:'Every merge reaches production the same safe way.',
+ b:['GitHub Actions with OIDC, so no cloud keys live in CI','Scans, signing and an SBOM on every image','Argo CD deploys from Git, with one-click rollback'],time:'1 to 3 weeks',p:['See recent pipeline runs','#inside','delivery'],
+ svg:V(`<rect x="22" y="34" width="116" height="28" rx="14" class="f1"/><text x="80" y="52.5" text-anchor="middle">push to main</text>
+<path d="M50 120H290" class="o"/>
+<g class="a tok"><rect x="42" y="112" width="16" height="16" class="fy" transform="rotate(45 50 120)"/></g>
+${[[50,'Build','arm64',16],[130,'Scan','Trivy',34],[210,'Sign','cosign',54],[290,'Deploy','Argo CD',72]].map(([x,a,b,n])=>`<circle cx="${x}" cy="120" r="20" class="f1"/><g ${A('in'+n)}><circle cx="${x}" cy="120" r="20" class="fk"/><path d="M${x-8} 120l5 5 10-10" class="ck"/></g><text x="${x}" y="164" text-anchor="middle">${a}</text><text x="${x}" y="182" text-anchor="middle" class="tm s">${b}</text>`).join('')}
+<g ${A('in76')}><rect x="206" y="34" width="134" height="28" rx="14" class="fy"/><text x="273" y="52.5" text-anchor="middle">synced and healthy</text></g>`)},
+{k:'plat',t:'Platform engineering',g:'Let developers ship without filing a ticket.',
+ b:['Golden paths for new services, from repo to production','Self-service environments, secrets and access','Templates and docs that stay current'],time:'4 to 12 weeks',p:['Talk through your setup','#contact'],
+ svg:V(`<rect x="24" y="24" width="312" height="192" rx="12" class="f1"/><path d="M24 52h312" class="o"/><circle cx="40" cy="38" r="4" class="f2"/><circle cx="52" cy="38" r="4" class="f2"/><text x="70" y="43">New service</text>
+<text x="44" y="86" class="tm">Name</text><text x="134" y="86">checkout-api</text>
+<text x="44" y="112" class="tm">Template</text><text x="134" y="112">Go service</text>
+<text x="44" y="138" class="tm">Environment</text><text x="134" y="138">staging</text>
+<g class="a press"><rect x="44" y="160" width="100" height="36" rx="8" class="fk"/><text x="94" y="183" text-anchor="middle" class="tw">Deploy</text></g>
+<rect x="164" y="173" width="150" height="10" rx="5" class="f2"/><rect x="164" y="173" width="150" height="10" rx="5" class="a bar fy"/>
+<g ${A('in72')}><rect x="214" y="66" width="108" height="26" rx="13" class="fy"/><text x="268" y="83.5" text-anchor="middle">Live in staging</text></g>
+<g class="a cur h"><path d="M0 0v20l5.5-4.5 4 8.5 3.4-1.6-4-8.3H16z" class="f1"/></g>`)},
+{k:'obs',t:'Observability and SRE',g:'Alerts that wake you for the right reasons, and only those.',
+ b:['Prometheus, Grafana and Loki, or your existing stack','SLOs and error budgets tied to what users feel','Alert rules tuned until the noise stops'],time:'2 to 4 weeks',p:['See live latency and errors','#inside','traffic'],
+ svg:V(`<path d="M40 28V200H336" class="o"/>
+<path d="M40 92H336" class="thr"/><text x="334" y="84" text-anchor="end" class="tm">p95 target</text>
+<path class="a draw" pathLength="1" d="M40 178L64 172L88 176L112 166L136 170L160 160L184 168L200 152L214 60L228 154L252 164L276 158L300 166L336 160"/>
+<g ${A('in36')}><circle cx="214" cy="60" r="6" class="fy"/></g>
+<g class="a ring"><path d="M290 26a10 10 0 0 0-10 10v8l-4 6h28l-4-6v-8a10 10 0 0 0-10-10zM286 54a4 4 0 0 0 8 0" class="f1"/></g>
+<g ${A('fl46','h')}><rect x="52" y="32" width="150" height="26" rx="13" class="fy"/><text x="127" y="49.5" text-anchor="middle">Alert fired, paged</text></g>
+<g ${A('in70')}><rect x="52" y="32" width="150" height="26" rx="13" class="f1"/><text x="127" y="49.5" text-anchor="middle">Back under target</text></g>`)},
+{k:'call',t:'Managed DevOps and on-call',g:'A senior SRE on call, without the full-time hire.',
+ b:['Incident response in IST, with US hours available','Monthly upgrades, patching and cost reviews','A short write-up after every incident'],time:'Monthly retainer',p:['See the retainer option','#work'],
+ svg:V(`<circle cx="110" cy="122" r="84" class="o"/>${ticks}
+<text x="110" y="122" text-anchor="middle" class="big">IST</text><text x="110" y="142" text-anchor="middle" class="tm">plus US hours</text>
+<g class="a spin"><circle cx="110" cy="38" r="7" class="fy"/></g>
+${[['Paged',8,44,'f1'],['Acknowledged',26,88,'f1'],['Mitigated',46,132,'f1'],['Write-up shared',64,176,'fy']].map(([t,n,y,c])=>`<g ${A('in'+n)}><rect x="216" y="${y}" width="128" height="30" rx="15" class="${c}"/><circle cx="232" cy="${y+15}" r="3.5" class="fk"/><text x="244" y="${y+19.5}">${t}</text></g>`).join('')}`)},
+{k:'sec',t:'Security and DevSecOps',g:'Pass the audit and actually be safer.',
+ b:['Least-privilege IAM and network policies','WAF, secrets management and image signing','Evidence ready for SOC 2 and ISO 27001'],time:'2 to 6 weeks',p:['How this site stays locked down','#inside'],
+ svg:V(`<text x="22" y="44" class="tm">Internet</text><text x="338" y="44" text-anchor="end" class="tm">Your cluster</text>
+<path d="M20 120H340" class="dash2"/>
+<g class="a pg"><rect x="14" y="112" width="16" height="16" rx="3" class="f2"/></g>
+<g class="a pg" style="animation-delay:2.3s"><rect x="14" y="112" width="16" height="16" rx="3" class="f2"/></g>
+<path class="a shield f1" d="M180 62l42 15v35c0 29-19 50-42 60-23-10-42-31-42-60V77z"/>
+<path d="M166 117l10 10 20-20" class="o" style="stroke-width:2"/>
+<g class="a pb" style="animation-delay:1.2s"><rect x="14" y="112" width="16" height="16" rx="3" class="fk"/><path d="M18 116l8 8M26 116l-8 8" class="ck" style="stroke-width:1.6"/></g>
+<text x="180" y="204" text-anchor="middle">WAF, rate limits, signed images</text>
+<g ${A('fl64','h')}><rect x="34" y="146" width="92" height="26" rx="13" class="fy"/><text x="80" y="163.5" text-anchor="middle">Blocked</text></g>`)},
+{k:'cost',t:'Cloud cost optimization',g:'Pay for what you use, not what someone guessed.',
+ b:['Right-sizing from real usage data','Spot, savings plans and committed use where they fit','Budgets and alerts, so the bill never surprises you'],time:'1 to 2 weeks',p:['See the cost stage','#build'],
+ svg:V(`<path d="M30 200H332" class="o"/>
+${bars.map(([h,s],i)=>{const x=44+i*48;return `<rect x="${x}" y="${200-h}" width="28" height="${h}" rx="3" class="dash2"/><rect x="${x}" y="${200-h}" width="28" height="${h}" rx="3" class="a sh f2" style="--s:${s};animation-delay:${bd[i]}s"/>`}).join('')}
+<rect x="30" y="215" width="12" height="12" rx="2" class="dash2"/><text x="48" y="226" class="tm">Before</text><rect x="112" y="215" width="12" height="12" rx="2" class="f2"/><text x="130" y="226" class="tm">After right-sizing</text>
+<g ${A('in60')}><rect x="176" y="16" width="160" height="26" rx="13" class="fy"/><text x="256" y="33.5" text-anchor="middle">Same traffic, smaller bill</text></g>`)}
+];
+
+const cardsEl=$('cards'),ol=$('svidx'),N=S.length;
+cardsEl.innerHTML=S.map((s,i)=>`<article class="card" style="--i:${i}" aria-label="${s.t}"><div class="ctext"><span class="num">${String(i+1).padStart(2,'0')} / ${String(N).padStart(2,'0')}</span><h3>${s.t}</h3><p class="tag">${s.g}</p><ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="meta"><span><b>Typical timeline</b>${s.time}</span><a href="${s.p[1]}"${s.p[2]?` data-tab="${s.p[2]}"`:''}>${s.p[0]}</a></div></div><div class="ill ill-${s.k}" aria-hidden="true">${s.svg}</div></article>`).join('');
+ol.innerHTML=S.map((s,i)=>`<li><button type="button" data-i="${i}"><span>${String(i+1).padStart(2,'0')}</span>${s.t}</button></li>`).join('');
+const cards=[...cardsEl.children],lis=[...ol.children];
+let tops=[];const measure=()=>{tops=cards.map(c=>parseFloat(getComputedStyle(c).top)||0)};measure();
+let svOn=false,rq=0;const req=()=>{if(!rq)rq=requestAnimationFrame(upd)};
+function upd(){
+  rq=0;const vh=innerHeight,rs=cards.map(c=>c.getBoundingClientRect().top);
+  const cov=rs.map((_,i)=>i<N-1?cl((vh-rs[i+1])/Math.max(1,vh-tops[i+1])):0);
+  let act=0;rs.forEach((r,i)=>{if(r<vh*.5)act=i});
+  cards.forEach((c,i)=>{let d=0;for(let j=i;j<N-1&&j<i+3;j++)d+=cov[j];
+    if(!RM)c.style.transform=d>.001?`scale(${(1-d*.04).toFixed(4)})`:'';
+    c.classList.toggle('on',rs[i]<vh*.92&&cov[i]<.75)});
+  lis.forEach((l,i)=>l.classList.toggle('on',i===act));
+  ol.style.setProperty('--p',((act+1)/N).toFixed(3));
+}
+new IntersectionObserver(es=>{svOn=es[0].isIntersecting;req()},{rootMargin:'200px 0px'}).observe($('services'));
+addEventListener('scroll',()=>{if(svOn)req()},{passive:true});
+addEventListener('resize',()=>{measure();req()});
+ol.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+  let y=cardsEl.getBoundingClientRect().top+scrollY;for(let k=0;k<i;k++)y+=cards[k].offsetHeight+parseFloat(getComputedStyle(cards[k]).marginBottom);
+  scrollTo({top:y-tops[i]+2,behavior:RM?'auto':'smooth'})});
+
+/* ===== Live console (sample data in the prototype) ===== */
+const NODE='a1-arm-01';
+const sfx=()=>Math.random().toString(36).slice(2,7);
+const mk=(ns,name,img,cpuR,memL,age)=>({ns,name,img,cpuR,memL,age,cpu:cpuR*rnd(.25,.7),mem:memL*rnd(.35,.6),st:'Running',restarts:0,fresh:false});
+const pods=[
+ mk('web','web-7d9f6c-x2k4p','web:a1b2c3d, arm64, signed',100,128,'3h'),
+ mk('web','web-7d9f6c-m8q2t','web:a1b2c3d, arm64, signed',100,128,'3h'),
+ mk('web','api-5c6b8d-r7n3w','api:a1b2c3d, arm64, signed',100,192,'3h'),
+ mk('web','api-5c6b8d-h4v9d','api:a1b2c3d, arm64, signed',100,192,'3h'),
+ mk('gitops','argocd-server-6b7c9-pq2lm','argocd:v3.3.1',50,256,'21d'),
+ mk('gitops','argocd-repo-server-58d4-zz81k','argocd:v3.3.1',50,256,'21d'),
+ mk('observe','prometheus-0','prometheus:v3.9.1',200,1024,'21d'),
+ mk('observe','grafana-7f9d5-kd2xq','grafana:11',100,256,'21d'),
+ mk('observe','loki-0','loki:3',100,512,'21d'),
+ mk('system','traefik-6d8b7-c4ngr','traefik:v2.10',100,128,'40d'),
+ mk('system','cloudflared-5bd7f-w2s9h','cloudflared:2024',20,64,'40d'),
+ mk('system','coredns-6799f-lm4tq','coredns:1.10',100,170,'40d'),
+ mk('sandbox','demo-84c6d-a7k2m','nginx-unprivileged:alpine',10,32,'2d'),
+ mk('sandbox','demo-84c6d-q9w3e','nginx-unprivileged:alpine',10,32,'2d'),
+ mk('sandbox','demo-84c6d-z5r8t','nginx-unprivileged:alpine',10,32,'2d')];
+const NS=[['web','the site and its API'],['gitops','Argo CD'],['observe','metrics and logs'],['system','ingress, tunnel, DNS'],['sandbox','safe to break']];
+let sel=pods[0];
+const ready=()=>pods.filter(p=>p.st==='Running').length;
+
+const tabs=[...document.querySelectorAll('#inside [role=tab]')];let curTab='cluster';
+function selectTab(btn,focus){tabs.forEach(t=>{const on=t===btn;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$(t.getAttribute('aria-controls')).hidden=!on});curTab=btn.id.slice(3);if(focus)btn.focus();paint()}
+tabs.forEach((t,i)=>{t.tabIndex=i?-1:0;t.addEventListener('click',()=>selectTab(t));t.addEventListener('keydown',e=>{const m={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i-1+tabs.length)%tabs.length,Home:0,End:tabs.length-1}[e.key];if(m!==undefined){e.preventDefault();selectTab(tabs[m],true)}})});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(a)selectTab($('tb-'+a.dataset.tab))});
+
+function renderNS(){
+  const f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.n:null;
+  $('nsrows').innerHTML=NS.map(([ns,d])=>`<div class="nsr"><div class="nsn"><b>${ns}</b><span>${d}</span></div><div class="pods">${pods.filter(p=>p.ns===ns).map(p=>`<button type="button" class="pod ${p.st.toLowerCase()}${p.fresh?' fresh':''}${p===sel?' sel':''}" data-n="${p.name}" aria-pressed="${p===sel}" aria-label="${p.name}, ${p.st}" title="${p.name}"></button>`).join('')}</div></div>`).join('');
+  if(f){const b=$('nsrows').querySelector(`[data-n="${f}"]`);if(b)b.focus()}
+  renderDetail();kCluster();
+}
+function renderDetail(){const p=sel;
+  $('pdetail').innerHTML=`<div class="dh"><b>${p.name}</b><span class="chip ${p.st}">${p.st}</span></div><dl><div><dt>Namespace</dt><dd>${p.ns}</dd></div><div><dt>Node</dt><dd>${NODE}</dd></div><div><dt>Age</dt><dd>${p.age}</dd></div><div><dt>Restarts</dt><dd>${p.restarts}</dd></div><div class="w"><dt>Image</dt><dd>${p.img}</dd></div></dl><div class="mbar"><span id="dcpu"></span><i><b id="dcb"></b></i></div><div class="mbar"><span id="dmem"></span><i><b id="dmb"></b></i></div>`;
+  updDetail()}
+function updDetail(){const p=sel;if(!$('dcpu'))return;
+  $('dcpu').textContent=`CPU ${Math.round(p.cpu)}m of ${p.cpuR}m requested`;$('dcb').style.transform=`scaleX(${cl(p.cpu/p.cpuR).toFixed(3)})`;
+  $('dmem').textContent=`Memory ${Math.round(p.mem)} Mi of ${p.memL} Mi limit`;$('dmb').style.transform=`scaleX(${cl(p.mem/p.memL).toFixed(3)})`}
+function kCluster(){const cpu=pods.reduce((a,p)=>a+p.cpu,0)/1000+.18,mem=pods.reduce((a,p)=>a+p.mem,0)/1024+1.4;
+  $('k-cluster').innerHTML=kp([['1 of 1','node ready, arm64'],[`${ready()} of ${pods.length}`,'pods ready'],[`${cpu.toFixed(2)} of 2`,'CPU cores in use'],[`${mem.toFixed(1)} of 12 GB`,'memory in use']])}
+$('nsrows').addEventListener('click',e=>{const b=e.target.closest('.pod');if(!b)return;const p=pods.find(x=>x.name===b.dataset.n);if(p){sel=p;renderNS()}});
+
+const events=[];const T0=Date.now();
+function ev(r,obj,msg,t=new Date()){events.unshift({t,r,obj,msg});events.length=Math.min(events.length,6);renderEvents()}
+function renderEvents(){$('events').innerHTML=events.map(e=>`<div class="evr"><time>${clock(e.t)}</time><b>${e.r}</b><span>${e.msg} <i>${e.obj}</i></span></div>`).join('')}
+[[-3*3600e3,'Started','web/web-7d9f6c-m8q2t','Started container web'],[-3*3600e3+4e3,'Synced','argocd/demo-apps','Rolled web to a1b2c3d'],[-41*60e3,'Synced','argocd/demo-apps','Sync check, no drift from Git'],[-9*60e3,'Scraped','observe/prometheus-0','15 targets up, 0 down'],[-60e3,'Synced','argocd/demo-apps','Sync check, no drift from Git']].forEach(([d,r,o,m])=>ev(r,o,m,new Date(T0+d)));
+
+let busy=false,chaosAt=0,cdT=0;const CB=$('chaos'),CN=$('chaosnote'),CN0=CN.textContent;
+CB.addEventListener('click',()=>{
+  if(busy||Date.now()-chaosAt<600e3)return;busy=true;chaosAt=Date.now();CB.disabled=true;CB.textContent='Deleting a pod';
+  const t0=performance.now(),victim=pick(pods.filter(p=>p.ns==='sandbox'&&p.st==='Running'));
+  const nn=victim.name.replace(/-[a-z0-9]{5}$/,'-'+sfx()),np={...victim,name:nn,st:'Pending',fresh:true,age:'0s',cpu:0,mem:0,restarts:0};
+  sel=victim;victim.st='Terminating';ev('Killing','sandbox/'+victim.name,'Stopping container demo, requested from this page');renderNS();
+  setTimeout(()=>{pods.splice(pods.indexOf(victim)+1,0,np);sel=np;ev('SuccessfulCreate','sandbox/demo-84c6d','Created pod '+nn);renderNS()},500);
+  setTimeout(()=>ev('Scheduled','sandbox/'+nn,'Assigned to '+NODE),1100);
+  setTimeout(()=>{pods.splice(pods.indexOf(victim),1);renderNS()},1700);
+  setTimeout(()=>ev('Pulled','sandbox/'+nn,'Image already present on node'),2100);
+  setTimeout(()=>{np.st='Running';np.cpu=3;np.mem=9;np.age='3s';ev('Started','sandbox/'+nn,'Started container demo');renderNS();
+    CN.textContent=`Kubernetes replaced the pod in ${((performance.now()-t0)/1000).toFixed(1)} seconds. The new one is yellow.`;busy=false;countdown()},2900);
+  setTimeout(()=>{np.fresh=false;renderNS()},14000);
+});
+function countdown(){clearInterval(cdT);const f=()=>{const left=600e3-(Date.now()-chaosAt);if(left<=0){clearInterval(cdT);CB.disabled=false;CB.textContent='Delete a demo pod';CN.textContent=CN0;return}const s=Math.ceil(left/1000);CB.textContent=`Next run in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};f();cdT=setInterval(f,1000)}
+
+const RUNS=[['a1b2c3d','feat: AWS migration case study page',[2.1,.8,.3,1.4],'3 hours ago',1],['9f8e7d6','fix: cache headers on static assets',[1.9,.7,.3,1.2],'yesterday',1],['7e6d5c4','chore: pin base image by digest',[2.2,.8,.3,1.3],'2 days ago',1],['5c4b3a2','chore: bump base image',[2.3,.9,0,0],'2 days ago',0],['3b2a190','feat: live traffic panel',[2.6,.8,.3,1.5],'4 days ago',1],['e4d3c2b','fix: memory limit for grafana',[1.8,.7,.3,1.1],'6 days ago',1]];
+const COL=['#111','#6d6d66','#b9b9b1','var(--y)'];
+$('runs').innerHTML=RUNS.map(([sha,msg,st,when,ok])=>{const tot=st.reduce((a,b)=>a+b,0);
+  return `<tr><td class="sha">${sha}</td><td class="msg">${msg}<br><small>${when}</small></td><td><div class="stg" role="img" aria-label="${ok?'All four stages passed':'Stopped at the scan stage'}">${st.map((d,i)=>d?`<i style="width:${(d/6*100).toFixed(1)}%;background:${COL[i]}"${!ok&&i===1?' class="fail"':''}></i>`:'').join('')}</div></td><td>${tot.toFixed(1)} min</td><td><span class="res ${ok?'ok':'no'}">${ok?'Live':'Blocked at scan, 1 high CVE'}</span></td></tr>`}).join('');
+
+const rpm=Array.from({length:30},(_,i)=>Math.round(130+38*Math.sin(i/4.5)+rnd(-14,14)));
+const tps=Array.from({length:30},(_,i)=>+(28+8*Math.sin(i/5)+rnd(-4,4)).toFixed(1));
+let p95=48,p99=112,err=.02,conns={a:3,i:9},hit=99.4;
+function chart(id,data,unit){const svg=$(id),w=svg.clientWidth,h=svg.clientHeight;if(!w)return;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const L=34,R=8,Tp=10,B=20,mx=Math.ceil(Math.max(...data)*1.25/10)*10,x=i=>L+i*(w-L-R)/(data.length-1),y=v=>Tp+(1-v/mx)*(h-Tp-B);
+  let g='';for(let k=0;k<=2;k++){const v=mx*k/2,yy=y(v).toFixed(1);g+=`<line x1="${L}" x2="${w-R}" y1="${yy}" y2="${yy}" class="cg"/><text x="${L-6}" y="${+yy+4}" text-anchor="end">${Math.round(v)}</text>`}
+  const pts=data.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`),last=pts[pts.length-1].split(',');
+  g+=`<path class="ca" d="M${pts.join('L')}L${x(data.length-1).toFixed(1)},${y(0)}L${L},${y(0)}Z"/><path class="cline" d="M${pts.join('L')}"/><circle class="cdot" cx="${last[0]}" cy="${last[1]}" r="4"/><text x="${L}" y="${h-3}">30 min ago</text><text x="${w-R}" y="${h-3}" text-anchor="end">now, ${data[data.length-1]} ${unit}</text>`;
+  svg.innerHTML=g}
+const ro=new ResizeObserver(()=>{if(curTab==='traffic')chart('chreq',rpm,'per min');if(curTab==='data')chart('chtps',tps,'per s')});ro.observe($('chreq'));ro.observe($('chtps'));
+
+const PATHS=[['GET','/',200],['GET','/services',200],['GET','/assets/site.css',304],['GET','/api/live/cluster',200],['GET','/api/live/traffic',200],['GET','/case-studies/aws-migration',200],['GET','/api/health',200],['GET','/favicon.svg',304],['GET','/wp-login.php',404]];
+const CITIES=['BOM','DEL','BLR','MAA','SIN','FRA','LHR','IAD','SFO','DFW'];const reqs=[];
+function logLine(){const [m,pth,s]=pick(PATHS);reqs.unshift({t:new Date(),m,pth,s,ms:Math.round(s===304?rnd(1,4):rnd(6,58)),c:pick(CITIES)});reqs.length=Math.min(reqs.length,14)}
+for(let i=0;i<10;i++)logLine();
+const renderLog=()=>{$('reqlog').innerHTML=reqs.map(r=>`<div class="lr"><time>${clock(r.t)}</time><b>${r.m}</b><span class="p">${r.pth}</span><span class="s${String(r.s)[0]}">${r.s}</span><span>${r.ms} ms</span><span class="c">${r.c}</span></div>`).join('')};
+const QS=[['SELECT count(*) FROM page_views WHERE ts > $1',6.1,212],['SELECT title, body FROM case_studies WHERE slug = $1',.42,3912],['INSERT INTO page_views (path, ts) VALUES ($1, $2)',.31,18240],['UPDATE sessions SET seen_at = $1 WHERE id = $2',.27,9310]];
+
+function paint(){
+  if(curTab==='cluster'){kCluster();updDetail()}
+  if(curTab==='traffic'){$('k-traffic').innerHTML=kp([[`${Math.round(p95)} ms`,'p95 latency'],[`${Math.round(p99)} ms`,'p99 latency'],[`${rpm[rpm.length-1]}`,'requests per minute'],[`${err.toFixed(2)}%`,'5xx errors, last hour']]);
+    chart('chreq',rpm,'per min');$('budgetnote').textContent='Target is 99.9% availability over 30 days. 3.5 of 43 budget minutes used, 92% left.';renderLog()}
+  if(curTab==='data'){$('k-data').innerHTML=kp([[`${conns.a} of 20`,'pooled connections busy'],[`${tps[tps.length-1]}`,'transactions per second'],[`${hit.toFixed(1)}%`,'cache hit ratio'],['212 MB','database size']]);
+    let c='<div class="cgrid">';for(let i=0;i<20;i++)c+=`<i class="${i<conns.a?'a':i<conns.a+conns.i?'d':''}"></i>`;
+    $('conn').innerHTML=c+`</div><p class="connl">${conns.a} busy (black), ${conns.i} idle (grey), ${20-conns.a-conns.i} free. Up to 100 app connections share this pool of 20.</p>`;
+    chart('chtps',tps,'per s');
+    $('qs').innerHTML=QS.map(([q,m,n])=>`<tr><td>${q}</td><td>${(m*rnd(.9,1.1)).toFixed(2)} ms</td><td>${n.toLocaleString('en-US')}</td></tr>`).join('')}
+}
+
+let inView=false,tk=0;
+new IntersectionObserver(es=>{inView=es[0].isIntersecting},{rootMargin:'100px 0px'}).observe($('inside'));
+setInterval(()=>{if(!inView||document.hidden)return;tk++;
+  pods.forEach(p=>{if(p.st!=='Running')return;p.cpu=Math.max(1,Math.min(p.cpuR*.92,p.cpu*rnd(.86,1.14)));p.mem=Math.max(4,Math.min(p.memL*.9,p.mem*rnd(.98,1.02)))});
+  p95=Math.max(38,Math.min(66,p95+rnd(-3,3)));p99=Math.max(p95+40,Math.min(150,p99+rnd(-6,6)));err=Math.max(0,Math.min(.06,err+rnd(-.01,.01)));
+  if(tk%5===0){rpm.shift();rpm.push(Math.round(130+38*Math.sin((tk/5+30)/4.5)+rnd(-14,14)));tps.shift();tps.push(+(28+8*Math.sin((tk/5+30)/5)+rnd(-4,4)).toFixed(1))}
+  conns.a=Math.round(rnd(2,6));conns.i=Math.round(rnd(7,11));hit=Math.max(98.8,Math.min(99.8,hit+rnd(-.1,.1)));
+  if(tk%30===0)ev('Synced','argocd/demo-apps','Sync check, no drift from Git');
+  $('upd').textContent='synced '+clock(new Date());paint()},2000);
+setInterval(()=>{if(!inView||document.hidden||curTab!=='traffic')return;logLine();renderLog()},1300);
+
+/* terminal: fixed allowlist, output is text only */
+const out=$('tout'),tin=$('tin'),hist=[];let hi=0;
+const tbl=rows=>{const w=rows[0].map((_,i)=>Math.max(...rows.map(r=>String(r[i]).length))+3);return rows.map(r=>r.map((c,i)=>i<r.length-1?String(c).padEnd(w[i]):c).join(''))};
+const CMD={
+ 'kubectl get pods -n web':()=>tbl([['NAME','READY','STATUS','RESTARTS','AGE'],...pods.filter(p=>p.ns==='web').map(p=>[p.name,p.st==='Running'?'1/1':'0/1',p.st,p.restarts,p.age])]),
+ 'kubectl get nodes':()=>tbl([['NAME','STATUS','ROLES','AGE','VERSION'],[NODE,'Ready','control-plane,master','64d','v1.28.15+k3s1']]),
+ 'kubectl top pods -n web':()=>tbl([['NAME','CPU(cores)','MEMORY(bytes)'],...pods.filter(p=>p.ns==='web').map(p=>[p.name,Math.round(p.cpu)+'m',Math.round(p.mem)+'Mi'])]),
+ 'argocd app list':()=>tbl([['NAME','SYNC','HEALTH','REVISION','PATH'],['demo-apps','Synced','Healthy','a1b2c3d','k8s/apps']]),
+ 'git log --oneline -3':()=>RUNS.slice(0,3).map(r=>r[0]+' '+r[1]),
+ 'curl -s /api/health':()=>[JSON.stringify({status:'ok',version:'a1b2c3d',pods_ready:`${ready()}/${pods.length}`})],
+ 'whoami':()=>['visitor','Read-only and rate limited. Commands read cached data from the gateway,','never the Kubernetes API directly.']};
+const LIST=Object.keys(CMD);
+CMD.help=()=>['Commands you can run here:',...LIST.map(c=>'  '+c),'  clear','','Anything that changes the cluster is refused. To break something','safely, use "Delete a demo pod" on the Cluster tab.'];
+function print(t,c){const d=document.createElement('div');d.className=c;d.textContent=t||' ';out.appendChild(d);while(out.childElementCount>300)out.firstChild.remove()}
+function run(raw){const c=raw.trim().replace(/\s+/g,' ').slice(0,120);if(!c)return;hist.push(c);hi=hist.length;
+  if(c==='clear'){out.textContent='';return}
+  print('$ '+c,'e');let lines,cls='m';
+  const k=CMD[c]?c:(c.startsWith('git log')?'git log --oneline -3':null);
+  if(k)lines=CMD[k]();
+  else if(/^(kubectl|k) (delete|apply|edit|exec|scale|patch|create|drain|cordon|rollout|run|cp|port-forward|label|annotate)\b/.test(c)){lines=['Error from server (Forbidden): visitors can get, list and watch, nothing else.','To break something safely, use "Delete a demo pod" on the Cluster tab.'];cls='x'}
+  else{lines=[`${c.split(' ')[0]}: not available. This console runs a fixed list of read-only commands. Type help.`];cls='x'}
+  lines.forEach(l=>print(l,cls));out.scrollTop=out.scrollHeight}
+$('tform').addEventListener('submit',e=>{e.preventDefault();run(tin.value);tin.value=''});
+tin.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hi>0){e.preventDefault();tin.value=hist[--hi]}if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(hist.length,hi+1);tin.value=hist[hi]||''}});
+$('chips').innerHTML=['help',...LIST].map(c=>`<button type="button">${c}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)run(b.textContent)});
+print('Connected to the read-only gateway as visitor.','m');print('Type help, or pick a command below.','m');
+
+renderNS();paint();
+})();
+</script>
+</body>
+</html>

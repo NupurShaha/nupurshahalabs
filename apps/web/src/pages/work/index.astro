@@ -1,0 +1,33 @@
+---
+import CaseStudyCard from "../../components/CaseStudyCard.astro";
+import ContactBand from "../../components/ContactBand.astro";
+import Base from "../../layouts/Base.astro";
+import { getCaseStudies, getPage, str } from "../../lib/content";
+
+const [page, studies] = await Promise.all([getPage("work"), getCaseStudies()]);
+---
+
+<Base title={page.data.title} description={page.data.description} ogImage="work">
+  <section class="wrap head">
+    <h1>{page.data.heading}</h1>
+    {page.data.lede && <p class="lede">{page.data.lede}</p>}
+  </section>
+  <section class="wrap list" aria-label="Case studies">
+    {studies.map((study) => (
+      <CaseStudyCard study={study} readMore={str(page, "readMore")} headingLevel={2} />
+    ))}
+  </section>
+  <ContactBand />
+</Base>
+
+<style>
+  .head {
+    padding-block: clamp(48px, 9vh, 110px) 40px;
+  }
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 20px;
+    padding-bottom: clamp(56px, 8vw, 110px);
+  }
+</style>

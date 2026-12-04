@@ -1,0 +1,19 @@
+- id: audit
+  order: 1
+  label: 1 to 2 weeks, fixed scope
+  title: Audit
+  body: >-
+    A review of your cloud, clusters, pipelines, alerting and spend, with a ranked findings report
+    and a 30, 60 and 90 day plan.
+- id: project
+  order: 2
+  label: Milestones
+  title: Project
+  body: >-
+    A defined build, such as a migration, a new cluster or a pipeline overhaul. It ends with
+    documentation and a proper handover.
+- id: retainer
+  order: 3
+  label: Monthly
+  title: Retainer
+  body: Fractional SRE hours for incidents, upgrades and the backlog nobody has time for.

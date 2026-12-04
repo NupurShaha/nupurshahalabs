@@ -1,0 +1,28 @@
+---
+import { getPage, str } from "../lib/content";
+import { bookingHref, mailtoHref, site } from "../site.config";
+
+interface Props {
+  /** Anchor id of the band. The home page links to #contact. */
+  id?: string;
+}
+const { id = "contact" } = Astro.props;
+const page = await getPage("contact");
+---
+
+<section class="band inverse" id={id} aria-labelledby={`${id}-title`}>
+  <div class="wrap">
+    <h2 id={`${id}-title`}>{page.data.heading}</h2>
+    <p>
+      {site.hours.summary} {site.hours.replyTime}
+    </p>
+    <div class="row">
+      <a class="btn primary" href={bookingHref()}>
+        {str(page, "bookCta")}
+      </a>
+      <a class="btn" href={mailtoHref(str(page, "briefSubject"))}>
+        {str(page, "briefCta")}
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,24 @@
+---
+import Base from "../layouts/Base.astro";
+import { getPage, str } from "../lib/content";
+
+const page = await getPage("not-found");
+---
+
+<Base title={page.data.title} description={page.data.description} noindex>
+  <section class="wrap nf">
+    <h1>{page.data.heading}</h1>
+    {page.data.lede && <p class="lede">{page.data.lede}</p>}
+    <div class="row">
+      <a class="btn primary" href="/">
+        {str(page, "cta")}
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-block: clamp(64px, 14vh, 160px);
+  }
+</style>
