@@ -1,0 +1,57 @@
+# Applied once by hand (docs/runbooks/argocd-bootstrap.md). After that, the root app keeps
+# these up to date from Git.
+#
+# Two projects keep the blast radius small:
+#   bootstrap       may only create Argo CD Applications and AppProjects, in argocd.
+#   nupurshahalabs  may only deploy into the site's own namespaces.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: bootstrap
+  namespace: argocd
+spec:
+  description: App-of-apps root for NupurShaha/nupurshahalabs
+  sourceRepos:
+    - https://github.com/NupurShaha/nupurshahalabs.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: argoproj.io
+      kind: Application
+    - group: argoproj.io
+      kind: AppProject
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: nupurshahalabs
+  namespace: argocd
+spec:
+  description: Workloads of the nupurshahalabs.work site
+  sourceRepos:
+    - https://github.com/NupurShaha/nupurshahalabs.git
+    - https://sigstore.github.io/helm-charts
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: site
+    - server: https://kubernetes.default.svc
+      namespace: tunnel
+    - server: https://kubernetes.default.svc
+      namespace: cosign-system
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: apiextensions.k8s.io
+      kind: CustomResourceDefinition
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRole
+    - group: rbac.authorization.k8s.io
+      kind: ClusterRoleBinding
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+    - group: policy.sigstore.dev
+      kind: ClusterImagePolicy

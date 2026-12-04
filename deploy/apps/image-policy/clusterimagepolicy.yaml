@@ -1,0 +1,19 @@
+# Applies in namespaces labelled policy.sigstore.dev/include=true (today: site).
+# A pod there starts only if its image is ours on GHCR and was signed keyless by the web
+# workflow on main. Any image that matches no policy is denied (the controller's default).
+apiVersion: policy.sigstore.dev/v1beta1
+kind: ClusterImagePolicy
+metadata:
+  name: nupurshahalabs-signed
+spec:
+  images:
+    - glob: "ghcr.io/nupurshaha/**"
+  authorities:
+    - name: github-actions-main
+      keyless:
+        url: https://fulcio.sigstore.dev
+        identities:
+          - issuer: https://token.actions.githubusercontent.com
+            subject: https://github.com/NupurShaha/nupurshahalabs/.github/workflows/web.yml@refs/heads/main
+      ctlog:
+        url: https://rekor.sigstore.dev

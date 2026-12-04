@@ -39,3 +39,10 @@ This repo is the new consulting site for nupurshahalabs.work and the platform it
 
 From `apps/web`: `npm run ci` runs lint, format check, type check and build. The image must build
 with `docker buildx build --platform linux/arm64`.
+
+## Delivery
+
+`.github/workflows/web.yml` builds, scans (Trivy), signs (cosign keyless) and publishes to GHCR,
+then commits the new digest to `deploy/apps/site/kustomization.yaml`; Argo CD deploys from
+`deploy/argocd`. Never edit that digest by hand and never apply manifests with kubectl, except the
+one-time bootstrap. Decisions are in `docs/adr/`, procedures in `docs/runbooks/`.
