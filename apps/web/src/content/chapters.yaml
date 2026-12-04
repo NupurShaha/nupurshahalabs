@@ -88,7 +88,8 @@
     This drawing is the live system that served you this page. The numbers below come from it.
   services: []
   live: true
-  # {health} is replaced with the health reply from the console's data source.
+  # {domain} comes from site.config.ts. {health} is replaced with the health reply from the
+  # console's data source.
   terminal:
-    - "$ curl -s nupurshahalabs.work/api/health"
+    - "$ curl -s {domain}/api/health"
     - "{health}"

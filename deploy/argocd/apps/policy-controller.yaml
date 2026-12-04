@@ -1,0 +1,57 @@
+# Sigstore policy-controller: admits only signed images in namespaces that opt in.
+# Chart 0.10.8 runs policy-controller v0.13.1 (image pinned by digest in the chart).
+# Sized from the CPU budget: one replica, 25m and 64Mi requested. See docs/adr/0002-image-admission.md.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: policy-controller
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: nupurshahalabs
+  source:
+    repoURL: https://sigstore.github.io/helm-charts
+    chart: policy-controller
+    targetRevision: 0.10.8
+    helm:
+      releaseName: policy-controller
+      valuesObject:
+        webhook:
+          replicaCount: 1
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+          securityContext:
+            enabled: true
+            runAsUser: 65532
+          # One replica on one node: a PDB of minAvailable 1 would block every node drain.
+          podDisruptionBudget:
+            enabled: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cosign-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: baseline
+        pod-security.kubernetes.io/warn: restricted
+        pod-security.kubernetes.io/audit: restricted
