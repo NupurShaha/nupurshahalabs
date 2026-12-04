@@ -1,0 +1,10 @@
+# Everything the root app manages. Sync waves: the admission controller and its policy come
+# before the workloads it guards.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../bootstrap
+  - policy-controller.yaml
+  - image-policy.yaml
+  - site.yaml
+  - tunnel.yaml

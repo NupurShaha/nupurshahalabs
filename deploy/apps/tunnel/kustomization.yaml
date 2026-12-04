@@ -1,0 +1,15 @@
+# Cloudflare Tunnel: outbound-only connections from the cluster to Cloudflare.
+# The tunnel and its public hostnames are managed in the Cloudflare dashboard (remotely managed);
+# this only runs the connector. The token is a SealedSecret (docs/runbooks/tunnel.md).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tunnel
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: nupurshahalabs
+resources:
+  - namespace.yaml
+  - quota.yaml
+  - networkpolicy.yaml
+  # - sealedsecret.yaml  (added once the tunnel token is sealed)
+  - deployment.yaml
