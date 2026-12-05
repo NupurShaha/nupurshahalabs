@@ -12,6 +12,9 @@ strings:
   briefCta: Send a short brief
   briefSubject: Short brief
   briefHeading: What to put in a short brief
+  # Under the hours line: what the visitor gets from the call. The pricing line follows it,
+  # from site.config.ts.
+  afterCall: After the call you get a suggested starting point, an audit, a project or a retainer.
   emailLabel: Email
   elsewhereLabel: Elsewhere
   # The contact band at the bottom of every page: a line under the heading, and the clock.

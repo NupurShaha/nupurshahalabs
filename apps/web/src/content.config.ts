@@ -203,6 +203,8 @@ const ui = defineCollection({
   schema: z.object({
     skipLink: text,
     navLabel: text,
+    /** The button that opens the navigation on narrow screens. */
+    menuLabel: text,
     footerNavLabel: text,
     copyEmail: text,
     copied: text,

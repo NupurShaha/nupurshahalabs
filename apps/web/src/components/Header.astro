@@ -2,7 +2,8 @@
 /**
  * Site header. A pill slides under the hovered, focused or current link; on the home page the
  * scroll spy in src/scripts/header.ts makes the section in view the current link. Without
- * JavaScript it is a plain sticky header with a border.
+ * JavaScript it is a plain sticky header with a border. Below 1000px the links move into a
+ * "Menu" disclosure (details and summary), which works without JavaScript.
  */
 import { getUi } from "../lib/content";
 import { publicPath } from "../lib/paths";
@@ -19,7 +20,7 @@ const isCurrent = (href: string) => !href.includes("#") && href === path;
   <div class="wrap bar">
     <a class="brand" href="/" aria-label={`${site.name}, home`}>
       <Logo />
-      {site.name}
+      <span class="brand-name">{site.name}</span>
     </a>
     <nav aria-label={ui.navLabel}>
       <span class="nav-pill" data-nav-pill aria-hidden="true"></span>
@@ -41,6 +42,20 @@ const isCurrent = (href: string) => !href.includes("#") && href === path;
       <span class="dot pulse" aria-hidden="true"></span>
       {site.primaryCta.shortLabel}
     </a>
+    <details class="menu" data-menu>
+      <summary>{ui.menuLabel}</summary>
+      <nav class="menu-panel" aria-label={ui.navLabel}>
+        <ul>
+          {site.nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
   </div>
 </header>
 
@@ -127,8 +142,74 @@ const isCurrent = (href: string) => !href.includes("#") && href === path;
       color: var(--ink);
     }
   }
+  .menu {
+    display: none;
+  }
+  .menu summary {
+    list-style: none;
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu[open] summary {
+    border-color: var(--ink);
+  }
+  .menu-panel {
+    position: absolute;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .menu-panel ul {
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 8px 16px 16px;
+  }
+  .menu-panel a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0;
+    border-radius: 0;
+    font-size: var(--fs-body, 16px);
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 500;
+    border-bottom: 1px solid var(--line);
+  }
+  .menu-panel li:last-child a {
+    border-bottom: 0;
+  }
+  .brand :global(svg) {
+    flex-shrink: 0;
+  }
   @media (max-width: 1000px) {
-    nav {
+    .bar {
+      gap: 12px;
+    }
+    .menu {
+      display: block;
+    }
+    .bar > nav {
+      display: none;
+    }
+  }
+  /* The smallest phones: the logo alone, so the name never runs under the buttons. The link
+     keeps its aria-label. */
+  @media (max-width: 360px) {
+    .brand-name {
       display: none;
     }
   }

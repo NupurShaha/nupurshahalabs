@@ -6,7 +6,7 @@
 | SEO-1 Keywords                    | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `01-keyword-strategy.md`; closed. Page map and positioning A approved |
 | SEO-2 Technical                   | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `02-technical.md`; B1 to B8 in, plus share image labels               |
 | SEO-3 On-page                     | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `03-on-page.md`; C1 to C6, T1 to T17, W1, W2, W4 in; W3 dropped       |
-| SEO-4 Trust and conversion        | not started     |            | not started        | `seo/program` | F2 email obfuscation, F6 mobile nav                                   |
+| SEO-4 Trust and conversion        | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `04-trust-conversion.md`; mobile menu, contact page lines             |
 | SEO-5 Appearance and distribution | not started     |            | not started        | `seo/program` |                                                                       |
 | SEO-6 Content strategy            | not started     |            | not started        | `seo/program` | Check overlap with redesign phase 8 first                             |
 | SEO-7 Measurement                 | not started     |            | not started        | `seo/program` |                                                                       |
@@ -50,8 +50,15 @@
   regular way of working); remove "(planned)" from `/platform`. No cloud infra example given, so
   W3 is dropped. SEO-3 closed.
 
+- 2026-12-05: owner direction: run SEO-4, SEO-5 and SEO-6 in one session and apply the
+  recommended changes directly; the owner reviews everything on localhost before the final push.
+  One commit per phase. Hard rules (no third-party scripts, no console or DNS changes) still apply.
+  Owner, in chat.
+
 ## Owner actions outstanding
 
+- Optional trust inputs (access, contracts, a testimonial, availability wording), SEO-4,
+  2026-12-05, see `04-trust-conversion.md`.
 - After the final SEO merge: request indexing for `/`, `/work` and the four use case pages, SEO-3,
   2026-12-05.
 - Branch protection on `main` requiring the `web` check, before the final SEO merge, SEO-1,
@@ -80,5 +87,4 @@
 
 ## Where the last session stopped
 
-SEO-3 closed 2026-12-05: Part A, Part B and the follow-up (owner answers, W4) committed on
-`seo/program`. Next: SEO-4 Part A (trust and conversion).
+SEO-4 closed 2026-12-05 and committed on `seo/program`. Next: SEO-5 (same session).

@@ -31,6 +31,9 @@ const elsewhere = [
       <p class="hours">
         {site.hours.summary} {site.hours.replyTime}
       </p>
+      <p class="after">
+        {str(page, "afterCall")} {site.pricing}
+      </p>
     </div>
     <aside>
       <h2>{str(page, "briefHeading")}</h2>
@@ -71,10 +74,14 @@ const elsewhere = [
     gap: 4vw;
     padding-block: clamp(48px, 9vh, 110px);
   }
-  .hours {
+  .hours,
+  .after {
     margin-top: 28px;
     color: var(--mut);
     font-size: var(--fs-small);
+  }
+  .after {
+    margin-top: 8px;
   }
   aside {
     border: 1px solid var(--ink);

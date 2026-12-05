@@ -3,6 +3,7 @@
  * - the border shows once the page has scrolled;
  * - a pill slides under the hovered or focused link and rests under the current one;
  * - on the home page, the section crossing the upper part of the viewport sets the current link.
+ * - the narrow-screen menu closes when a link in it is chosen or Escape is pressed.
  * Reduced motion is handled in CSS: the pill jumps instead of sliding.
  */
 
@@ -17,6 +18,19 @@ export function initHeader(): void {
   const onScroll = () => header.toggleAttribute("data-at-top", window.scrollY <= SCROLLED_AFTER);
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
+
+  const menu = header.querySelector<HTMLDetailsElement>("[data-menu]");
+  if (menu) {
+    menu.addEventListener("click", (e) => {
+      if (e.target instanceof Element && e.target.closest("a")) menu.open = false;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+  }
 
   const nav = header.querySelector<HTMLElement>("nav");
   const pill = header.querySelector<HTMLElement>("[data-nav-pill]");
