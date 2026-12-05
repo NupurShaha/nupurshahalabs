@@ -178,6 +178,8 @@ easier), Risk low, medium or high.
 7. Q7. Do you have a LinkedIn profile URL to add to `site.config.ts` (it feeds `sameAs` and the
    footer)?
 
+Owner answers (2026-12-05) and the resulting decisions are in `01-keyword-strategy.md` section 6.
+
 ## Checks run
 
 | Command                                                    | Result                                                                                          |
