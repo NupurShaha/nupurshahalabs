@@ -107,7 +107,7 @@ export const site: SiteConfig = {
     liveConsole: true,
     chaosButton: true,
     liveData: "auto",
-    turnstileSiteKey: "",
+    turnstileSiteKey: "0x4AAAAAAGglfsIVu5lxS6ff",
   },
 };
 
