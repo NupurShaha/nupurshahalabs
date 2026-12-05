@@ -524,21 +524,6 @@ const liveTiles = [
   .story .cap .kpis .badge {
     align-self: center;
   }
-  /* Odometer digits for the live numbers: each digit is a column that slides to its value. */
-  .story .odo {
-    display: inline-flex;
-    overflow: hidden;
-    height: 1.2em;
-    line-height: 1.2em;
-  }
-  .story .odo .col {
-    display: flex;
-    flex-direction: column;
-    transition: transform 0.6s var(--ease-out);
-  }
-  .story .odo .col span {
-    height: 1.2em;
-  }
   .story .cap .ctas {
     display: flex;
     gap: 12px;
@@ -744,8 +729,7 @@ const liveTiles = [
     .scene #wnew,
     .scene #al1,
     .scene #al2,
-    .story .view svg.scene,
-    .story .odo .col {
+    .story .view svg.scene {
       transition: none;
     }
   }

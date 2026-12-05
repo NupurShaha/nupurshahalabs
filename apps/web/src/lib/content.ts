@@ -18,6 +18,10 @@ export async function getWaysToWork(): Promise<CollectionEntry<"ways-to-work">[]
   return (await getCollection("ways-to-work")).sort(byOrder);
 }
 
+export async function getTools(): Promise<CollectionEntry<"tools">[]> {
+  return (await getCollection("tools")).sort(byOrder);
+}
+
 export async function getFaq(): Promise<CollectionEntry<"faq">[]> {
   return (await getCollection("faq")).sort(byOrder);
 }

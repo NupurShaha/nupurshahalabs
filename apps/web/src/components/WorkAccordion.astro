@@ -1,0 +1,238 @@
+---
+/**
+ * Selected work on the home page: the case studies as one row that opens one card at a time,
+ * so four cards never leave one alone on a second row. Each title is a button with
+ * aria-expanded; the open card shows the summary, the topics and the link to the full study.
+ * Below 960px, and without JavaScript, every card is open, one under the other.
+ * scripts/sections.ts handles opening (click, Enter, Space, and hover on a mouse).
+ */
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  studies: CollectionEntry<"case-studies">[];
+  readMore: string;
+  topicsLabel: string;
+}
+const { studies, readMore, topicsLabel } = Astro.props;
+
+/* Line icons from the drawing set, one per kind of work (the `icon` field of a case study). */
+const icons: Record<CollectionEntry<"case-studies">["data"]["icon"], string> = {
+  platform: "M32 10 54 22 32 34 10 22Z M10 22v20l22 12 22-12V22 M32 34v20",
+  data: "M14 16a18 6 0 1 0 36 0a18 6 0 1 0 -36 0 M14 16v32c0 3.3 8 6 18 6s18-2.7 18-6V16 M14 32c0 3.3 8 6 18 6s18-2.7 18-6",
+  portal:
+    "M14 12h36a4 4 0 0 1 4 4v26a4 4 0 0 1 -4 4H14a4 4 0 0 1 -4 -4V16a4 4 0 0 1 4 -4Z M10 22h44 M22 54h20 M32 46v8 M18 32h10 M18 38h16",
+  pipeline:
+    "M12 32a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M40 18a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M40 46a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M24 30 40 20 M24 34l16 10",
+};
+---
+
+<div class="works" data-works>
+  {studies.map((study, i) => (
+    <article class:list={["work", { open: i === 0 }]} data-work>
+      <p class="code num">{study.data.code}</p>
+      <h3>
+        <button
+          type="button"
+          id={`work-btn-${study.id}`}
+          aria-expanded="true"
+          aria-controls={`work-${study.id}`}
+        >
+          {study.data.title}
+        </button>
+      </h3>
+      <svg class="ico" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path d={icons[study.data.icon]} />
+      </svg>
+      <div
+        class="more"
+        id={`work-${study.id}`}
+        role="region"
+        aria-labelledby={`work-btn-${study.id}`}
+      >
+        <p>{study.data.summary}</p>
+        <ul class="tags" aria-label={topicsLabel}>
+          {study.data.tags.map((t) => (
+            <li class="tag">{t}</li>
+          ))}
+        </ul>
+        <a class="ulink" href={`/work/${study.id}`}>
+          {readMore}
+          <span class="visually-hidden">: {study.data.title}</span>
+        </a>
+      </div>
+    </article>
+  ))}
+</div>
+
+<style>
+  .works {
+    display: flex;
+    gap: 12px;
+    height: 400px;
+    margin-top: 36px;
+  }
+  /* Growing the open card is a layout animation: the one place this site allows one, because an
+     accordion has no transform equivalent. */
+  .work {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--bg);
+    transition:
+      flex-grow 500ms var(--ease-in-out),
+      border-color 200ms ease;
+  }
+  .work.open {
+    flex-grow: 2.6;
+    border-color: var(--ink);
+  }
+  .work:has(button:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .code {
+    margin: 0;
+    font: 500 13px var(--mono);
+    color: var(--mut);
+  }
+  h3 {
+    max-width: 22ch;
+    margin: 10px 0 0;
+    font-size: 22px;
+    line-height: 1.1;
+  }
+  /* The title's button covers the whole card, so a click anywhere on a closed card opens it. */
+  h3 button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  h3 button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  h3 button:focus-visible {
+    outline: none;
+  }
+  .work.open h3 button {
+    cursor: default;
+  }
+  .ico {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    margin-top: 18px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    transition: opacity 200ms ease;
+  }
+  /* Only the open card shows its icon; the closed ones are just a code and a title. */
+  .work:not(.open) .ico {
+    opacity: 0;
+  }
+  .work.open .ico {
+    transition-delay: 150ms;
+  }
+  /* The summary arrives once the card has started to open, and leaves at once when it closes. */
+  .more {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 200ms ease,
+      transform 300ms var(--ease-out);
+  }
+  .work.open .more {
+    opacity: 1;
+    transform: none;
+    transition-delay: 150ms;
+  }
+  .more p {
+    max-width: 48ch;
+    margin: 0;
+    font-size: var(--fs-small);
+    color: var(--mut);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .more .ulink {
+    margin-top: 16px;
+    font-size: var(--fs-small);
+  }
+  /* Narrow screens and no JavaScript: every card open, one under the other. */
+  @media (max-width: 960px) {
+    .works {
+      flex-direction: column;
+      height: auto;
+    }
+    .work,
+    .work.open {
+      flex: none;
+      border-color: var(--line);
+    }
+    .more,
+    .work.open .more {
+      margin-top: 16px;
+      opacity: 1;
+      transform: none;
+    }
+    .ico {
+      display: none;
+    }
+    h3 button {
+      cursor: auto;
+    }
+    h3 button::after {
+      content: none;
+    }
+  }
+  @media (scripting: none) {
+    .works {
+      flex-direction: column;
+      height: auto;
+    }
+    .work {
+      flex: none;
+    }
+    .more {
+      margin-top: 16px;
+      opacity: 1;
+      transform: none;
+    }
+    .ico {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .work {
+      transition: border-color 200ms ease;
+    }
+    .more,
+    .work.open .more {
+      transform: none;
+      transition: opacity 200ms ease;
+    }
+  }
+</style>

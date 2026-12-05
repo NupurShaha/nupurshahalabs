@@ -47,7 +47,9 @@ console:
     detailCpu: CPU {used}m of {req}m requested
     detailMem: Memory {used} Mi of {lim} Mi limit
     eventsLabel: Recent cluster events
-    chaosButton: Delete a demo pod
+    # The button is hold to confirm: about two seconds of holding (mouse, touch, Space or Enter).
+    chaosButton: Hold to delete a demo pod
+    chaosHoldHint: Keep holding the button until it fills, about two seconds.
     chaosBusy: Deleting a pod
     chaosWait: Next run in {time}
     chaosNote: >-

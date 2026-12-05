@@ -56,7 +56,10 @@ strings:
   servicesHeading: What I can do for your team
   servicesLede: Nine services, each one already proven somewhere on this page.
   timelineLabel: Typical timeline
+  # The tool strip under the services: its label for screen readers (names in tools.yaml).
+  toolsLabel: Tools I work with
   waysHeading: Ways to work together
+  waysLabel: Ways to work
   faqHeading: Questions clients ask
   workHeading: Selected work
   workCta: All case studies

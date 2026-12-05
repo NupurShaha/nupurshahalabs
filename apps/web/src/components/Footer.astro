@@ -1,9 +1,14 @@
 ---
+/**
+ * Footer: the build line (commit and build date from lib/build-info.ts, words from
+ * site.footer.provenance) with a small signed-image shield, and the site links.
+ */
 import { buildInfo } from "../lib/build-info";
+import { getUi } from "../lib/content";
 import { site } from "../site.config";
 
-const fill = (part: string) => part.replace("{date}", buildInfo.builtAtLabel);
-const [before = "", after = ""] = site.footer.provenance.split("{sha}");
+/* Split the template on its {sha} and {date} markers, keeping the markers as parts. */
+const parts = site.footer.provenance.split(/(\{sha\}|\{date\})/).filter(Boolean);
 const links = [
   { label: "Work", href: "/work" },
   { label: "Platform", href: "/platform" },
@@ -11,33 +16,56 @@ const links = [
   { label: "GitHub", href: site.contact.githubUrl },
   { label: "LinkedIn", href: site.contact.linkedinUrl },
 ].filter((l) => l.href);
+const ui = await getUi();
 ---
 
 <footer class="site-footer">
   <div class="wrap">
     <p class="prov">
-      {fill(before)}
-      <span class="mono">{buildInfo.sha}</span>
-      {fill(after)}
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path
+          class="shield"
+          d="M8 1.5 13.5 4v4c0 3-2.4 5.3-5.5 6.5C4.9 13.3 2.5 11 2.5 8V4z"
+          stroke-width="1.2"
+        ></path>
+        <path
+          class="tick"
+          d="m5.6 8.1 1.7 1.7 3.2-3.4"
+          stroke-width="1.4"
+          stroke-linecap="round"
+        ></path>
+      </svg>
+      <span>
+        {parts.map((part) =>
+          part === "{sha}" ? (
+            <code>{buildInfo.sha}</code>
+          ) : part === "{date}" ? (
+            <time datetime={buildInfo.builtAtIso}>{buildInfo.builtAtLabel}</time>
+          ) : (
+            part
+          ),
+        )}
+      </span>
     </p>
-    <ul>
-      {links.map((l) => (
-        <li>
-          <a
-            href={l.href}
-            {...(l.href.startsWith("http") ? { rel: "noopener", target: "_blank" } : {})}
-          >
-            {l.label}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <nav aria-label={ui.footerNavLabel}>
+      <ul>
+        {links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              {...(l.href.startsWith("http") ? { rel: "noopener", target: "_blank" } : {})}
+            >
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    border-top: 1px solid var(--line);
     font-size: 14px;
     color: var(--mut);
   }
@@ -46,18 +74,41 @@ const links = [
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 28px;
-    padding-block: 24px;
+    padding-block: 26px 40px;
   }
   .prov {
-    margin: 0 auto 0 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
   }
-  .mono {
-    font-size: 13px;
+  .prov svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .shield {
+    fill: var(--y);
+    stroke: var(--ink);
+  }
+  .tick {
+    fill: none;
+    stroke: var(--ink);
+  }
+  code {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--band);
+    color: var(--ink);
+    font: 500 13px var(--mono);
+  }
+  nav {
+    margin-left: auto;
   }
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 24px;
+    gap: 12px 20px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -69,6 +120,11 @@ const links = [
     a:hover {
       color: var(--ink);
       text-decoration: underline;
+    }
+  }
+  @media (max-width: 960px) {
+    nav {
+      margin-left: 0;
     }
   }
 </style>

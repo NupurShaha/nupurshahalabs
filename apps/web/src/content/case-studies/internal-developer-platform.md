@@ -12,6 +12,7 @@ stack:
   - Secrets portal
 outcome: "[[METRIC: DevOps tickets reduced, deploys per week, time to deploy]]"
 proof: { label: Talk through your setup, href: /contact }
+icon: portal
 order: 3
 ---
 

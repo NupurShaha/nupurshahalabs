@@ -42,13 +42,21 @@ export interface SiteConfig {
     replyTime: string;
     /** Availability sentence. Keep the [[AVAILABILITY]] marker until the owner gives the wording. */
     availability: string;
+    /**
+     * Working hours for the contact band's clock, in the time zone below (24-hour clock, end
+     * excluded). The clock says whether it is inside these hours right now.
+     */
+    workday: { timeZone: string; start: number; end: number };
   };
   credentials: string[];
   pricing: string;
   nav: NavLink[];
   primaryCta: { label: string; shortLabel: string };
   footer: {
-    /** {sha} is the short commit, {date} the build date (optional). Keep it to what the pipeline really does. */
+    /**
+     * The build line in the footer. {sha} is the short commit, {date} the build date (optional).
+     * Keep it to what the pipeline really does.
+     */
     provenance: string;
   };
   features: {
@@ -105,6 +113,7 @@ export const site: SiteConfig = {
     summary: "Based in Pune, working in IST, with US hours available.",
     replyTime: "I usually reply within one working day.",
     availability: "[[AVAILABILITY]]",
+    workday: { timeZone: "Asia/Kolkata", start: 9, end: 19 },
   },
   credentials: [
     "Google Cloud Professional Cloud Architect",
@@ -122,7 +131,7 @@ export const site: SiteConfig = {
   ],
   primaryCta: { label: "Book a free 30-minute call", shortLabel: "Book a call" },
   footer: {
-    provenance: "Deployed from {sha} via Argo CD, image signed",
+    provenance: "Deployed from {sha} via Argo CD, image signed, built {date}",
   },
   features: {
     landingTraffic: true,

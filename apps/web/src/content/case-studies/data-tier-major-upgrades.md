@@ -12,6 +12,7 @@ stack:
   - Memcached
 outcome: "[[METRIC: downtime per cutover, data loss, final root cause of the post-cutover instability]]"
 proof: { label: Talk through an upgrade like this, href: /contact }
+icon: data
 order: 2
 ---
 

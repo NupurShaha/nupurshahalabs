@@ -62,6 +62,8 @@ const caseStudies = defineCollection({
     /** Keep [[METRIC: ...]] until the owner supplies a number they can defend. */
     outcome: text,
     proof: link,
+    /** The line icon on the home page's Selected work accordion. */
+    icon: z.enum(["platform", "data", "portal", "pipeline"]),
     order: z.number().int(),
     draft: z.boolean().default(false),
   }),
@@ -73,6 +75,23 @@ const waysToWork = defineCollection({
     label: text,
     title: text,
     body: text,
+    /**
+     * The small drawing of the engagement's shape: bars as widths (percent of the panel), drawn
+     * left to right. The last bar is yellow: the moment the client gets something.
+     */
+    shape: z.object({
+      bars: z.array(z.number().min(2).max(40)).min(2).max(8),
+      caption: text,
+    }),
+    order: z.number().int(),
+  }),
+});
+
+/** The tool strip under the services: names only, all of them used somewhere on the site. */
+const tools = defineCollection({
+  loader: file("./src/content/tools.yaml"),
+  schema: z.object({
+    name: text,
     order: z.number().int(),
   }),
 });
@@ -173,6 +192,7 @@ const ui = defineCollection({
   schema: z.object({
     skipLink: text,
     navLabel: text,
+    footerNavLabel: text,
     copyEmail: text,
     copied: text,
     copiedAnnounce: text,
@@ -218,6 +238,7 @@ export const collections = {
   services,
   "case-studies": caseStudies,
   "ways-to-work": waysToWork,
+  tools,
   faq,
   chapters,
   pages,
