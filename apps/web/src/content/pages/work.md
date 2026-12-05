@@ -1,19 +1,19 @@
 ---
-title: Work
+title: Use cases
 description: >-
-  Anonymized case studies from running production for enterprise SaaS: Kubernetes, data-tier
-  upgrades, developer platforms and keyless CI/CD.
-heading: Selected work
+  DevOps and cloud consulting use cases: production database migrations, security and SOC 2 or
+  ISO 27001 audit readiness, end-to-end AWS and GCP infrastructure, and fractional DevOps support.
+heading: Use cases
 lede: >-
-  Client names stay private. Each case study describes the context, the constraints, what I did
-  and what I would change, with a link to proof you can check on this site.
+  The work clients most often bring me in for. Each one covers when it fits, what is included and
+  how I work, drawn from years of running production for SaaS teams. Client names stay private.
 strings:
   contextLabel: Context
   stackLabel: Stack
-  outcomeLabel: Outcome
+  outcomeLabel: What you get
   proofLabel: Proof on this site
-  readMore: Read the case study
+  readMore: Read the use case
   topicsLabel: Topics
-  backLabel: All case studies
+  backLabel: All use cases
   nextStep: Have a problem like this one?
 ---
