@@ -8,6 +8,9 @@ lede: >-
   The work clients most often bring me in for. Each one covers when it fits, what is included and
   how I work, drawn from years of running production for SaaS teams. Client names stay private.
 strings:
+  # Small labels on the share images (src/lib/og-cards.ts): the /work page and each use case.
+  ogLabel: Work
+  useCaseOgLabel: Use case
   contextLabel: Context
   stackLabel: Stack
   outcomeLabel: What you get

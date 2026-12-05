@@ -6,6 +6,8 @@ lede: >-
   A free 30-minute call is the easiest start. If you would rather write, send a short brief and I
   will come back with questions or a suggested starting point.
 strings:
+  # Small label on the page's share image (src/lib/og-cards.ts).
+  ogLabel: Contact
   bookCta: Book a free 30-minute call
   briefCta: Send a short brief
   briefSubject: Short brief

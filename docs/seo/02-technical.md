@@ -180,9 +180,8 @@ URL), and lab performance (deferred by the owner).
 
 ### Found during Part B (not changed)
 
-- The OG images for `/work` and the use cases say "Case studies" and "Case study UC-0n", while the
-  pages say "Use cases". Those labels are also hard-coded in `src/lib/og-cards.ts` (moved there
-  unchanged from the image route). Fix in SEO-3: move them to content and use "Use case" wording.
+- The OG images for `/work` and the use cases said "Case studies" and "Case study UC-0n", while
+  the pages say "Use cases", and the labels were hard-coded. Fixed in the follow-up below.
 - `content/pages/llms.md` carries `title`, `description` and `heading` only because the pages
   schema requires them; `llms.txt` uses its `strings`.
 - `/platform` still has the heading "Resource budget (planned)". Its table is accurate as a plan;
@@ -194,3 +193,17 @@ URL), and lab performance (deferred by the owner).
    `/llms.txt` 200.
 2. Rich Results Test on `/` and one use case page (breadcrumbs).
 3. Search Console URL inspection and "Request indexing" for `/` and the four use case pages.
+
+### Follow-up, same day (owner, in chat)
+
+The owner approved the six FAQ answers as written and asked me to handle the share image labels.
+
+| #   | File                                                                       | Before                                                                                  | After                                                                                                                                                              |
+| --- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| B7  | `lib/structured-data.ts`, `pages/index.astro`, `content/faq.yaml` (header) | No FAQ markup; file marked "draft answers"                                              | `FAQPage` JSON-LD on the home page with the six questions and answers word for word from `faq.yaml`, which renders them on the same page; header now says approved |
+| OG  | `lib/og-cards.ts`; `content/pages/work.md`, `platform.md`, `contact.md`    | Labels hard-coded: "Case studies", "Case study UC-01" to "UC-04", "Platform", "Contact" | Labels come from each page's `ogLabel` string: "Work" on `/work`, "Use case" on each use case (no code), "Platform", "Contact". The home image keeps the role line |
+
+Checks: `npm run ci` passed (0 errors, 0 warnings); the home page JSON-LD parses and holds a
+`FAQPage` with 6 questions; the regenerated `/work` and use case images were viewed and read
+"Work" and "Use case". If SEO-3 renames `/work`, its image changes with the page heading, and the
+labels are edited in the content files only.

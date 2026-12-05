@@ -1,4 +1,5 @@
-# Draft answers built only from facts already on the site. The owner reviews these before launch.
+# Approved by the owner on 2026-12-05. The home page FAQ and its FAQPage structured data both
+# use these answers word for word, so keep every answer true and current.
 - id: pricing
   order: 1
   question: How much does it cost?

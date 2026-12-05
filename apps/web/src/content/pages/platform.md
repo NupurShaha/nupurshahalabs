@@ -8,6 +8,8 @@ lede: >-
   This site runs on a single ARM machine on Oracle Cloud, built the way I would build a platform
   for a paying client.
 strings:
+  # Small label on the page's share image (src/lib/og-cards.ts).
+  ogLabel: Platform
   nextStep: Want a platform like this for your team?
 ---
 

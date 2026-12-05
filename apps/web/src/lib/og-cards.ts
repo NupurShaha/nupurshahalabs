@@ -1,4 +1,4 @@
-import { getCaseStudies, getPage } from "./content";
+import { getCaseStudies, getPage, str } from "./content";
 import { site } from "../site.config";
 
 export interface OgCard {
@@ -6,7 +6,7 @@ export interface OgCard {
   key: string;
   /** The large text on the image. */
   title: string;
-  /** The small label above it. */
+  /** The small label above it, from the page's `ogLabel` string (home: the role line). */
   eyebrow: string;
 }
 
@@ -24,13 +24,13 @@ export async function getOgCards(): Promise<OgCard[]> {
   ]);
   return [
     { key: "home", title: home.data.heading, eyebrow: site.jobTitle },
-    { key: "work", title: work.data.heading, eyebrow: "Case studies" },
-    { key: "platform", title: platform.data.heading, eyebrow: "Platform" },
-    { key: "contact", title: contact.data.heading, eyebrow: "Contact" },
+    { key: "work", title: work.data.heading, eyebrow: str(work, "ogLabel") },
+    { key: "platform", title: platform.data.heading, eyebrow: str(platform, "ogLabel") },
+    { key: "contact", title: contact.data.heading, eyebrow: str(contact, "ogLabel") },
     ...studies.map((s) => ({
       key: `work-${s.id}`,
       title: s.data.title,
-      eyebrow: `Case study ${s.data.code}`,
+      eyebrow: str(work, "useCaseOgLabel"),
     })),
   ];
 }

@@ -1,15 +1,15 @@
 # SEO program progress
 
-| Phase                             | Part A (audit)  | Approved   | Part B (implement) | Branch        | Notes                                                                  |
-| --------------------------------- | --------------- | ---------- | ------------------ | ------------- | ---------------------------------------------------------------------- |
-| SEO-0 Discovery                   | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `00-baseline-audit.md`; Q1 to Q7 answered (see 01 section 6)           |
-| SEO-1 Keywords                    | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `01-keyword-strategy.md`; closed. Page map and positioning A approved  |
-| SEO-2 Technical                   | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `02-technical.md`; B1 to B6 and B8 in, B7 (FAQ markup) waits for SEO-4 |
-| SEO-3 On-page                     | not started     |            | not started        | `seo/program` |                                                                        |
-| SEO-4 Trust and conversion        | not started     |            | not started        | `seo/program` | F2 email obfuscation, F6 mobile nav                                    |
-| SEO-5 Appearance and distribution | not started     |            | not started        | `seo/program` |                                                                        |
-| SEO-6 Content strategy            | not started     |            | not started        | `seo/program` | Check overlap with redesign phase 8 first                              |
-| SEO-7 Measurement                 | not started     |            | not started        | `seo/program` |                                                                        |
+| Phase                             | Part A (audit)  | Approved   | Part B (implement) | Branch        | Notes                                                                 |
+| --------------------------------- | --------------- | ---------- | ------------------ | ------------- | --------------------------------------------------------------------- |
+| SEO-0 Discovery                   | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `00-baseline-audit.md`; Q1 to Q7 answered (see 01 section 6)          |
+| SEO-1 Keywords                    | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `01-keyword-strategy.md`; closed. Page map and positioning A approved |
+| SEO-2 Technical                   | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `02-technical.md`; B1 to B8 in, plus share image labels               |
+| SEO-3 On-page                     | not started     |            | not started        | `seo/program` |                                                                       |
+| SEO-4 Trust and conversion        | not started     |            | not started        | `seo/program` | F2 email obfuscation, F6 mobile nav                                   |
+| SEO-5 Appearance and distribution | not started     |            | not started        | `seo/program` |                                                                       |
+| SEO-6 Content strategy            | not started     |            | not started        | `seo/program` | Check overlap with redesign phase 8 first                             |
+| SEO-7 Measurement                 | not started     |            | not started        | `seo/program` |                                                                       |
 
 ## Decisions
 
@@ -36,6 +36,8 @@
   draft badge after the SLO line; B7 FAQ markup not approved yet (waits for the SEO-4 FAQ
   review). Cloudflare Web Analytics injection stays on: the owner accepts the console error.
   Not-recommended items in `02-technical.md` are closed.
+- 2026-12-05: FAQ answers approved as written (owner, in chat); B7 FAQ markup added. Share image
+  labels: owner left the choice to me; "Work" and "Use case", no UC codes, from content.
 - 2026-12-05: SEO-1 closed. Owner approved the recommendations ("go ahead"): the keyword-to-page
   map (four use cases as the service pages, `/work` as the services hub, no new service pages
   now) and positioning option A. Open until SEO-3: a Kubernetes page only if the owner supplies
@@ -51,7 +53,6 @@
   SEO-0, 2026-12-05.
 - PageSpeed Insights baseline for `/` and one use case page, mobile and desktop (owner: later),
   SEO-2, 2026-12-05.
-- Approve the six FAQ answers in `faq.yaml` (unblocks B7 FAQ markup), SEO-4, 2026-12-05.
 
 ## Owner actions completed
 
@@ -74,5 +75,4 @@
 
 SEO-2 closed 2026-12-05: Part A and Part B committed on `seo/program`. Live checks wait for the
 final SEO merge (list in `02-technical.md`, Part B). Next: SEO-3 Part A (on-page and content
-quality). It needs the owner's answers on the Kubernetes page and which buyer to serve first, and
-picks up the OG image "Case study" labels found in SEO-2.
+quality). It needs the owner's answers on the Kubernetes page and which buyer to serve first.

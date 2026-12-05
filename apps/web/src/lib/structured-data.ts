@@ -89,3 +89,16 @@ export function breadcrumbNode(trail: { name: string; path: string }[]): Node {
     })),
   };
 }
+
+/** The home page FAQ, word for word as it shows on the page (src/content/faq.yaml). */
+export function faqNode(items: { question: string; answer: string }[]): Node {
+  return {
+    "@type": "FAQPage",
+    "@id": `${siteUrl}/#faq`,
+    mainEntity: items.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
+}
