@@ -53,6 +53,13 @@ export interface SiteConfig {
   };
   credentials: string[];
   pricing: string;
+  /**
+   * IndexNow key (8 to 128 letters, digits or dashes). Public by design: it is served at
+   * /indexnow.txt so Bing and other IndexNow engines can check that a URL submission comes from
+   * this site. Used only by the manual workflow .github/workflows/indexnow.yml. Empty turns the
+   * key file off.
+   */
+  indexNowKey: string;
   nav: NavLink[];
   primaryCta: { label: string; shortLabel: string };
   footer: {
@@ -124,6 +131,7 @@ export const site: SiteConfig = {
     "6+ years running production",
   ],
   pricing: "Pricing on request. Every engagement starts with a free 30-minute call.",
+  indexNowKey: "b51138cf52c4a67a2b7083aa6c3588fd",
   nav: [
     { label: "Services", href: "/#services" },
     { label: "How it's built", href: "/#build" },

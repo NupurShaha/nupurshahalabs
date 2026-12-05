@@ -1,0 +1,48 @@
+# Tell IndexNow engines (Bing, Yandex and others) which pages exist, after a deploy is live.
+#
+# Manual only: run it from the Actions tab once Argo CD has rolled out a change that matters for
+# search (new or renamed pages, new titles). It reads the key from the live /indexnow.txt and the
+# URLs from the live sitemap, so it only submits what the site itself publishes. Google does not
+# use IndexNow; for Google, use URL Inspection in Search Console. Docs: https://www.indexnow.org/documentation
+name: indexnow
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  submit:
+    name: Submit sitemap URLs to IndexNow
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    env:
+      SITE: https://nupurshahalabs.work
+    steps:
+      - name: Submit
+        run: |
+          set -euo pipefail
+          key="$(curl -fsS "$SITE/indexnow.txt" | tr -d '[:space:]')"
+          if ! [[ "$key" =~ ^[A-Za-z0-9-]{8,128}$ ]]; then
+            echo "No valid key at $SITE/indexnow.txt" >&2
+            exit 1
+          fi
+          urls="$(curl -fsS "$SITE/sitemap-index.xml" \
+            | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g' \
+            | while read -r map; do curl -fsS "$map"; done \
+            | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g' \
+            | grep "^$SITE" | sort -u)"
+          count="$(printf '%s\n' "$urls" | grep -c .)"
+          if [ "$count" -eq 0 ]; then
+            echo "No URLs found in the sitemap" >&2
+            exit 1
+          fi
+          body="$(jq -n --arg host "${SITE#https://}" --arg key "$key" \
+            --arg loc "$SITE/indexnow.txt" --arg urls "$urls" \
+            '{host: $host, key: $key, keyLocation: $loc, urlList: ($urls | split("\n"))}')"
+          status="$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            --data "$body" https://api.indexnow.org/indexnow)"
+          echo "Submitted $count URLs, HTTP $status"
+          # 200 and 202 mean accepted; anything else is a failure worth seeing.
+          [ "$status" = "200" ] || [ "$status" = "202" ]

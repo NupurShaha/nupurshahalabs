@@ -7,7 +7,7 @@
 | SEO-2 Technical                   | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `02-technical.md`; B1 to B8 in, plus share image labels               |
 | SEO-3 On-page                     | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `03-on-page.md`; C1 to C6, T1 to T17, W1, W2, W4 in; W3 dropped       |
 | SEO-4 Trust and conversion        | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `04-trust-conversion.md`; mobile menu, contact page lines             |
-| SEO-5 Appearance and distribution | not started     |            | not started        | `seo/program` |                                                                       |
+| SEO-5 Appearance and distribution | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `05-appearance-distribution.md`; IndexNow key and manual workflow     |
 | SEO-6 Content strategy            | not started     |            | not started        | `seo/program` | Check overlap with redesign phase 8 first                             |
 | SEO-7 Measurement                 | not started     |            | not started        | `seo/program` |                                                                       |
 
@@ -59,8 +59,10 @@
 
 - Optional trust inputs (access, contracts, a testimonial, availability wording), SEO-4,
   2026-12-05, see `04-trust-conversion.md`.
-- After the final SEO merge: request indexing for `/`, `/work` and the four use case pages, SEO-3,
-  2026-12-05.
+- After the final SEO merge: request indexing for `/`, `/work` and the four use case pages, check
+  the sitemap status, run the `indexnow` workflow once (steps in `05-appearance-distribution.md`),
+  SEO-3 and SEO-5, 2026-12-05.
+- Off-site profile checklist (LinkedIn, GitHub), SEO-5, 2026-12-05.
 - Branch protection on `main` requiring the `web` check, before the final SEO merge, SEO-1,
   2026-12-05.
 - Edge fixes for `www` and the preview host (private notes P1, P2; owner unsure, deferred),
@@ -87,4 +89,4 @@
 
 ## Where the last session stopped
 
-SEO-4 closed 2026-12-05 and committed on `seo/program`. Next: SEO-5 (same session).
+SEO-5 closed 2026-12-05 and committed on `seo/program`. Next: SEO-6 (same session).
