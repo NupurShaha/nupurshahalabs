@@ -5,7 +5,7 @@
 | SEO-0 Discovery                   | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `00-baseline-audit.md`; Q1 to Q7 answered (see 01 section 6)          |
 | SEO-1 Keywords                    | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `01-keyword-strategy.md`; closed. Page map and positioning A approved |
 | SEO-2 Technical                   | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `02-technical.md`; B1 to B8 in, plus share image labels               |
-| SEO-3 On-page                     | not started     |            | not started        | `seo/program` |                                                                       |
+| SEO-3 On-page                     | done 2026-12-05 |            | not started        | `seo/program` | `03-on-page.md`; C1 to C6, T1 to T17, W1 to W4 await approval         |
 | SEO-4 Trust and conversion        | not started     |            | not started        | `seo/program` | F2 email obfuscation, F6 mobile nav                                   |
 | SEO-5 Appearance and distribution | not started     |            | not started        | `seo/program` |                                                                       |
 | SEO-6 Content strategy            | not started     |            | not started        | `seo/program` | Check overlap with redesign phase 8 first                             |
@@ -45,8 +45,8 @@
 
 ## Owner actions outstanding
 
-- Before SEO-3: Kubernetes page examples (or no), and which buyer to serve first, SEO-1,
-  2026-12-05.
+- SEO-3 questions 1 to 7 in `03-on-page.md` (includes the Kubernetes page and which buyer to
+  serve first, open since SEO-1), SEO-3, 2026-12-05.
 - Branch protection on `main` requiring the `web` check, before the final SEO merge, SEO-1,
   2026-12-05.
 - Edge fixes for `www` and the preview host (private notes P1, P2; owner unsure, deferred),
@@ -73,6 +73,7 @@
 
 ## Where the last session stopped
 
-SEO-2 closed 2026-12-05: Part A and Part B committed on `seo/program`. Live checks wait for the
-final SEO merge (list in `02-technical.md`, Part B). Next: SEO-3 Part A (on-page and content
-quality). It needs the owner's answers on the Kubernetes page and which buyer to serve first.
+SEO-3 Part A done 2026-12-05 and committed on `seo/program`: findings O1 to O12 and proposed
+changes in `03-on-page.md`. No site code or content changed. Next: the owner answers the seven
+questions in `03-on-page.md` (two carried over from SEO-1), then SEO-3 Part B implements the
+approved items.
