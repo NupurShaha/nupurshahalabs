@@ -16,5 +16,5 @@ resources:
   - rbac-gateway.yaml
 images:
   - name: ghcr.io/nupurshaha/nupurshahalabs-pgbouncer
-    newTag: unset
-    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+    newTag: sha-12476bbf0704
+    digest: sha256:3c5d93cd513430e260b5b54f8d729e8ad750a092e775c97a3d7d8f1ce43b317a
