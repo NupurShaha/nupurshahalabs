@@ -104,19 +104,50 @@ const PODS: [string, number, number][] = [
   ["s3", 3, 2],
 ];
 
+const POD_POS = PODS.map(([id, n, o]) => {
+  const ns = NS[n] as [number, number, string];
+  const off = OFF[o] as [number, number];
+  return { id, ns: n, x: ns[0] + off[0], y: ns[1] + off[1] };
+});
+/** The top centre of a pod, in drawing units. */
+const top = (id: string) => {
+  const p = POD_POS.find((o) => o.id === id);
+  if (!p) throw new Error(`Unknown pod ${id}`);
+  return P(p.x + 17, p.y + 17, 70);
+};
+/** The top centre of a namespace slab. */
+const nsTop = (n: number) => {
+  const ns = NS[n] as [number, number, string];
+  return P(ns[0] + 75, ns[1] + 75, 36);
+};
+
+/**
+ * Named points of the drawing that annotations point at (chapters.yaml `notes[].anchor`),
+ * in drawing units. Kept here so content never holds pixel values.
+ */
+export const ANCHORS: Record<string, [number, number]> = {
+  network: P(-60, 280, 0),
+  machine: P(360, 250, 12),
+  "machine-front": P(0, 300, 12),
+  "ns-web": nsTop(0),
+  "ns-gitops": nsTop(1),
+  "ns-observe": nsTop(2),
+  pipeline: P(200, -160, 18),
+  argo: top("g1"),
+  "web-pod": top("w2"),
+  tunnel: [176, 140],
+  "edge-path": [300, 340],
+  "system-pod": top("s1"),
+  prometheus: top("o1"),
+  chart: [175, 640],
+  "oom-pod": top("w3"),
+  cost: [835, 612],
+};
+
 export function buildScene(L: StageLabels): string {
-  const pods = PODS.map(([id, n, o]) => {
-    const ns = NS[n] as [number, number, string];
-    const off = OFF[o] as [number, number];
-    return { id, ns: n, x: ns[0] + off[0], y: ns[1] + off[1] };
-  });
+  const pods = POD_POS;
   // Paint back to front.
   const order = [...pods].sort((a, b) => a.x + a.y - (b.x + b.y));
-  const top = (id: string) => {
-    const p = pods.find((o) => o.id === id);
-    if (!p) throw new Error(`Unknown pod ${id}`);
-    return P(p.x + 17, p.y + 17, 70);
-  };
 
   let grid = "";
   for (let i = -120; i <= 480; i += 40) {

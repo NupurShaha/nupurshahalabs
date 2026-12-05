@@ -22,17 +22,14 @@ strings:
   orientCue: Scroll to start with step 1
   railLabel: Build steps
   stepCount: "{n} of {total}"
-  liveNote: >-
-    Sample values for now. Once the read-only gateway is running, these come from the cluster
-    every few seconds, with a dated snapshot if the feed pauses.
-  liveNoteSnapshot: >-
-    The live feed is paused, so these values come from a snapshot taken {time}.
-  liveNoteLive: Read from the cluster every few seconds through a read-only gateway.
+  # Step 7's three numbers come from the console's data source. The badge says which one:
+  # sample data, a dated snapshot ({time}) or live.
   liveP95: p95 latency
-  liveUptime: uptime, 30 days
   livePods: pods ready
-  liveDeploy: since last deploy
+  livePorts: inbound ports
   sampleBadge: Sample data
+  snapshotBadge: "Snapshot, {time}"
+  liveBadge: Live from the cluster
   # Labels inside the isometric drawing. The number after "stage" is the chapter that shows it.
   stage1Vcn: VCN 10.0.0.0/16
   stage1Subnet: Public subnet 10.0.1.0/24

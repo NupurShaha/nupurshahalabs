@@ -398,7 +398,13 @@ export function createMockSource(opts: { revision: string; terminal: TerminalCop
           })),
         };
       }),
-    health: () => later((): Health => ({ status: "ok", version: rev, podsReady: readyCount() })),
+    health: () =>
+      later((): Health => ({
+        status: "ok",
+        version: rev,
+        podsReady: readyCount(),
+        inboundPorts: 0,
+      })),
     terminal: (raw: string) =>
       later((): TerminalReply => {
         step();

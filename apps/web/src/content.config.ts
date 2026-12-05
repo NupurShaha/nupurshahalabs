@@ -97,6 +97,24 @@ const chapters = defineCollection({
     rail: text,
     /** The step on the orientation screen's seven-step flow: a label and a short note. */
     flow: z.object({ label: text, note: text }),
+    /**
+     * Engineering-drawing annotations for this step: a card in the side margin with a leader
+     * line to a named point of the drawing (ANCHORS in src/lib/stage-scene.ts). `y` is the
+     * card's centre as a share of the drawing area's height. Hidden below 1000px.
+     */
+    notes: z
+      .array(
+        z.object({
+          side: z.enum(["left", "right"]),
+          y: z.number().min(0).max(1),
+          anchor: z.string().min(1),
+          /** A short mono label, such as a command or a manifest field. */
+          code: text,
+          body: text,
+        }),
+      )
+      .max(3)
+      .default([]),
     /** Service ids this step proves. Not shown in the story since v2; checked so links stay valid. */
     services: z.array(z.string()).default([]),
     /** Command lines for this step. Not shown since v2 (no terminal in the story); kept for now. */

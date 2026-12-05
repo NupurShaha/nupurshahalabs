@@ -8,7 +8,7 @@
  * JavaScript the story reads top to bottom with nothing pinned.
  */
 import { getChapters, getPage, getServices, str } from "../lib/content";
-import { buildScene } from "../lib/stage-scene";
+import { ANCHORS, buildScene } from "../lib/stage-scene";
 import { site } from "../site.config";
 import Arrow from "./Arrow.astro";
 import Landing from "./Landing.astro";
@@ -25,6 +25,15 @@ for (const ch of chapters) {
   }
 }
 if (chapters.length !== 7) throw new Error("The build story needs exactly seven chapters");
+
+/** Annotation cards for every step, with their anchors resolved to drawing units. */
+const notes = chapters.flatMap((ch) =>
+  ch.data.notes.map((n) => {
+    const at = ANCHORS[n.anchor];
+    if (!at) throw new Error(`Chapter "${ch.id}" has a note on unknown anchor "${n.anchor}"`);
+    return { ...n, step: ch.data.order, at };
+  }),
+);
 
 const scene = buildScene({
   vcn: str(page, "stage1Vcn"),
@@ -54,17 +63,12 @@ const stepCount = (n: number) =>
   str(page, "stepCount").replace("{n}", String(n)).replace("{total}", String(chapters.length));
 const storyData = JSON.stringify({
   camera: site.features.storyCamera,
-  notes: {
-    mock: str(page, "liveNote"),
-    snapshot: str(page, "liveNoteSnapshot"),
-    live: str(page, "liveNoteLive"),
-  },
+  badges: { snapshot: str(page, "snapshotBadge"), live: str(page, "liveBadge") },
 });
 const liveTiles = [
   ["p95", str(page, "liveP95")],
-  ["uptime", str(page, "liveUptime")],
   ["pods", str(page, "livePods")],
-  ["deploy", str(page, "liveDeploy")],
+  ["ports", str(page, "livePorts")],
 ] as const;
 ---
 
@@ -94,7 +98,6 @@ const liveTiles = [
           aria-label={str(page, "stageLabel")}
           set:html={scene}
         />
-        {/* Leader lines and annotations arrive in V4. */}
         <svg class="lead" aria-hidden="true"></svg>
         <div class="orient">
           <div>
@@ -111,7 +114,20 @@ const liveTiles = [
             </ol>
           </div>
         </div>
-        <div class="anns"></div>
+        <div class="anns">
+          {notes.map((n) => (
+            <div
+              class="ann"
+              data-step={n.step}
+              data-side={n.side}
+              data-y={n.y}
+              data-at={n.at.map((v) => v.toFixed(1)).join(" ")}
+            >
+              <code>{n.code}</code>
+              {n.body}
+            </div>
+          ))}
+        </div>
       </div>
       <div class="cap" aria-live="polite">
         <div class="cap-orient" data-step="0">
@@ -124,19 +140,19 @@ const liveTiles = [
             <p>{ch.data.body}</p>
             {ch.data.live && (
               <>
-                <div class="kpis" data-live-tiles>
+                <div class="kpis" data-live-tiles aria-live="off">
                   {liveTiles.map(([key, label]) => (
-                    <span>
+                    <span data-tile-wrap={key}>
                       <b class="num" data-tile={key}>
                         &hellip;
                       </b>
                       {label}
                     </span>
                   ))}
+                  <span class="badge" data-live-badge>
+                    {str(page, "sampleBadge")}
+                  </span>
                 </div>
-                <p class="note" data-live-note>
-                  <span class="badge">{str(page, "sampleBadge")}</span> {str(page, "liveNote")}
-                </p>
                 <div class="ctas">
                   <a class="btn primary" href={insideHref}>
                     {str(page, "liveCta")}
@@ -264,6 +280,48 @@ const liveTiles = [
     height: 100%;
     pointer-events: none;
     overflow: visible;
+  }
+  .story .lead path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+  .story .lead circle {
+    fill: var(--bg);
+    stroke: var(--ink);
+    stroke-width: 1.2;
+  }
+
+  /* Annotations: engineering-drawing notes in the side margins, one step at a time. The script
+     places each card and draws its leader line to the anchor in the drawing. */
+  .story .anns {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .story .ann {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: none;
+    width: min(250px, 17vw);
+    background: var(--bg);
+    border: 1px solid var(--ink);
+    border-radius: var(--r-panel);
+    padding: 10px 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    box-shadow: 4px 4px 0 var(--c2);
+    pointer-events: auto;
+  }
+  .story .ann.on {
+    display: block;
+  }
+  .story .ann code {
+    display: block;
+    margin-bottom: 4px;
+    font: 500 11.5px var(--mono);
+    color: var(--ink);
   }
 
   /* Orientation: what the visitor is about to see. The drawing dims under it. */
@@ -429,9 +487,30 @@ const liveTiles = [
     font-size: 22px;
     margin-right: 6px;
   }
-  .story .cap .note {
-    font-size: var(--fs-note);
-    max-width: 70ch;
+  .story .cap .kpis [data-tile-wrap] {
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .story .cap .kpis [hidden] {
+    display: none;
+  }
+  .story .cap .kpis .badge {
+    align-self: center;
+  }
+  /* Odometer digits for the live numbers: each digit is a column that slides to its value. */
+  .story .odo {
+    display: inline-flex;
+    overflow: hidden;
+    height: 1.2em;
+    line-height: 1.2em;
+  }
+  .story .odo .col {
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .story .odo .col span {
+    height: 1.2em;
   }
   .story .cap .ctas {
     display: flex;
@@ -580,6 +659,19 @@ const liveTiles = [
       opacity: 1;
       transform: none;
     }
+    .story .anns {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 var(--gutter);
+    }
+    .story .ann {
+      position: static;
+      display: block;
+      width: min(250px, 100%);
+    }
     .story .cap {
       gap: 48px;
     }
@@ -591,6 +683,10 @@ const liveTiles = [
   @media (max-width: 1000px) {
     .story .view svg.scene {
       width: 94vw;
+    }
+    .story .ann.on,
+    .story .lead {
+      display: none;
     }
     .story .rail a {
       font-size: 0;
@@ -620,7 +716,8 @@ const liveTiles = [
     .scene #wnew,
     .scene #al1,
     .scene #al2,
-    .story .view svg.scene {
+    .story .view svg.scene,
+    .story .odo .col {
       transition: none;
     }
   }

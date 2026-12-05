@@ -6,12 +6,13 @@
  * LAND, ORIENT and STEP are in viewports and match the story height in Story.astro.
  * The drawing itself is driven by stage.ts. No libraries, one passive scroll listener.
  */
+import { createAnnotations } from "./annotations";
 import { readLiveConfig } from "./live-config";
 import { createStage, UPTO } from "./stage";
 
 interface StoryData {
   camera: boolean;
-  notes: { mock: string; snapshot: string; live: string };
+  badges: { snapshot: string; live: string };
 }
 
 const LAND = 0.55;
@@ -43,7 +44,8 @@ export function initStory(): void {
   const caps = [...root.querySelectorAll<HTMLElement>(".cap > [data-step]")];
   root.classList.add("is-live");
 
-  const live = initLiveTiles(root, data);
+  const live = initLiveTiles(root, data, reduce);
+  const anns = createAnnotations(view, svg, { reduce });
 
   let cur = -2;
   let storyT = 0;
@@ -63,6 +65,7 @@ export function initStory(): void {
     stage.ambient(false);
     stage.clear();
     live.setNear(i >= 5);
+    anns.show(i);
     if (i <= 0) {
       if (stage.built) stage.set(0);
       stage.focus(7);
@@ -71,6 +74,7 @@ export function initStory(): void {
     const n = UPTO[i] ?? 0;
     if (n > stage.built) stage.build(stage.built, n);
     else if (n < stage.built) stage.set(n);
+    // With the camera on, the leader lines follow it when it settles (annotations.ts).
     stage.focus(i);
     if (i === 7) syncAmbient();
     else if (i >= 3 && i <= 5)
@@ -129,23 +133,22 @@ export function initStory(): void {
 }
 
 /**
- * Step 7's numbers and the drawing's p95 label (step 5). The data module loads only once the
- * story reaches step 5, and polling runs only while the story is on screen at step 5 or later.
+ * Step 7's three numbers and the drawing's p95 label (step 5), from the console's data source
+ * (live, then the last snapshot, then labelled sample data; src/lib/live.ts). The data module
+ * loads only once the story reaches step 5, and polling runs only while the story is on screen
+ * at step 5 or later. The badge next to the numbers always says where they come from.
  */
-function initLiveTiles(root: HTMLElement, data: StoryData) {
+function initLiveTiles(root: HTMLElement, data: StoryData, reduce: boolean) {
   const tiles = root.querySelector<HTMLElement>("[data-live-tiles]");
-  const note = root.querySelector<HTMLElement>("[data-live-note]");
+  const badge = root.querySelector<HTMLElement>("[data-live-badge]");
   const sparkv = root.querySelector<SVGTextElement>("#sparkv");
-  const set = (key: string, value: string) => {
-    const b = tiles?.querySelector<HTMLElement>(`[data-tile="${key}"]`);
-    if (b && b.textContent !== value) b.textContent = value;
-  };
-  const since = (ts: number) => {
-    const min = Math.max(0, Math.round((Date.now() - ts) / 60000));
-    if (min < 60) return `${min} min`;
-    const h = Math.round(min / 60);
-    if (h < 48) return `${h} ${h === 1 ? "hour" : "hours"}`;
-    return `${Math.round(h / 24)} days`;
+  const set = (key: string, value: number | undefined) => {
+    const wrap = tiles?.querySelector<HTMLElement>(`[data-tile-wrap="${key}"]`);
+    const b = wrap?.querySelector<HTMLElement>(`[data-tile="${key}"]`);
+    if (!wrap || !b) return;
+    // A number the source does not report is left out, never made up.
+    wrap.hidden = value === undefined;
+    if (value !== undefined) odo(b, String(value) + (key === "p95" ? " ms" : ""), reduce);
   };
 
   let near = false;
@@ -159,26 +162,26 @@ function initLiveTiles(root: HTMLElement, data: StoryData) {
     started = true;
     const { liveSource } = await import("../lib/live");
     const source = await liveSource(readLiveConfig());
-    if (note && source.kind !== "mock") {
+    if (badge && source.kind !== "mock") {
       const when = source.asOf
         ? new Date(source.asOf).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })
         : "";
-      note.textContent =
-        source.kind === "live" ? data.notes.live : data.notes.snapshot.replace("{time}", when);
+      if (source.kind === "live") {
+        const dot = document.createElement("i");
+        dot.className = "dot";
+        dot.setAttribute("aria-hidden", "true");
+        badge.replaceChildren(dot, data.badges.live);
+      } else {
+        badge.textContent = data.badges.snapshot.replace("{time}", when);
+      }
     }
     refresh = async () => {
       if (!active()) return;
-      const [traffic, health, delivery] = await Promise.all([
-        source.traffic(),
-        source.health(),
-        source.delivery(),
-      ]);
-      const minutes = 30 * 24 * 60;
-      set("p95", `${traffic.p95Ms} ms`);
-      set("uptime", `${(100 - (traffic.budget.usedMin / minutes) * 100).toFixed(2)}%`);
-      const [ready = "0", total = "0"] = health.podsReady.split("/");
-      set("pods", `${ready} of ${total}`);
-      set("deploy", since(delivery.lastDeployTs));
+      const [traffic, health] = await Promise.all([source.traffic(), source.health()]);
+      set("p95", traffic.p95Ms);
+      const ready = Number(health.podsReady.split("/")[0]);
+      set("pods", Number.isFinite(ready) ? ready : undefined);
+      set("ports", health.inboundPorts);
       if (sparkv) sparkv.textContent = `${traffic.p95Ms} ms`;
     };
     sync();
@@ -209,4 +212,49 @@ function initLiveTiles(root: HTMLElement, data: StoryData) {
       sync();
     },
   };
+}
+
+/**
+ * Odometer digits (the mockup's M.odo): each digit is a column of 0 to 9 that slides to its
+ * value, so a changing number rolls instead of flickering. The first value and reduced motion
+ * land without rolling. Screen readers get the plain value from a visually hidden copy.
+ */
+function odo(el: HTMLElement, value: string, reduce: boolean) {
+  if (el.dataset.value === value) return;
+  el.dataset.value = value;
+  const shape = value.replace(/\d/g, "9");
+  const fresh = el.dataset.shape !== shape;
+  if (fresh) {
+    el.dataset.shape = shape;
+    el.classList.add("odo");
+    const said = Object.assign(document.createElement("span"), { className: "visually-hidden" });
+    const shown = [...value].map((ch) => {
+      const span = document.createElement("span");
+      span.setAttribute("aria-hidden", "true");
+      if (!/\d/.test(ch)) {
+        // A plain space would collapse inside the flex row.
+        span.textContent = ch === " " ? "\u00a0" : ch;
+        return span;
+      }
+      span.className = "col";
+      for (let d = 0; d <= 9; d++) {
+        span.append(Object.assign(document.createElement("span"), { textContent: String(d) }));
+      }
+      return span;
+    });
+    el.replaceChildren(said, ...shown);
+  }
+  const said = el.firstElementChild;
+  if (said) said.textContent = value;
+  [...value].forEach((ch, i) => {
+    const col = el.children[i + 1] as HTMLElement | undefined;
+    if (!col || !/\d/.test(ch)) return;
+    const jump = fresh || reduce;
+    if (jump) col.style.transition = "none";
+    col.style.transform = `translateY(${-Number(ch) * 1.2}em)`;
+    if (jump) {
+      void col.offsetHeight;
+      col.style.transition = "";
+    }
+  });
 }
