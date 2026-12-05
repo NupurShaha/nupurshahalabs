@@ -4,6 +4,8 @@ import { render } from "astro:content";
 import ContactBand from "../../components/ContactBand.astro";
 import Base from "../../layouts/Base.astro";
 import { getCaseStudies, getPage, str } from "../../lib/content";
+import { breadcrumbNode, serviceNode } from "../../lib/structured-data";
+import { site } from "../../site.config";
 
 export const getStaticPaths = (async () => {
   const studies = await getCaseStudies();
@@ -13,6 +15,15 @@ export const getStaticPaths = (async () => {
 const { study } = Astro.props;
 const page = await getPage("work");
 const { Content } = await render(study);
+const path = `/work/${study.id}`;
+const jsonLd = [
+  serviceNode({ name: study.data.title, description: study.data.summary, path }),
+  breadcrumbNode([
+    { name: site.name, path: "/" },
+    { name: page.data.heading, path: "/work" },
+    { name: study.data.title, path },
+  ]),
+];
 ---
 
 <Base
@@ -20,6 +31,7 @@ const { Content } = await render(study);
   description={study.data.summary}
   ogImage={`work-${study.id}`}
   ogType="article"
+  jsonLd={jsonLd}
 >
   <article class="wrap cs">
     <p class="back">

@@ -1,27 +1,11 @@
 import type { APIRoute, GetStaticPaths } from "astro";
-import { getCaseStudies, getPage } from "../../lib/content";
+import { getOgCards } from "../../lib/og-cards";
 import { renderOgImage } from "../../lib/og-image";
-import { site } from "../../site.config";
 
-/** One OG image per page, generated at build time from the same content the page uses. */
+/** One OG image per page, generated at build time (cards: src/lib/og-cards.ts). */
 export const getStaticPaths = (async () => {
-  const [home, work, platform, contact, studies] = await Promise.all([
-    getPage("home"),
-    getPage("work"),
-    getPage("platform"),
-    getPage("contact"),
-    getCaseStudies(),
-  ]);
-  return [
-    { params: { key: "home" }, props: { title: home.data.heading, eyebrow: site.jobTitle } },
-    { params: { key: "work" }, props: { title: work.data.heading, eyebrow: "Case studies" } },
-    { params: { key: "platform" }, props: { title: platform.data.heading, eyebrow: "Platform" } },
-    { params: { key: "contact" }, props: { title: contact.data.heading, eyebrow: "Contact" } },
-    ...studies.map((s) => ({
-      params: { key: `work-${s.id}` },
-      props: { title: s.data.title, eyebrow: `Case study ${s.data.code}` },
-    })),
-  ];
+  const cards = await getOgCards();
+  return cards.map(({ key, title, eyebrow }) => ({ params: { key }, props: { title, eyebrow } }));
 }) satisfies GetStaticPaths;
 
 export const GET: APIRoute = async ({ props }) => {

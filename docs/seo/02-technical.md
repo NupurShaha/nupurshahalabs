@@ -123,3 +123,74 @@ Order: B1 first (one commit-sized change), then B2 to B4, then B5 to B7, then B8
   Engine Land, https://searchengineland.com/does-llms-txt-matter-467740
 - RFC 9309, Robots Exclusion Protocol (groups for the same user agent are combined):
   https://www.rfc-editor.org/rfc/rfc9309
+
+---
+
+## SEO-2 Technical: Part B results
+
+Date: 2026-12-05. Owner approval in chat: B1 to B6 and B8, remove the `/platform` draft badge
+(after the SLO line). B7 (FAQ markup) was not approved and waits for the SEO-4 FAQ review.
+
+### Summary
+
+All approved changes are in. Canonical and `og:url` now use the clean URLs and match the sitemap
+exactly. The old `.html` and `/index` forms 301 to them, and `/404` answers 404. Structured data,
+image alt text, `llms.txt`, the LinkedIn and Calendly links and the `/platform` cleanup are done.
+CI, the link check, the arm64 image and a browser check on the built image all pass. Nothing is
+pushed; the changes go live with the single SEO PR at the end of the program.
+
+### Owner answers recorded (2026-12-05)
+
+- Cloudflare Email Address Obfuscation: off (owner).
+- Cloudflare Web Analytics injection (F4): **kept on**. The owner could not find the setting and
+  accepts the console error. Note: the beacon is blocked by the CSP and collects nothing; SEO-7
+  decides measurement.
+- Host fixes P1 and P2 (F14): owner unsure; deferred, still listed as outstanding.
+- PageSpeed baseline (F9): later. Low risk on a light, static site.
+- Search Console sitemap: fixed by the owner (it was a URL issue on submission).
+- Not-recommended list: accepted as is; not to be re-proposed.
+
+### What changed
+
+| #   | File                                                                                                           | Before                                                                                                                                                                                   | After                                                                                                                                                                                                            | Reason |
+| --- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| B1  | new `src/lib/paths.ts`; `layouts/Base.astro`; `components/Header.astro`                                        | canonical and `og:url` `https://nupurshahalabs.work/work.html`, home `/index.html`; 404 had a canonical                                                                                  | `https://nupurshahalabs.work/work`, home `https://nupurshahalabs.work/`; `noindex` pages get no canonical or `og:url`. The header's current-page check uses the same helper                                      | F1, F3 |
+| B2  | `content/pages/platform.md`; `pages/platform.astro`                                                            | "SLOs" heading and `[[FILL: ...]]` line; yellow "Draft" badge; lede sentence "This page is a working draft: numbers marked as planned become measured values once the platform is live." | Heading, line, badge (markup, style and `draftNote` string) removed. The lede ends after "...for a paying client." so the page no longer calls itself a draft                                                    | F10    |
+| B3  | `site.config.ts`                                                                                               | `bookingUrl: ""`, `linkedinUrl: ""`                                                                                                                                                      | Calendly link (plain link, no script) and `https://www.linkedin.com/in/nupur-shaha`. All four "Book a call" buttons open Calendly; LinkedIn shows in the footer, `/contact` and `sameAs`                         | F11    |
+| B4  | new `src/lib/og-cards.ts`; `pages/og/[key].png.ts`; `layouts/Base.astro`                                       | no image alt                                                                                                                                                                             | `og:image:alt` and `twitter:image:alt`, for example "Nupur Shaha: Infrastructure security and audit readiness", from the same card list that draws the image                                                     | F6     |
+| B5  | `lib/structured-data.ts`; `pages/index.astro`; `pages/work/[slug].astro`; `layouts/Base.astro` (`jsonLd` prop) | `Person` and `ProfessionalService`                                                                                                                                                       | `Person` (now with `worksFor`) and `Organization` (adds `sameAs`) on every page; `WebSite` on the home page; `Service` (provider: the Person) and `BreadcrumbList` (name, Use cases, page) on each use case page | F5     |
+| B6  | new `pages/llms.txt.ts`; new `content/pages/llms.md` (its headings)                                            | `/llms.txt` 404                                                                                                                                                                          | Markdown summary: who, the five service URLs with their summaries, `/platform`, booking, email and profiles, all from config and content                                                                         | F12    |
+| B8  | `nginx/default.conf`                                                                                           | `/work.html`, `/index.html`, `/index` 200; `/404` 200                                                                                                                                    | `/<page>.html` and `/index` 301 to the clean URL (query string kept, relative `Location`), inside the page location so the internal 404 page is untouched; `/404` returns 404                                    | F2, F3 |
+
+### Checks run
+
+| Check                                                                                   | Result                                                                                                                                                                                                                                       |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run ci` (apps/web): lint, format check, `astro check`, build                       | Passed. 0 errors, 0 warnings, 0 hints; 9 pages built                                                                                                                                                                                         |
+| Parse `dist/**/*.html`                                                                  | Canonicals equal the 8 sitemap URLs exactly; 404 has no canonical; one H1 per page; JSON-LD parses on every page; no `[[` placeholder on any page                                                                                            |
+| Internal link check (scratch script over `dist/`)                                       | 196 internal `href` and `src` values, 0 broken                                                                                                                                                                                               |
+| `docker buildx build --platform linux/arm64`                                            | Built                                                                                                                                                                                                                                        |
+| Local container, `nginx -t` and `curl` on 23 paths                                      | Config valid. Clean URLs 200; `.html` and `/index` forms 301 once to the clean URL; `/404`, `/404.html`, unknown paths 404 with the not-found page and full security headers; `/healthz`, assets, robots, sitemap, `llms.txt`, OG images 200 |
+| Kubernetes probes and gateway                                                           | Probes use `/healthz`; no deploy or gateway code refers to `.html` paths                                                                                                                                                                     |
+| Browser pane on the built image: `/`, `/contact` at 375px, `/platform` at desktop width | Pages render as before; `/platform` reads cleanly with no SLO section or badge; booking buttons point to Calendly; header `aria-current` correct on `/work` and `/contact`; no console errors                                                |
+| Calendly URL                                                                            | 200                                                                                                                                                                                                                                          |
+
+Not checked: the live site (changes are not deployed), the Rich Results Test (needs the deployed
+URL), and lab performance (deferred by the owner).
+
+### Found during Part B (not changed)
+
+- The OG images for `/work` and the use cases say "Case studies" and "Case study UC-0n", while the
+  pages say "Use cases". Those labels are also hard-coded in `src/lib/og-cards.ts` (moved there
+  unchanged from the image route). Fix in SEO-3: move them to content and use "Use case" wording.
+- `content/pages/llms.md` carries `title`, `description` and `heading` only because the pages
+  schema requires them; `llms.txt` uses its `strings`.
+- `/platform` still has the heading "Resource budget (planned)". Its table is accurate as a plan;
+  replacing it with measured values belongs to redesign phase 6. Left as is.
+
+### After the owner merges the final SEO PR
+
+1. `curl` live: canonicals on `/` and `/work`, a 301 from `/work.html`, 404 from `/404`, and
+   `/llms.txt` 200.
+2. Rich Results Test on `/` and one use case page (breadcrumbs).
+3. Search Console URL inspection and "Request indexing" for `/` and the four use case pages.

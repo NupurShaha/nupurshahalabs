@@ -5,12 +5,12 @@
  * JavaScript it is a plain sticky header with a border.
  */
 import { getUi } from "../lib/content";
+import { publicPath } from "../lib/paths";
 import { bookingHref, navSection, site } from "../site.config";
 import Logo from "./Logo.astro";
 
 const ui = await getUi();
-// With build.format "file" the pathname ends in ".html" ("/work.html", "/index.html").
-const path = Astro.url.pathname.replace(/(\/index)?\.html$/, "").replace(/\/$/, "") || "/";
+const path = publicPath(Astro.url.pathname);
 const onHome = path === "/";
 const isCurrent = (href: string) => !href.includes("#") && href === path;
 ---

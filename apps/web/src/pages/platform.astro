@@ -2,7 +2,7 @@
 import { render } from "astro:content";
 import ContactBand from "../components/ContactBand.astro";
 import Base from "../layouts/Base.astro";
-import { getPage, str } from "../lib/content";
+import { getPage } from "../lib/content";
 
 const page = await getPage("platform");
 const { Content } = await render(page);
@@ -12,7 +12,6 @@ const { Content } = await render(page);
   <article class="wrap doc">
     <h1>{page.data.heading}</h1>
     {page.data.lede && <p class="lede">{page.data.lede}</p>}
-    <p class="note draft">{str(page, "draftNote")}</p>
     <div class="prose">
       <Content />
     </div>
@@ -26,14 +25,5 @@ const { Content } = await render(page);
   }
   .lede {
     max-width: 38em;
-  }
-  .draft {
-    display: inline-block;
-    margin: 24px 0 0;
-    padding: 4px 12px;
-    border: 1px solid var(--ink);
-    border-radius: var(--r-pill);
-    background: var(--y);
-    color: var(--ink);
   }
 </style>

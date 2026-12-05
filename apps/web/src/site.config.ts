@@ -27,7 +27,10 @@ export interface SiteConfig {
   location: { city: string; region: string; country: string; countryCode: string };
   contact: {
     email: string;
-    /** Empty until a booking tool exists. The "Book a call" button then falls back to email. */
+    /**
+     * The booking page, as a plain link (no booking script or embed, so the CSP stays as it is).
+     * Empty: every "Book a call" button falls back to an email.
+     */
     bookingUrl: string;
     linkedinUrl: string;
     githubUrl: string;
@@ -103,8 +106,8 @@ export const site: SiteConfig = {
   location: { city: "Pune", region: "Maharashtra", country: "India", countryCode: "IN" },
   contact: {
     email: "shahns079@gmail.com",
-    bookingUrl: "",
-    linkedinUrl: "",
+    bookingUrl: "https://calendly.com/nupur-shaha/free-discovery-call",
+    linkedinUrl: "https://www.linkedin.com/in/nupur-shaha",
     githubUrl: "https://github.com/NupurShaha",
     statusUrl: "",
     emailSubject: "Free 30-minute call",
