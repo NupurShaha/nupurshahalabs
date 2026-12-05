@@ -12,7 +12,7 @@ const [page, studies] = await Promise.all([getPage("work"), getCaseStudies()]);
     <h1>{page.data.heading}</h1>
     {page.data.lede && <p class="lede">{page.data.lede}</p>}
   </section>
-  <section class="wrap list" aria-label="Case studies">
+  <section class="wrap list" aria-label={page.data.heading}>
     {studies.map((study) => (
       <CaseStudyCard study={study} readMore={str(page, "readMore")} headingLevel={2} />
     ))}

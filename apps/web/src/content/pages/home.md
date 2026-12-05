@@ -61,6 +61,6 @@ strings:
   waysHeading: Ways to work together
   waysLabel: Ways to work
   faqHeading: Questions clients ask
-  workHeading: Selected work
-  workCta: All case studies
+  workHeading: Use cases
+  workCta: All use cases
 ---

@@ -54,7 +54,7 @@ export const caseStudyTags = [
 const caseStudies = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/case-studies" }),
   schema: z.object({
-    code: z.string().regex(/^CS-\d{2}$/),
+    code: z.string().regex(/^UC-\d{2}$/),
     title: text,
     summary: text,
     tags: z.array(z.enum(caseStudyTags)).min(1),
@@ -63,7 +63,7 @@ const caseStudies = defineCollection({
     outcome: text,
     proof: link,
     /** The line icon on the home page's Selected work accordion. */
-    icon: z.enum(["platform", "data", "portal", "pipeline"]),
+    icon: z.enum(["platform", "data", "portal", "pipeline", "shield", "calendar"]),
     order: z.number().int(),
     draft: z.boolean().default(false),
   }),
