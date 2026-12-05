@@ -78,6 +78,31 @@ export function serviceNode(service: { name: string; description: string; path: 
 }
 
 /** Breadcrumbs from the home page down to the current page; the last item is the page itself. */
+/** A guide: an Article written by the Person, about the matching service. */
+export function articleNode(article: {
+  headline: string;
+  description: string;
+  path: string;
+  published?: Date;
+  updated?: Date;
+  servicePath: string;
+}): Node {
+  const url = absoluteUrl(article.path);
+  return {
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: article.headline,
+    description: article.description,
+    url,
+    mainEntityOfPage: url,
+    author: { "@id": personId },
+    publisher: { "@id": personId },
+    ...(article.published ? { datePublished: article.published.toISOString() } : {}),
+    ...(article.updated ? { dateModified: article.updated.toISOString() } : {}),
+    about: { "@id": `${absoluteUrl(article.servicePath)}#service` },
+  };
+}
+
 export function breadcrumbNode(trail: { name: string; path: string }[]): Node {
   return {
     "@type": "BreadcrumbList",

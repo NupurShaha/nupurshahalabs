@@ -80,6 +80,38 @@ const caseStudies = defineCollection({
   }),
 });
 
+/**
+ * Guides (SEO-6): problem-led articles from first-hand work, each tied to one use case page.
+ * A guide is a draft until the owner has supplied and approved its substance. Drafts are built
+ * only by the dev server (marked and noindex), never in production.
+ */
+const guides = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/guides" }),
+  schema: z
+    .object({
+      /** The H1 and share title. */
+      title: text,
+      /** The <title> (site name is added) when it should differ from the H1. */
+      seoTitle: text.optional(),
+      /** Meta description and the line under the H1. */
+      description: text,
+      /** Omit for the site owner (site.name). */
+      author: text.optional(),
+      /** Required once the guide is published. */
+      published: z.coerce.date().optional(),
+      /** Set only when the substance changed, not for typo fixes. */
+      updated: z.coerce.date().optional(),
+      /** The use case page this guide supports (a case study slug). */
+      useCase: z.string(),
+      /** The search problem it answers, for planning only; never rendered. */
+      queryCluster: text,
+      draft: z.boolean().default(true),
+    })
+    .refine((g) => g.draft || g.published, {
+      message: "A published guide needs a published date.",
+    }),
+});
+
 const waysToWork = defineCollection({
   loader: file("./src/content/ways-to-work.yaml"),
   schema: z.object({
@@ -250,6 +282,7 @@ const landing = defineCollection({
 export const collections = {
   services,
   "case-studies": caseStudies,
+  guides,
   "ways-to-work": waysToWork,
   tools,
   faq,

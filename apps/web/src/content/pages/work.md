@@ -22,5 +22,6 @@ strings:
   # Use case pages: the credentials cell (from site.config.ts) and the related links at the end.
   credentialsLabel: Credentials
   relatedLabel: Related services
+  guidesLabel: Guides on this topic
   nextStep: Have a problem like this one?
 ---

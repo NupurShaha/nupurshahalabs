@@ -1,0 +1,147 @@
+---
+/**
+ * A guide: a problem-led article from first-hand work, with its author and dates, linking to the
+ * use case page it supports. Production builds published guides only; the dev server also shows
+ * drafts, marked and noindex, for review (lib/content.ts getGuides).
+ */
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import ContactBand from "../../components/ContactBand.astro";
+import Base from "../../layouts/Base.astro";
+import { getCaseStudies, getGuides, getPage, str } from "../../lib/content";
+import { articleNode, breadcrumbNode } from "../../lib/structured-data";
+import { site } from "../../site.config";
+
+export const getStaticPaths = (async () => {
+  const guides = await getGuides();
+  return guides.map((guide) => ({ params: { slug: guide.id }, props: { guide } }));
+}) satisfies GetStaticPaths;
+
+const { guide } = Astro.props;
+const [page, workPage, studies] = await Promise.all([
+  getPage("guides"),
+  getPage("work"),
+  getCaseStudies(),
+]);
+const useCase = studies.find((s) => s.id === guide.data.useCase);
+if (!useCase) throw new Error(`Unknown use case "${guide.data.useCase}" in guide ${guide.id}`);
+// A published guide must not ship with owner placeholders such as [[FILL: ...]] or [[METRIC: ...]].
+if (!guide.data.draft && /\[\[[^\]]+\]\]/.test(guide.body ?? "")) {
+  throw new Error(`Guide ${guide.id} is published but still has [[...]] placeholders`);
+}
+const { Content } = await render(guide);
+const path = `/guides/${guide.id}`;
+const servicePath = `/work/${useCase.id}`;
+const date = (d: Date) =>
+  d.toLocaleDateString(site.locale.replace("_", "-"), {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+const jsonLd = guide.data.draft
+  ? []
+  : [
+      articleNode({
+        headline: guide.data.title,
+        description: guide.data.description,
+        path,
+        published: guide.data.published,
+        updated: guide.data.updated,
+        servicePath,
+      }),
+      breadcrumbNode([
+        { name: site.name, path: "/" },
+        { name: useCase.data.title, path: servicePath },
+        { name: guide.data.title, path },
+      ]),
+    ];
+---
+
+<Base
+  title={guide.data.seoTitle ?? guide.data.title}
+  description={guide.data.description}
+  ogImage={`guide-${guide.id}`}
+  ogType="article"
+  noindex={guide.data.draft}
+  jsonLd={jsonLd}
+>
+  <article class="wrap guide">
+    {guide.data.draft && <p class="draft">{str(page, "draftNote")}</p>}
+    <h1>{guide.data.title}</h1>
+    <p class="lede">{guide.data.description}</p>
+    <p class="meta">
+      {str(page, "byLabel")} {guide.data.author ?? site.name}
+      {guide.data.published && (
+        <>
+          {" · "}
+          {str(page, "publishedLabel")}{" "}
+          <time datetime={guide.data.published.toISOString()}>{date(guide.data.published)}</time>
+        </>
+      )}
+      {guide.data.updated && (
+        <>
+          {" · "}
+          {str(page, "updatedLabel")}{" "}
+          <time datetime={guide.data.updated.toISOString()}>{date(guide.data.updated)}</time>
+        </>
+      )}
+    </p>
+    <div class="prose">
+      <Content />
+    </div>
+    <aside class="service">
+      <p class="label">{str(page, "serviceLabel")}</p>
+      <a href={servicePath}>{useCase.data.title}</a>
+      <p>{useCase.data.summary}</p>
+      <a class="more" href={servicePath}>
+        {str(workPage, "readMore")}
+        <span class="visually-hidden">: {useCase.data.title}</span>
+      </a>
+    </aside>
+  </article>
+  <ContactBand />
+</Base>
+
+<style>
+  .guide {
+    padding-block: clamp(40px, 7vh, 90px) clamp(56px, 8vw, 110px);
+    max-width: 52rem;
+  }
+  .draft {
+    display: inline-block;
+    margin: 0 0 20px;
+    padding: 4px 10px;
+    border: 1px solid var(--ink);
+    border-radius: var(--r-pill);
+    font-size: var(--fs-note);
+  }
+  .lede {
+    max-width: 38em;
+  }
+  .meta {
+    margin: 0 0 36px;
+    font-size: var(--fs-note);
+    color: var(--mut);
+  }
+  .service {
+    margin-top: 48px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    font-size: var(--fs-small);
+  }
+  .service .label {
+    margin: 0 0 6px;
+    font-size: var(--fs-note);
+    color: var(--mut);
+  }
+  .service > a:first-of-type {
+    font-weight: 600;
+  }
+  .service p:last-of-type {
+    margin: 8px 0 12px;
+  }
+  .more {
+    font-weight: 600;
+  }
+</style>

@@ -3,7 +3,7 @@ import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
 import ContactBand from "../../components/ContactBand.astro";
 import Base from "../../layouts/Base.astro";
-import { getCaseStudies, getPage, str } from "../../lib/content";
+import { getCaseStudies, getGuides, getPage, str } from "../../lib/content";
 import { breadcrumbNode, serviceNode } from "../../lib/structured-data";
 import { site } from "../../site.config";
 
@@ -13,7 +13,12 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { study } = Astro.props;
-const [page, studies] = await Promise.all([getPage("work"), getCaseStudies()]);
+const [page, studies, allGuides] = await Promise.all([
+  getPage("work"),
+  getCaseStudies(),
+  getGuides(),
+]);
+const guides = allGuides.filter((g) => g.data.useCase === study.id);
 const related = study.data.related.map((slug) => {
   const other = studies.find((s) => s.id === slug);
   if (!other) throw new Error(`Unknown related use case "${slug}" in ${study.id}`);
@@ -84,6 +89,19 @@ const jsonLd = [
     <div class="prose">
       <Content />
     </div>
+
+    {guides.length > 0 && (
+      <nav class="related" aria-label={str(page, "guidesLabel")}>
+        <p class="rlabel">{str(page, "guidesLabel")}</p>
+        <ul>
+          {guides.map((g) => (
+            <li>
+              <a href={`/guides/${g.id}`}>{g.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
 
     {related.length > 0 && (
       <nav class="related" aria-label={str(page, "relatedLabel")}>

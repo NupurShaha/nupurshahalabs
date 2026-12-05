@@ -1,4 +1,4 @@
-import { getCaseStudies, getPage, str } from "./content";
+import { getCaseStudies, getGuides, getPage, str } from "./content";
 import { site } from "../site.config";
 
 export interface OgCard {
@@ -15,12 +15,14 @@ export interface OgCard {
  * these, and the layout uses the same title and label for og:image:alt.
  */
 export async function getOgCards(): Promise<OgCard[]> {
-  const [home, work, platform, contact, studies] = await Promise.all([
+  const [home, work, platform, contact, guidesPage, studies, guides] = await Promise.all([
     getPage("home"),
     getPage("work"),
     getPage("platform"),
     getPage("contact"),
+    getPage("guides"),
     getCaseStudies(),
+    getGuides(),
   ]);
   return [
     { key: "home", title: home.data.heading, eyebrow: site.jobTitle },
@@ -31,6 +33,11 @@ export async function getOgCards(): Promise<OgCard[]> {
       key: `work-${s.id}`,
       title: s.data.title,
       eyebrow: str(work, "useCaseOgLabel"),
+    })),
+    ...guides.map((g) => ({
+      key: `guide-${g.id}`,
+      title: g.data.title,
+      eyebrow: str(guidesPage, "ogLabel"),
     })),
   ];
 }

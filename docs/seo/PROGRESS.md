@@ -8,7 +8,7 @@
 | SEO-3 On-page                     | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `03-on-page.md`; C1 to C6, T1 to T17, W1, W2, W4 in; W3 dropped       |
 | SEO-4 Trust and conversion        | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `04-trust-conversion.md`; mobile menu, contact page lines             |
 | SEO-5 Appearance and distribution | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `05-appearance-distribution.md`; IndexNow key and manual workflow     |
-| SEO-6 Content strategy            | not started     |            | not started        | `seo/program` | Check overlap with redesign phase 8 first                             |
+| SEO-6 Content strategy            | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `06-content-strategy.md`; guides model, five draft outlines           |
 | SEO-7 Measurement                 | not started     |            | not started        | `seo/program` |                                                                       |
 
 ## Decisions
@@ -63,6 +63,8 @@
   the sitemap status, run the `indexnow` workflow once (steps in `05-appearance-distribution.md`),
   SEO-3 and SEO-5, 2026-12-05.
 - Off-site profile checklist (LinkedIn, GitHub), SEO-5, 2026-12-05.
+- Fill in the pilot guide (`content/guides/mysql-to-postgresql-cutover-runbook.md`), and say
+  whether a real Loki example exists for guide 5, SEO-6, 2026-12-05.
 - Branch protection on `main` requiring the `web` check, before the final SEO merge, SEO-1,
   2026-12-05.
 - Edge fixes for `www` and the preview host (private notes P1, P2; owner unsure, deferred),
@@ -89,4 +91,6 @@
 
 ## Where the last session stopped
 
-SEO-5 closed 2026-12-05 and committed on `seo/program`. Next: SEO-6 (same session).
+SEO-4, SEO-5 and SEO-6 closed 2026-12-05 in one session, one commit each on `seo/program`. Not
+pushed. Next: the owner reviews the branch on localhost; then SEO-7 (measurement), or the final
+push and PR if the owner wants to ship first.

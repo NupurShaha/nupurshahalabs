@@ -10,6 +10,17 @@ export async function getCaseStudies(): Promise<CollectionEntry<"case-studies">[
   return (await getCollection("case-studies", ({ data }) => !data.draft)).sort(byOrder);
 }
 
+/**
+ * Guides, newest first. Drafts only in the dev server, so the owner can review outlines on
+ * localhost while production builds published guides only.
+ */
+export async function getGuides(): Promise<CollectionEntry<"guides">[]> {
+  const guides = await getCollection("guides", ({ data }) => !data.draft || import.meta.env.DEV);
+  return guides.sort(
+    (a, b) => (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0),
+  );
+}
+
 export async function getChapters(): Promise<CollectionEntry<"chapters">[]> {
   return (await getCollection("chapters")).sort(byOrder);
 }
