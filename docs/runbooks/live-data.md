@@ -9,11 +9,11 @@ Do these in order. Nothing here costs money on the Free plan.
 
 1. **Tunnel route for the API.** Networking, Tunnels, `nupurshahalabs-k3s`, Routes, Add route,
    Published application:
-   - Subdomain `next`, domain `nupurshahalabs.work`, path `^/api/`
+   - No subdomain (the apex), domain `nupurshahalabs.work`, path `^/api/`
    - Service `HTTP`, URL `gateway.gateway.svc.cluster.local:80`
    - Move it **above** the existing route for the same hostname: the first match wins.
 2. **Cache rule.** Caching, Cache Rules, Create rule, name `api-live-10s`:
-   - When: hostname equals `next.nupurshahalabs.work` and URI path starts with `/api/live/`
+   - When: hostname equals `nupurshahalabs.work` and URI path starts with `/api/live/`
      and request method equals `GET`
    - Then: Eligible for cache; Edge TTL "Use cache-control header if present"; Browser TTL
      "Respect origin". The gateway sends `s-maxage=10`, so the edge keeps each answer 10 seconds.
@@ -23,7 +23,8 @@ Do these in order. Nothing here costs money on the Free plan.
    - Same characteristics: IP. Period: 10 seconds. Requests: 60.
    - Action: Block, for 10 seconds. (The Free plan allows one rule with a 10 second period.)
 4. **Turnstile widget.** Turnstile, Add widget, name `nupurshahalabs chaos`, hostname
-   `next.nupurshahalabs.work` (add `nupurshahalabs.work` at cutover), mode Managed.
+   `nupurshahalabs.work`, mode Managed. It must match `SITE_HOSTNAME` in
+   `deploy/apps/gateway/config.yaml`, which the gateway checks on every chaos request.
    - Put the **site key** (public) in `apps/web/src/site.config.ts`, `features.turnstileSiteKey`.
    - Seal the **secret key** without it touching disk or chat:
 
@@ -49,7 +50,7 @@ pulls without credentials, and the gateway reads SBOMs anonymously.
 kubectl -n gateway get pods
 kubectl -n gateway logs deploy/gateway | grep -v '"level":"INFO"' | tail
 kubectl -n data get pods,pvc
-curl -s https://next.nupurshahalabs.work/api/live/health
+curl -s https://nupurshahalabs.work/api/live/health
 ```
 
 Metrics (port 9090, scraped by Prometheus through the pod annotations):
