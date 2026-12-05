@@ -1,4 +1,5 @@
 ---
+import Arrow from "../components/Arrow.astro";
 import Base from "../layouts/Base.astro";
 import { getPage, str } from "../lib/content";
 
@@ -12,6 +13,7 @@ const page = await getPage("not-found");
     <div class="row">
       <a class="btn primary" href="/">
         {str(page, "cta")}
+        <Arrow />
       </a>
     </div>
   </section>

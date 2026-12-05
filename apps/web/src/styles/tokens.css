@@ -1,4 +1,7 @@
-/* Design tokens, ported from the approved prototype (docs/redesign/DESIGN.md). Light theme only. */
+/* Design tokens, ported from the approved prototype (docs/redesign/DESIGN.md). Light theme only.
+   The v2 mockups use other names for some of these; map them, never add a second token:
+   --ft/--fl/--fr are --c1/--c2/--c3, --acc is --y, --bg2 is --band, --card is --bg,
+   --sig and --stroke are --ink, --shadow is --shadow-window, --gut is --gutter. */
 :root {
   color-scheme: only light;
 
@@ -21,6 +24,11 @@
   /* --font-sans and --font-mono are defined by the Astro Fonts API (astro.config.mjs). */
   --sans: var(--font-sans), system-ui, sans-serif;
   --mono: var(--font-mono), ui-monospace, monospace;
+  /* Headings. Switzer was the v2 pick, but its license bars the files from a public repo, so the
+     display face is Hanken Grotesk with the mockup's Hanken values. */
+  --display: var(--sans);
+  --display-w: 700;
+  --display-ls: -0.02em;
 
   --fs-body: 17px;
   --lh-body: 1.6;

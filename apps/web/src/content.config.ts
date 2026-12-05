@@ -144,6 +144,18 @@ const consoleCopy = defineCollection({
   }),
 });
 
+/** Interface strings shared by every page (header, buttons). One entry, id "ui". */
+const ui = defineCollection({
+  loader: file("./src/content/ui.yaml"),
+  schema: z.object({
+    skipLink: text,
+    navLabel: text,
+    copyEmail: text,
+    copied: text,
+    copiedAnnounce: text,
+  }),
+});
+
 export const collections = {
   services,
   "case-studies": caseStudies,
@@ -152,4 +164,5 @@ export const collections = {
   chapters,
   pages,
   console: consoleCopy,
+  ui,
 };

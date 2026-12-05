@@ -1,0 +1,64 @@
+---
+/**
+ * Copy-email button. Without JavaScript it is a mailto link. src/scripts/copy-email.ts turns it
+ * into a button that copies the address, shows "Copied" for two seconds, and opens the mail app
+ * if the clipboard is unavailable. The address comes from site.config, the words from ui.yaml.
+ */
+import { getUi } from "../lib/content";
+import { site } from "../site.config";
+
+interface Props {
+  small?: boolean;
+  /** Shown on dark bands, where the button inverts with .inverse. */
+  class?: string;
+}
+const { small = false, class: extra } = Astro.props;
+const ui = await getUi();
+const email = site.contact.email;
+---
+
+<a
+  class:list={["btn", "copy", { small }, extra]}
+  href={`mailto:${email}`}
+  data-copy-email={email}
+  data-copied={ui.copied}
+  data-copy-label={`${ui.copyEmail}: ${email}`}
+  data-copied-announce={ui.copiedAnnounce}
+>
+  <span class="ic" aria-hidden="true">
+    <svg class="cp" viewBox="0 0 16 16" focusable="false">
+      <rect
+        x="5"
+        y="5"
+        width="8"
+        height="8"
+        rx="1.5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+      ></rect>
+      <path
+        d="M3 10.5V4a1 1 0 0 1 1-1h6.5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+      ></path>
+    </svg>
+    <svg class="ok" viewBox="0 0 16 16" focusable="false">
+      <path
+        d="M3 8.5 6.5 12 13 4.5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      ></path>
+    </svg>
+  </span>
+  <span data-copy-text>{email}</span>
+</a>
+
+<script>
+  import { initCopyEmail } from "../scripts/copy-email";
+  initCopyEmail();
+</script>

@@ -7,6 +7,7 @@
 import { getChapters, getPage, getServices, str } from "../lib/content";
 import { buildScene } from "../lib/stage-scene";
 import { bookingHref, site } from "../site.config";
+import Arrow from "./Arrow.astro";
 
 const [page, chapters, services] = await Promise.all([
   getPage("home"),
@@ -79,6 +80,7 @@ const liveTiles = [
     <div class="row">
       <a class="btn primary" href={bookingHref()}>
         {site.primaryCta.label}
+        <Arrow />
       </a>
       <a class="btn" href="#services">
         {str(page, "secondaryCta")}
@@ -109,7 +111,7 @@ const liveTiles = [
     </div>
   </div>
 
-  <div class="chs">
+  <div class="chs" data-nav-section="build">
     {chapters.map((ch) => (
       <section class="ch" data-k={ch.data.order} aria-labelledby={`ch-${ch.id}`}>
         <h2 id={`ch-${ch.id}`}>{ch.data.title}</h2>
@@ -130,6 +132,7 @@ const liveTiles = [
             <div class="row">
               <a class="btn primary" href={insideHref}>
                 {str(page, "liveCta")}
+                <Arrow />
               </a>
               <a class="btn" href="#contact">
                 {site.primaryCta.shortLabel}
@@ -290,18 +293,6 @@ const liveTiles = [
   .story .ch .note {
     font-size: var(--fs-note);
     color: var(--mut);
-  }
-  .badge {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.4;
-    color: var(--ink);
-    border: 1px solid var(--ink);
-    border-radius: var(--r-pill);
-    padding: 1px 9px;
-    margin-right: 4px;
-    white-space: nowrap;
   }
   .story .ch .row {
     margin-top: 14px;

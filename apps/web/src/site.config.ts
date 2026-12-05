@@ -7,6 +7,11 @@
 export interface NavLink {
   label: string;
   href: string;
+  /**
+   * Home page section this link follows with the scroll spy. Defaults to the id in a "/#id" href.
+   * The section is the element with data-nav-section="<id>", or else the element with that id.
+   */
+  section?: string;
 }
 
 export interface SiteConfig {
@@ -94,10 +99,10 @@ export const site: SiteConfig = {
   nav: [
     { label: "Services", href: "/#services" },
     { label: "How it's built", href: "/#build" },
-    { label: "Work", href: "/work" },
+    { label: "Work", href: "/work", section: "work" },
     { label: "Live platform", href: "/#inside" },
     { label: "Ways to work", href: "/#ways" },
-    { label: "Contact", href: "/contact" },
+    { label: "Contact", href: "/contact", section: "contact" },
   ],
   primaryCta: { label: "Book a free 30-minute call", shortLabel: "Book a call" },
   footer: {
@@ -124,6 +129,11 @@ export function mailtoHref(subject: string, config: SiteConfig = site): string {
 /** True when a value still holds an owner placeholder such as [[METRIC]]. */
 export function isPlaceholder(value: string): boolean {
   return /\[\[[^\]]+\]\]/.test(value);
+}
+
+/** The home page section a nav link follows, if any (see NavLink.section). */
+export function navSection(link: NavLink): string | undefined {
+  return link.section ?? (link.href.startsWith("/#") ? link.href.slice(2) : undefined);
 }
 
 export const siteUrl = `https://${site.domain}`;

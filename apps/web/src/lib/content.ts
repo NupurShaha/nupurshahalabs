@@ -35,3 +35,10 @@ export function str(page: CollectionEntry<"pages">, key: string): string {
   if (value === undefined) throw new Error(`Missing string "${key}" in pages/${page.id}.md`);
   return value;
 }
+
+/** Interface strings shared by every page. Fails the build if src/content/ui.yaml is missing. */
+export async function getUi(): Promise<CollectionEntry<"ui">["data"]> {
+  const ui = await getEntry("ui", "ui");
+  if (!ui) throw new Error("Missing interface copy: src/content/ui.yaml");
+  return ui.data;
+}

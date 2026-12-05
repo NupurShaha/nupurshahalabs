@@ -1,6 +1,7 @@
 ---
 import { getPage, str } from "../lib/content";
 import { bookingHref, mailtoHref, site } from "../site.config";
+import Arrow from "./Arrow.astro";
 
 interface Props {
   /** Anchor id of the band. The home page links to #contact. */
@@ -19,6 +20,7 @@ const page = await getPage("contact");
     <div class="row">
       <a class="btn primary" href={bookingHref()}>
         {str(page, "bookCta")}
+        <Arrow />
       </a>
       <a class="btn" href={mailtoHref(str(page, "briefSubject"))}>
         {str(page, "briefCta")}

@@ -56,7 +56,9 @@ const [page, workPage, studies, ways, faq] = await Promise.all([
         ))}
       </div>
       <p class="after">
-        <a href="/work">{str(page, "workCta")}</a>
+        <a class="ulink" href="/work">
+          {str(page, "workCta")}
+        </a>
       </p>
     </div>
   </section>
