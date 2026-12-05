@@ -6,10 +6,11 @@ description: >-
 heading: How this site is built and run.
 lede: >-
   This site runs on a single ARM machine on Oracle Cloud, built the way I would build a platform
-  for a paying client. This page is a working draft: numbers marked as planned become measured
-  values once the platform is live.
+  for a paying client.
 strings:
-  draftNote: Draft. Planned values are replaced with measured ones before launch.
+  # Small label on the page's share image (src/lib/og-cards.ts).
+  ogLabel: Platform
+  # Shown above the contact band, with links to the use cases whose proof is this page.
   nextStep: Want a platform like this for your team?
 ---
 
@@ -44,7 +45,7 @@ CI, and a failing scan stops the release.
   cache window.
 - The sandbox has a resource quota and a default-deny network policy.
 
-## Resource budget (planned)
+## Resource budget
 
 CPU requests are the tightest limit on a 2 OCPU machine, so every workload is sized from measured
 use. The target is to stay at or under 1500m of CPU requests, which keeps 25% headroom.
@@ -57,10 +58,6 @@ use. The target is to stay at or under 1500m of CPU requests, which keeps 25% he
 | Sandbox quota (maximum)    | 100m        | 128Mi          |
 | Cloudflare Tunnel          | 20m         | 32Mi           |
 | Alertmanager and log agent | 60m         | 160Mi          |
-
-## SLOs
-
-[[FILL: the availability and latency objectives this site commits to, set in phase 6]]
 
 ## Cost
 

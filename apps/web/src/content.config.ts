@@ -38,6 +38,8 @@ const services = defineCollection({
     drawing: z.enum(drawingKeys),
     /** Words inside the card's animated drawing (see src/lib/drawings.ts for the keys). */
     drawingLabels: z.record(z.string(), text).default({}),
+    /** The matching use case page (a case study slug): a second link on the card. */
+    useCase: z.string().optional(),
     order: z.number().int(),
   }),
 });
@@ -55,8 +57,13 @@ const caseStudies = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/case-studies" }),
   schema: z.object({
     code: z.string().regex(/^UC-\d{2}$/),
+    /** The H1, cards, breadcrumbs and share image. */
     title: text,
+    /** The lede and card text. */
     summary: text,
+    /** Search fields: the <title> (site name is added) and meta description, when they differ. */
+    seoTitle: text.optional(),
+    description: text.optional(),
     tags: z.array(z.enum(caseStudyTags)).min(1),
     stack: z.array(text).min(1),
     /** Keep [[METRIC: ...]] until the owner supplies a number they can defend. */
@@ -64,9 +71,45 @@ const caseStudies = defineCollection({
     proof: link,
     /** The line icon on the home page's Selected work accordion. */
     icon: z.enum(["platform", "data", "portal", "pipeline", "shield", "calendar"]),
+    /** Show site.credentials in the facts row (from site.config.ts, never copied here). */
+    showCredentials: z.boolean().default(false),
+    /** Other use cases to link at the end of the page (case study slugs). */
+    related: z.array(z.string()).default([]),
     order: z.number().int(),
     draft: z.boolean().default(false),
   }),
+});
+
+/**
+ * Guides (SEO-6): problem-led articles from first-hand work, each tied to one use case page.
+ * A guide is a draft until the owner has supplied and approved its substance. Drafts are built
+ * only by the dev server (marked and noindex), never in production.
+ */
+const guides = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/guides" }),
+  schema: z
+    .object({
+      /** The H1 and share title. */
+      title: text,
+      /** The <title> (site name is added) when it should differ from the H1. */
+      seoTitle: text.optional(),
+      /** Meta description and the line under the H1. */
+      description: text,
+      /** Omit for the site owner (site.name). */
+      author: text.optional(),
+      /** Required once the guide is published. */
+      published: z.coerce.date().optional(),
+      /** Set only when the substance changed, not for typo fixes. */
+      updated: z.coerce.date().optional(),
+      /** The use case page this guide supports (a case study slug). */
+      useCase: z.string(),
+      /** The search problem it answers, for planning only; never rendered. */
+      queryCluster: text,
+      draft: z.boolean().default(true),
+    })
+    .refine((g) => g.draft || g.published, {
+      message: "A published guide needs a published date.",
+    }),
 });
 
 const waysToWork = defineCollection({
@@ -192,6 +235,8 @@ const ui = defineCollection({
   schema: z.object({
     skipLink: text,
     navLabel: text,
+    /** The button that opens the navigation on narrow screens. */
+    menuLabel: text,
     footerNavLabel: text,
     copyEmail: text,
     copied: text,
@@ -237,6 +282,7 @@ const landing = defineCollection({
 export const collections = {
   services,
   "case-studies": caseStudies,
+  guides,
   "ways-to-work": waysToWork,
   tools,
   faq,

@@ -20,7 +20,7 @@ const elsewhere = [
       <h1>{page.data.heading}</h1>
       {page.data.lede && <p class="lede">{page.data.lede}</p>}
       <div class="row">
-        <a class="btn primary" href={bookingHref()}>
+        <a class="btn primary" href={bookingHref("contact-page")}>
           {str(page, "bookCta")}
           <Arrow />
         </a>
@@ -30,6 +30,9 @@ const elsewhere = [
       </div>
       <p class="hours">
         {site.hours.summary} {site.hours.replyTime}
+      </p>
+      <p class="after">
+        {str(page, "afterCall")} {site.pricing}
       </p>
     </div>
     <aside>
@@ -71,10 +74,14 @@ const elsewhere = [
     gap: 4vw;
     padding-block: clamp(48px, 9vh, 110px);
   }
-  .hours {
+  .hours,
+  .after {
     margin-top: 28px;
     color: var(--mut);
     font-size: var(--fs-small);
+  }
+  .after {
+    margin-top: 8px;
   }
   aside {
     border: 1px solid var(--ink);

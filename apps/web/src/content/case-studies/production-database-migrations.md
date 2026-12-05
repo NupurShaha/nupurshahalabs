@@ -1,9 +1,13 @@
 ---
 code: UC-01
-title: Production database migrations and operations
+title: Production database migrations and upgrades
 summary: >-
   Planning and running production database migrations, major upgrades and routine operations
   with data integrity first, minimal downtime, tested cutovers and a rollback path at every step.
+seoTitle: PostgreSQL and MySQL Production Migrations
+description: >-
+  Production database migrations and major upgrades for PostgreSQL, MySQL, MariaDB, MongoDB and
+  Redis, with validated data and a rollback path tested in advance.
 tags: [Data, Kubernetes]
 stack:
   - PostgreSQL and PgBouncer
@@ -18,6 +22,7 @@ outcome: >-
   back and a database team that can repeat the runbook.
 proof: { label: Talk through your migration, href: /contact }
 icon: data
+related: [fractional-devops-retainer]
 order: 1
 ---
 

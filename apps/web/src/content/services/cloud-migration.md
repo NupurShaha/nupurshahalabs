@@ -15,5 +15,6 @@ drawingLabels:
   workers: "workers"
   database: "database"
 drawing: migration
+useCase: cloud-infrastructure-management
 order: 1
 ---

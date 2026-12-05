@@ -15,5 +15,6 @@ drawingLabels:
   database: "rds postgres"
   plan: "3 to add"
 drawing: iac
+useCase: cloud-infrastructure-management
 order: 2
 ---

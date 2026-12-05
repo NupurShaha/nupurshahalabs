@@ -14,17 +14,20 @@ import ToolStrip from "../components/ToolStrip.astro";
 import WaysToWork from "../components/WaysToWork.astro";
 import WorkAccordion from "../components/WorkAccordion.astro";
 import Base from "../layouts/Base.astro";
-import { getCaseStudies, getPage, str } from "../lib/content";
+import { getCaseStudies, getFaq, getPage, str } from "../lib/content";
+import { faqNode, websiteNode } from "../lib/structured-data";
 import { site } from "../site.config";
 
-const [page, workPage, studies] = await Promise.all([
+const [page, workPage, studies, faq] = await Promise.all([
   getPage("home"),
   getPage("work"),
   getCaseStudies(),
+  getFaq(),
 ]);
+const jsonLd = [websiteNode(), faqNode(faq.map((q) => q.data))];
 ---
 
-<Base description={page.data.description}>
+<Base title={page.data.title} description={page.data.description} jsonLd={jsonLd}>
   <LiveConfig />
   <Story />
 

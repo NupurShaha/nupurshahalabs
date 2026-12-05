@@ -3,6 +3,7 @@
 ui:
   skipLink: Skip to content
   navLabel: Main
+  menuLabel: Menu
   footerNavLabel: Footer
   copyEmail: Copy the email address
   copied: Copied

@@ -20,5 +20,6 @@ drawingLabels:
   deploySub: "Argo CD"
   done: "synced and healthy"
 drawing: cicd
+useCase: cloud-infrastructure-management
 order: 4
 ---

@@ -13,5 +13,6 @@ drawingLabels:
   after: "After right-sizing"
   done: "Same traffic, smaller bill"
 drawing: cost
+useCase: cloud-infrastructure-management
 order: 9
 ---

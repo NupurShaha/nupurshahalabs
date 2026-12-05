@@ -1,8 +1,9 @@
 ---
-title: DevOps, SRE and cloud consulting
+# The <title> (the site name is added after it) and the meta description.
+title: DevOps and SRE Consultant for SaaS on AWS and GCP
 description: >-
-  I build and run the cloud your product depends on. DevOps and SRE consultant for SaaS teams on
-  AWS and GCP: Kubernetes, CI/CD and GitOps, observability, security and cost.
+  DevOps and SRE consultant for SaaS teams on AWS and GCP. I set up, fix and run the
+  infrastructure your product depends on.
 # The first screen (components/Landing.astro): headline, sub, two buttons and the scroll cue.
 heading: I take care of everything between code and production.
 lede: >-
@@ -53,14 +54,14 @@ strings:
     Isometric drawing of the platform: a network, one Arm virtual machine, four namespaces of
     pods, a delivery pipeline, a Cloudflare tunnel, monitoring and a cost tag.
   liveCta: Look inside the cluster
-  servicesHeading: What I can do for your team
-  servicesLede: Nine services, each one already proven somewhere on this page.
+  servicesHeading: DevOps and SRE services for your team
+  servicesLede: Nine services. Most of them are at work on the platform above.
   timelineLabel: Typical timeline
   # The tool strip under the services: its label for screen readers (names in tools.yaml).
   toolsLabel: Tools I work with
   waysHeading: Ways to work together
   waysLabel: Ways to work
   faqHeading: Questions clients ask
-  workHeading: Use cases
-  workCta: All use cases
+  workHeading: Consulting services
+  workCta: All services
 ---

@@ -3,27 +3,43 @@ import { Font } from "astro:assets";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { getUi } from "../lib/content";
+import { getOgCards } from "../lib/og-cards";
+import { absoluteUrl } from "../lib/paths";
 import { structuredData } from "../lib/structured-data";
 import { site, siteUrl } from "../site.config";
 import "../styles/tokens.css";
 import "../styles/base.css";
 
 interface Props {
-  /** Page title without the site name. Omit on the home page. */
+  /** Page title without the site name, which is added after it. */
   title?: string;
   description: string;
   /** Key of the OG image under /og/<key>.png (see src/pages/og/[key].png.ts). */
   ogImage?: string;
   ogType?: "website" | "article";
   noindex?: boolean;
+  /** Page-level structured data nodes, added to the site-wide graph (see lib/structured-data.ts). */
+  jsonLd?: Record<string, unknown>[];
 }
 
 const ui = await getUi();
-const { title, description, ogImage = "home", ogType = "website", noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  ogImage = "home",
+  ogType = "website",
+  noindex = false,
+  jsonLd: pageNodes = [],
+} = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.jobTitle}`;
-const canonical = new URL(Astro.url.pathname, siteUrl).href.replace(/\/$/, "");
+// The clean URL ("/work", not the built "/work.html"), the same form as the sitemap and links.
+// A noindex page gets no canonical.
+const canonical = noindex ? undefined : absoluteUrl(Astro.url.pathname);
 const ogUrl = new URL(`/og/${ogImage}.png`, siteUrl).href;
-const jsonLd = JSON.stringify(structuredData()).replace(/</g, "\\u003c");
+const ogCard = (await getOgCards()).find((card) => card.key === ogImage);
+if (!ogCard) throw new Error(`No OG image card "${ogImage}" (src/lib/og-cards.ts)`);
+const ogAlt = `${site.name}: ${ogCard.title}`;
+const jsonLd = JSON.stringify(structuredData(pageNodes)).replace(/</g, "\\u003c");
 ---
 
 <!doctype html>
@@ -35,7 +51,7 @@ const jsonLd = JSON.stringify(structuredData()).replace(/</g, "\\u003c");
     <meta name="theme-color" content="#ffffff" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {canonical && <link rel="canonical" href={canonical} />}
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -45,11 +61,13 @@ const jsonLd = JSON.stringify(structuredData()).replace(/</g, "\\u003c");
     <meta property="og:locale" content={site.locale} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content={ogAlt} />
 
     <Font cssVariable="--font-sans" preload={[{ weight: "400" }, { weight: "700" }]} />
     <Font cssVariable="--font-mono" />

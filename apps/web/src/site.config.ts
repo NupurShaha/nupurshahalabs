@@ -27,8 +27,17 @@ export interface SiteConfig {
   location: { city: string; region: string; country: string; countryCode: string };
   contact: {
     email: string;
-    /** Empty until a booking tool exists. The "Book a call" button then falls back to email. */
+    /**
+     * The booking page, as a plain link (no booking script or embed, so the CSP stays as it is).
+     * Empty: every "Book a call" button falls back to an email.
+     */
     bookingUrl: string;
+    /**
+     * Adds UTM tags to the booking link (utm_source = this domain, utm_medium = website,
+     * utm_content = which button), so the booking tool's own reports show where each booking came
+     * from. No script and no cookie on this site. False: the plain booking link.
+     */
+    bookingTags: boolean;
     linkedinUrl: string;
     githubUrl: string;
     /** Empty hides the Status link in the footer. */
@@ -50,6 +59,13 @@ export interface SiteConfig {
   };
   credentials: string[];
   pricing: string;
+  /**
+   * IndexNow key (8 to 128 letters, digits or dashes). Public by design: it is served at
+   * /indexnow.txt so Bing and other IndexNow engines can check that a URL submission comes from
+   * this site. Used only by the manual workflow .github/workflows/indexnow.yml. Empty turns the
+   * key file off.
+   */
+  indexNowKey: string;
   nav: NavLink[];
   primaryCta: { label: string; shortLabel: string };
   footer: {
@@ -103,8 +119,9 @@ export const site: SiteConfig = {
   location: { city: "Pune", region: "Maharashtra", country: "India", countryCode: "IN" },
   contact: {
     email: "shahns079@gmail.com",
-    bookingUrl: "",
-    linkedinUrl: "",
+    bookingUrl: "https://calendly.com/nupur-shaha/free-discovery-call",
+    bookingTags: true,
+    linkedinUrl: "https://www.linkedin.com/in/nupur-shaha",
     githubUrl: "https://github.com/NupurShaha",
     statusUrl: "",
     emailSubject: "Free 30-minute call",
@@ -121,6 +138,7 @@ export const site: SiteConfig = {
     "6+ years running production",
   ],
   pricing: "Pricing on request. Every engagement starts with a free 30-minute call.",
+  indexNowKey: "b51138cf52c4a67a2b7083aa6c3588fd",
   nav: [
     { label: "Services", href: "/#services" },
     { label: "How it's built", href: "/#build" },
@@ -144,10 +162,22 @@ export const site: SiteConfig = {
   },
 };
 
-/** Where "Book a call" goes: the booking tool if set, otherwise an email. */
-export function bookingHref(config: SiteConfig = site): string {
-  if (config.contact.bookingUrl) return config.contact.bookingUrl;
-  return mailtoHref(config.contact.emailSubject, config);
+/** Which "Book a call" button a booking came from (the utm_content tag). */
+export type BookingPlacement = "header" | "landing" | "contact-band" | "contact-page" | "llms-txt";
+
+/**
+ * Where "Book a call" goes: the booking tool if set, otherwise an email. With
+ * contact.bookingTags on, the booking link carries UTM tags naming this site and the button.
+ */
+export function bookingHref(placement?: BookingPlacement, config: SiteConfig = site): string {
+  const { bookingUrl, bookingTags } = config.contact;
+  if (!bookingUrl) return mailtoHref(config.contact.emailSubject, config);
+  if (!bookingTags || !placement) return bookingUrl;
+  const url = new URL(bookingUrl);
+  url.searchParams.set("utm_source", config.domain);
+  url.searchParams.set("utm_medium", "website");
+  url.searchParams.set("utm_content", placement);
+  return url.toString();
 }
 
 export function mailtoHref(subject: string, config: SiteConfig = site): string {

@@ -16,5 +16,6 @@ drawingLabels:
   mitigated: "Mitigated"
   writeup: "Write-up shared"
 drawing: oncall
+useCase: fractional-devops-retainer
 order: 7
 ---

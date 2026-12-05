@@ -19,5 +19,6 @@ drawingLabels:
   button: "Deploy"
   done: "Live in staging"
 drawing: platform
+useCase: cloud-infrastructure-management
 order: 5
 ---
