@@ -20,7 +20,7 @@ const elsewhere = [
       <h1>{page.data.heading}</h1>
       {page.data.lede && <p class="lede">{page.data.lede}</p>}
       <div class="row">
-        <a class="btn primary" href={bookingHref()}>
+        <a class="btn primary" href={bookingHref("contact-page")}>
           {str(page, "bookCta")}
           <Arrow />
         </a>

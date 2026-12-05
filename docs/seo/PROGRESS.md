@@ -9,7 +9,7 @@
 | SEO-4 Trust and conversion        | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `04-trust-conversion.md`; mobile menu, contact page lines             |
 | SEO-5 Appearance and distribution | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `05-appearance-distribution.md`; IndexNow key and manual workflow     |
 | SEO-6 Content strategy            | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `06-content-strategy.md`; guides model, five draft outlines           |
-| SEO-7 Measurement                 | not started     |            | not started        | `seo/program` |                                                                       |
+| SEO-7 Measurement                 | done 2026-12-05 |            | partial 2026-12-05 | `seo/program` | `07-measurement.md`; option A recommended, booking UTM tags in        |
 
 ## Decisions
 
@@ -55,7 +55,16 @@
   One commit per phase. Hard rules (no third-party scripts, no console or DNS changes) still apply.
   Owner, in chat.
 
+- 2026-12-05: SEO-7 run on the owner's standing direction to continue and commit. Only the
+  script-free booking source tags (K1) were applied; the measurement approach (options A to D in
+  `07-measurement.md`) waits for the owner. No CSP change, no new script. Owner, in chat.
+
 ## Owner actions outstanding
+
+- SEO-7 questions 1 to 5 (`07-measurement.md`): measurement approach (A recommended), keep the
+  booking tags, optional Calendly "How did you hear about me?" question, revisit Cloudflare Web
+  Analytics after three months, where to keep the inquiry log, 2026-12-05.
+- Monthly review checklist from the first full month after the final SEO merge, SEO-7, 2026-12-05.
 
 - Optional trust inputs (access, contracts, a testimonial, availability wording), SEO-4,
   2026-12-05, see `04-trust-conversion.md`.
@@ -91,6 +100,6 @@
 
 ## Where the last session stopped
 
-SEO-4, SEO-5 and SEO-6 closed 2026-12-05 in one session, one commit each on `seo/program`. Not
-pushed. Next: the owner reviews the branch on localhost; then SEO-7 (measurement), or the final
-push and PR if the owner wants to ship first.
+SEO-7 Part A done and K1 (booking UTM tags) applied 2026-12-05, one commit on `seo/program`. Not
+pushed. All SEO phases have now run. Next: the owner answers the SEO-7 questions and reviews the
+whole branch on localhost; then the final push and one PR on the owner's word.

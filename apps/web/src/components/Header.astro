@@ -38,7 +38,7 @@ const isCurrent = (href: string) => !href.includes("#") && href === path;
         ))}
       </ul>
     </nav>
-    <a class="btn primary small" href={bookingHref()}>
+    <a class="btn primary small" href={bookingHref("header")}>
       <span class="dot pulse" aria-hidden="true"></span>
       {site.primaryCta.shortLabel}
     </a>

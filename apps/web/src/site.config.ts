@@ -32,6 +32,12 @@ export interface SiteConfig {
      * Empty: every "Book a call" button falls back to an email.
      */
     bookingUrl: string;
+    /**
+     * Adds UTM tags to the booking link (utm_source = this domain, utm_medium = website,
+     * utm_content = which button), so the booking tool's own reports show where each booking came
+     * from. No script and no cookie on this site. False: the plain booking link.
+     */
+    bookingTags: boolean;
     linkedinUrl: string;
     githubUrl: string;
     /** Empty hides the Status link in the footer. */
@@ -114,6 +120,7 @@ export const site: SiteConfig = {
   contact: {
     email: "shahns079@gmail.com",
     bookingUrl: "https://calendly.com/nupur-shaha/free-discovery-call",
+    bookingTags: true,
     linkedinUrl: "https://www.linkedin.com/in/nupur-shaha",
     githubUrl: "https://github.com/NupurShaha",
     statusUrl: "",
@@ -155,10 +162,22 @@ export const site: SiteConfig = {
   },
 };
 
-/** Where "Book a call" goes: the booking tool if set, otherwise an email. */
-export function bookingHref(config: SiteConfig = site): string {
-  if (config.contact.bookingUrl) return config.contact.bookingUrl;
-  return mailtoHref(config.contact.emailSubject, config);
+/** Which "Book a call" button a booking came from (the utm_content tag). */
+export type BookingPlacement = "header" | "landing" | "contact-band" | "contact-page" | "llms-txt";
+
+/**
+ * Where "Book a call" goes: the booking tool if set, otherwise an email. With
+ * contact.bookingTags on, the booking link carries UTM tags naming this site and the button.
+ */
+export function bookingHref(placement?: BookingPlacement, config: SiteConfig = site): string {
+  const { bookingUrl, bookingTags } = config.contact;
+  if (!bookingUrl) return mailtoHref(config.contact.emailSubject, config);
+  if (!bookingTags || !placement) return bookingUrl;
+  const url = new URL(bookingUrl);
+  url.searchParams.set("utm_source", config.domain);
+  url.searchParams.set("utm_medium", "website");
+  url.searchParams.set("utm_content", placement);
+  return url.toString();
 }
 
 export function mailtoHref(subject: string, config: SiteConfig = site): string {

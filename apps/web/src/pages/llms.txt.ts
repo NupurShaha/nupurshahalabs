@@ -41,7 +41,7 @@ export const GET: APIRoute = async () => {
     "",
     `## ${str(copy, "contactHeading")}`,
     "",
-    `- [${str(copy, "bookLabel")}](${bookingHref()})`,
+    `- [${str(copy, "bookLabel")}](${bookingHref("llms-txt")})`,
     link(contact.data.title, "/contact", contact.data.description),
     `- ${str(copy, "emailLabel")}: ${site.contact.email}`,
     ...profiles.map((url) => `- ${url}`),
