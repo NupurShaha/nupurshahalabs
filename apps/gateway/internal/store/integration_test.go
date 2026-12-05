@@ -14,6 +14,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/NupurShaha/nupurshahalabs/apps/gateway/internal/model"
 )
 
 func open(t *testing.T) *Store {
@@ -142,6 +144,40 @@ func TestIntegration(t *testing.T) {
 		t.Fatalf("%d concurrent presses won the lock, want 1", wins.Load())
 	}
 	if err := s.Prune(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	// CI runs: stages round-trip through jsonb, and a run is stored once.
+	synced := now.Add(-time.Minute)
+	run := CIRun{ID: 9000000001, Workflow: "web", SHA: "abc1234", Message: "test run", Committed: now.Add(-5 * time.Minute),
+		Started: now.Add(-4 * time.Minute), Result: "ok", Deployed: true, SyncedAt: &synced,
+		Stages: []model.Stage{{Name: "build", Seconds: 42, Result: "ok"}, {Name: "scan", Seconds: 7, Result: "ok"}}}
+	for range 2 {
+		if err := s.InsertRun(ctx, run); err != nil {
+			t.Fatal("insert run:", err)
+		}
+	}
+	known, err := s.KnownRuns(ctx)
+	if err != nil || !known[run.ID] {
+		t.Fatalf("run not known after insert: %v", err)
+	}
+	runs, err := s.Runs(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got *CIRun
+	for i := range runs {
+		if runs[i].ID == run.ID {
+			if got != nil {
+				t.Fatal("run stored twice")
+			}
+			got = &runs[i]
+		}
+	}
+	if got == nil || len(got.Stages) != 2 || got.Stages[0] != run.Stages[0] || got.Stages[1] != run.Stages[1] {
+		t.Fatalf("stages did not round-trip: %+v", got)
+	}
+	if _, err := s.App.Exec(ctx, `DELETE FROM ci_runs WHERE id = $1`, run.ID); err != nil {
 		t.Fatal(err)
 	}
 }
