@@ -5,7 +5,7 @@
  */
 import {
   CHAOS_WINDOW_MS,
-  TERMINAL_COMMANDS,
+  localTerminal,
   type ChaosReply,
   type Cluster,
   type ClusterEvent,
@@ -286,7 +286,7 @@ export function createMockSource(opts: { revision: string; terminal: TerminalCop
   const readyCount = () => `${pods.filter((p) => p.phase === "Running").length}/${pods.length}`;
 
   const commands: Record<string, () => string[]> = {
-    "kubectl get pods -n web": () => {
+    "kubectl get pods -n site": () => {
       const now = Date.now();
       return table([
         ["NAME", "READY", "STATUS", "RESTARTS", "AGE"],
@@ -306,7 +306,7 @@ export function createMockSource(opts: { revision: string; terminal: TerminalCop
         ["NAME", "STATUS", "ROLES", "AGE", "VERSION"],
         [NODE, "Ready", "control-plane,master", "64d", "v1.34.2+k3s1"],
       ]),
-    "kubectl top pods -n web": () =>
+    "kubectl top pods -n site": () =>
       table([
         ["NAME", "CPU(cores)", "MEMORY(bytes)"],
         ...pods
@@ -325,11 +325,7 @@ export function createMockSource(opts: { revision: string; terminal: TerminalCop
     "curl -s /api/health": () => [
       JSON.stringify({ status: "ok", version: rev, podsReady: readyCount() }),
     ],
-    whoami: () => opts.terminal.whoami,
   };
-
-  const mutating =
-    /^(kubectl|k) (delete|apply|edit|exec|scale|patch|create|drain|cordon|rollout|run|cp|port-forward|label|annotate)\b/;
 
   // Small artificial latency so loading states are exercised like the real network.
   const later = <T>(value: () => T) => new Promise<T>((res) => setTimeout(() => res(value()), 40));
@@ -407,21 +403,9 @@ export function createMockSource(opts: { revision: string; terminal: TerminalCop
       later((): TerminalReply => {
         step();
         const cmd = raw.trim().replace(/\s+/g, " ").slice(0, 120);
-        if (cmd === "help") {
-          return {
-            kind: "ok",
-            lines: opts.terminal.help.flatMap((l) =>
-              l === "{commands}" ? TERMINAL_COMMANDS.map((c) => `  ${c}`).concat("  clear") : [l],
-            ),
-          };
-        }
-        const key = commands[cmd] ? cmd : cmd.startsWith("git log") ? "git log --oneline -3" : null;
-        if (key) return { kind: "ok", lines: commands[key]?.() ?? [] };
-        if (mutating.test(cmd)) return { kind: "refused", lines: opts.terminal.forbidden };
-        return {
-          kind: "refused",
-          lines: [opts.terminal.unknown.replace("{cmd}", cmd.split(" ")[0] ?? cmd)],
-        };
+        const local = localTerminal(cmd, opts.terminal);
+        if (local) return local;
+        return { kind: "ok", lines: commands[cmd]?.() ?? [] };
       }),
     chaos: () =>
       later((): ChaosReply => {

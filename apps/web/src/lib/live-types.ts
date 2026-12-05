@@ -127,7 +127,8 @@ export interface LiveSource {
   data(): Promise<Data>;
   health(): Promise<Health>;
   terminal(cmd: string): Promise<TerminalReply>;
-  chaos(): Promise<ChaosReply>;
+  /** The live source asks Cloudflare Turnstile for a token first; its widget renders in `host`. */
+  chaos(host?: HTMLElement): Promise<ChaosReply>;
 }
 
 /** Copy the terminal needs. In production the gateway owns these; the mock takes them from content. */
@@ -140,15 +141,41 @@ export interface TerminalCopy {
   unknown: string;
 }
 
-/** The fixed allowlist, matched exactly (after collapsing spaces). */
+/** The fixed allowlist, matched exactly (after collapsing spaces). Keep it in step with
+ * apps/gateway/internal/terminal. */
 export const TERMINAL_COMMANDS = [
-  "kubectl get pods -n web",
+  "kubectl get pods -n site",
   "kubectl get nodes",
-  "kubectl top pods -n web",
+  "kubectl top pods -n site",
   "argocd app list",
   "git log --oneline -3",
   "curl -s /api/health",
-  "whoami",
 ] as const;
 
 export const CHAOS_WINDOW_MS = 10 * 60 * 1000;
+
+/** kubectl verbs that change the cluster: answered with the "forbidden" copy. */
+export const MUTATING =
+  /^(kubectl|k) (delete|apply|edit|exec|scale|patch|create|drain|cordon|rollout|run|cp|port-forward|label|annotate)\b/;
+
+/**
+ * Answers that are pure copy (help, whoami, refusals), shared by every source so the words live
+ * in src/content/console.yaml. Returns null for an allowlisted command, which needs data.
+ */
+export function localTerminal(raw: string, copy: TerminalCopy): TerminalReply | null {
+  const cmd = raw.trim().replace(/\s+/g, " ").slice(0, 120);
+  if (cmd === "help") {
+    return {
+      kind: "ok",
+      lines: copy.help.flatMap((l) =>
+        l === "{commands}"
+          ? TERMINAL_COMMANDS.map((c) => `  ${c}`).concat("  whoami", "  clear")
+          : [l],
+      ),
+    };
+  }
+  if (cmd === "whoami") return { kind: "ok", lines: copy.whoami };
+  if ((TERMINAL_COMMANDS as readonly string[]).includes(cmd)) return null;
+  if (MUTATING.test(cmd)) return { kind: "refused", lines: copy.forbidden };
+  return { kind: "refused", lines: [copy.unknown.replace("{cmd}", cmd.split(" ")[0] ?? cmd)] };
+}

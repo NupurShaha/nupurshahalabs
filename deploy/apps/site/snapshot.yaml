@@ -1,0 +1,9 @@
+# The last good copy of the live console data, served by nginx as /snapshot.json when the
+# gateway is unreachable. The gateway leader rewrites it every 10 minutes, so Argo CD creates it
+# once and then ignores its data (deploy/argocd/apps/site.yaml).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: live-snapshot
+data:
+  snapshot.json: '{"asOf":0}'

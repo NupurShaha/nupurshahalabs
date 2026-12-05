@@ -1,0 +1,33 @@
+# The hard ceiling from docs/redesign/ARCHITECTURE.md: 100m CPU, 128Mi memory, 5 pods.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: sandbox
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: 100m
+    requests.memory: 128Mi
+    limits.cpu: 200m
+    limits.memory: 256Mi
+    services: "0"
+    persistentvolumeclaims: "0"
+    configmaps: "2"
+    secrets: "1"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: sandbox
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 5m
+        memory: 16Mi
+      default:
+        cpu: 20m
+        memory: 32Mi
+      max:
+        cpu: 50m
+        memory: 64Mi

@@ -1,0 +1,34 @@
+# Everything the gateway shows that is not live data: which namespaces, in what order, with what
+# note, the node's display name and the SLO. Edit here, not in code.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway
+data:
+  NAMESPACES: |
+    [
+      {"name": "site", "note": "the website, two nginx pods"},
+      {"name": "gateway", "note": "this read-only API"},
+      {"name": "data", "note": "Postgres and PgBouncer"},
+      {"name": "tunnel", "note": "the only way in, outbound only"},
+      {"name": "sandbox", "note": "safe to break"}
+    ]
+  NODE_ALIAS: a1-arm-01
+  SITE_HOSTNAME: next.nupurshahalabs.work
+  SITE_NAMESPACE: site
+  SITE_SELECTOR: app.kubernetes.io/name=web
+  SITE_CONTAINER: nginx
+  SITE_POD_PREFIX: web-
+  SANDBOX_NAMESPACE: sandbox
+  ARGO_NAMESPACE: argocd
+  ARGO_APPS: site,gateway,data,sandbox,tunnel
+  ARGO_PRIMARY: site
+  WORKFLOW_APPS: web=site,gateway=gateway,pgbouncer=data
+  LOG_WORKFLOW: web
+  GITHUB_REPO: NupurShaha/nupurshahalabs
+  GITHUB_WORKFLOWS: web.yml,gateway.yml,pgbouncer.yml
+  SBOM_REPO: nupurshaha/nupurshahalabs-web
+  SNAPSHOT_NAMESPACE: site
+  SNAPSHOT_CONFIGMAP: live-snapshot
+  SLO_PCT: "99.9"
+  CHAOS_WINDOW: 10m

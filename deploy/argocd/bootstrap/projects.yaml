@@ -40,6 +40,12 @@ spec:
       namespace: tunnel
     - server: https://kubernetes.default.svc
       namespace: cosign-system
+    - server: https://kubernetes.default.svc
+      namespace: gateway
+    - server: https://kubernetes.default.svc
+      namespace: data
+    - server: https://kubernetes.default.svc
+      namespace: sandbox
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace

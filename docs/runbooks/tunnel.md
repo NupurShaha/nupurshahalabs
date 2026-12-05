@@ -5,9 +5,11 @@ The tunnel is remotely managed: its public hostnames live in the Cloudflare dash
 
 ## Public hostname
 
-In the tunnel's Public Hostname tab, each hostname points to the site Service:
+In the tunnel's routes, each hostname points to the site Service, with one more route above it
+for the API (docs/runbooks/live-data.md):
 
-- Service type `HTTP`, URL `web.site.svc.cluster.local:80`
+- Path `^/api/`: service type `HTTP`, URL `gateway.gateway.svc.cluster.local:80`
+- Everything else: service type `HTTP`, URL `web.site.svc.cluster.local:80`
 
 ## Seal or rotate the token
 

@@ -1,0 +1,14 @@
+# The only place a visitor can change anything: the console's "Delete a demo pod" button deletes
+# one pod here, at most once every 10 minutes for everyone.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sandbox
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+    policy.sigstore.dev/include: "true"
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false

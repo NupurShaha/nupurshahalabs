@@ -36,6 +36,8 @@ const REQUIRED = [
   "chaosNote",
   "chaosDone",
   "chaosRefused",
+  "chaosFailed",
+  "chaosOff",
   "kpiLastDeploy",
   "kpiDeploys",
   "kpiMedian",
@@ -113,9 +115,10 @@ const icons: Record<string, string> = {
   edge: "M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5",
   shield: "M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z",
 };
-const sourceNote = c.sourceNotes[site.features.liveData === "mock" ? "mock" : "live"];
+// Rendered as sample data; the console script replaces it once a live or snapshot source answers.
+const sourceNote = c.sourceNotes.mock;
 const sourceStatus = c.status[site.features.liveData === "mock" ? "mock" : "loading"];
-const chips = ["help", ...TERMINAL_COMMANDS];
+const chips = ["help", ...TERMINAL_COMMANDS, "whoami"];
 ---
 
 <section
@@ -132,7 +135,7 @@ const chips = ["help", ...TERMINAL_COMMANDS];
         <p class="sub">{c.lede}</p>
       </div>
       <p class="note" data-source-note>
-        {site.features.liveData === "mock" && <span class="badge">{s("sampleBadge")}</span>}
+        <span class="badge">{s("sampleBadge")}</span>
         <span>{sourceNote}</span>
       </p>
     </div>
@@ -188,6 +191,7 @@ const chips = ["help", ...TERMINAL_COMMANDS];
                 <span class="note" data-chaos-note aria-live="polite">
                   {s("chaosNote")}
                 </span>
+                <div class="chaos-check" data-chaos-widget></div>
               </div>
             )}
           </div>
@@ -577,9 +581,14 @@ const chips = ["help", ...TERMINAL_COMMANDS];
   }
   .console .chaos {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 14px;
     margin-top: 18px;
+  }
+  /* Cloudflare Turnstile shows a widget here only when it needs the visitor to click. */
+  .console .chaos-check:empty {
+    display: none;
   }
   .console .chaos .btn {
     flex: none;

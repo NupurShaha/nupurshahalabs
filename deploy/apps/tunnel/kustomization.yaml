@@ -13,3 +13,4 @@ resources:
   - networkpolicy.yaml
   - sealedsecret.yaml
   - deployment.yaml
+  - rbac-gateway.yaml

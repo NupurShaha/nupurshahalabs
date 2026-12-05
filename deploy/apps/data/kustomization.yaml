@@ -1,0 +1,20 @@
+# The site's database: Postgres and PgBouncer. Credentials are SealedSecrets made by
+# scripts/seal-data-secrets.sh. CI rewrites the PgBouncer image tag and digest.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: data
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: nupurshahalabs
+resources:
+  - namespace.yaml
+  - quota.yaml
+  - networkpolicy.yaml
+  - sealedsecret.yaml
+  - postgres.yaml
+  - pgbouncer.yaml
+  - rbac-gateway.yaml
+images:
+  - name: ghcr.io/nupurshaha/nupurshahalabs-pgbouncer
+    newTag: unset
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000

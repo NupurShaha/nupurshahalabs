@@ -1,4 +1,4 @@
-# Nothing may connect in. Out: cluster DNS, the site Service, and Cloudflare's edge on the
+# Nothing may connect in. Out: cluster DNS, the site and gateway Services, and Cloudflare's edge on the
 # public internet (7844 TCP/UDP for the tunnel, 443 for its API). Private ranges stay closed.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -35,6 +35,15 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: web
+      ports:
+        - { protocol: TCP, port: 8080 }
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: gateway
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: gateway
       ports:
         - { protocol: TCP, port: 8080 }
     - to:

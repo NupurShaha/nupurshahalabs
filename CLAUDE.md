@@ -40,9 +40,14 @@ This repo is the new consulting site for nupurshahalabs.work and the platform it
 From `apps/web`: `npm run ci` runs lint, format check, type check and build. The image must build
 with `docker buildx build --platform linux/arm64`.
 
+From `apps/gateway` (Go; no local toolchain needed, the `golang` image works): `gofmt -l .`,
+`go vet ./...` and `go test ./...`. The gateway is the most security-sensitive code here: every
+sanitiser has tests, and a change to it needs a security review (docs/adr/0004).
+
 ## Delivery
 
 `.github/workflows/web.yml` builds, scans (Trivy), signs (cosign keyless) and publishes to GHCR,
-then commits the new digest to `deploy/apps/site/kustomization.yaml`; Argo CD deploys from
+then commits the new digest to `deploy/apps/site/kustomization.yaml`; `gateway.yml` and
+`pgbouncer.yml` do the same for `deploy/apps/gateway`, `sandbox` and `data`. Argo CD deploys from
 `deploy/argocd`. Never edit that digest by hand and never apply manifests with kubectl, except the
 one-time bootstrap. Decisions are in `docs/adr/`, procedures in `docs/runbooks/`.

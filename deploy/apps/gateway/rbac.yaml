@@ -1,0 +1,61 @@
+# The gateway's cluster-wide rights: read nodes and node metrics, and get named Argo CD
+# Applications. Namespaced read rights are granted by each namespace it shows
+# (deploy/apps/<ns>/rbac-gateway.yaml). It can never read Secrets.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gateway
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: nupurshahalabs-gateway
+rules:
+  - apiGroups: [""]
+    resources: [nodes]
+    verbs: [get, list]
+  - apiGroups: [metrics.k8s.io]
+    resources: [nodes]
+    verbs: [get, list]
+  - apiGroups: [argoproj.io]
+    resources: [applications]
+    resourceNames: [site, gateway, data, sandbox, tunnel]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: nupurshahalabs-gateway
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: nupurshahalabs-gateway
+subjects:
+  - kind: ServiceAccount
+    name: gateway
+    namespace: gateway
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: gateway-read
+rules:
+  - apiGroups: [""]
+    resources: [pods, events]
+    verbs: [get, list]
+  - apiGroups: [metrics.k8s.io]
+    resources: [pods]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gateway-read
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: gateway-read
+subjects:
+  - kind: ServiceAccount
+    name: gateway
+    namespace: gateway
