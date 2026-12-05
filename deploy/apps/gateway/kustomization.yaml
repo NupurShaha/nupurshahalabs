@@ -19,5 +19,5 @@ resources:
   - pdb.yaml
 images:
   - name: ghcr.io/nupurshaha/nupurshahalabs-gateway
-    newTag: unset
-    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+    newTag: sha-12476bbf0704
+    digest: sha256:b8f8fa3823107183b9b30b378669a492eafa7658f29cde60a68b9a14b8643923
