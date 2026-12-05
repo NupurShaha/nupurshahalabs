@@ -75,8 +75,16 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            # Updated in place by the kubelet when the gateway rewrites the ConfigMap.
+            - name: snapshot
+              mountPath: /usr/share/nginx/snapshot
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir:
             medium: Memory
             sizeLimit: 16Mi
+        - name: snapshot
+          configMap:
+            name: live-snapshot
+            optional: true

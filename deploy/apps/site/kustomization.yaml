@@ -14,6 +14,8 @@ resources:
   - deployment.yaml
   - service.yaml
   - pdb.yaml
+  - snapshot.yaml
+  - rbac-gateway.yaml
 images:
   - name: ghcr.io/nupurshaha/nupurshahalabs-web
     newTag: sha-69a570a624de

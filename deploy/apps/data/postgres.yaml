@@ -1,0 +1,179 @@
+# One small Postgres. Settings are sized for a 128Mi request: 32MB of shared buffers, few
+# connections (PgBouncer pools them), pg_stat_statements for the console's Database tab.
+# Utility statements are not tracked, so nothing like ALTER ROLE ... PASSWORD is ever recorded.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: postgres
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels:
+    app.kubernetes.io/name: postgres
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+data:
+  # Runs once, when the data directory is first created. Passwords come from the environment
+  # and reach SQL only as psql variables (:'name'), which psql quotes safely.
+  10-roles.sh: |
+    #!/bin/sh
+    set -eu
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
+      -v app_pw="$APP_PASSWORD" -v stats_pw="$STATS_PASSWORD" <<'SQL'
+    CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+    REVOKE ALL ON DATABASE site FROM PUBLIC;
+    CREATE ROLE site_app LOGIN PASSWORD :'app_pw';
+    CREATE ROLE site_stats LOGIN PASSWORD :'stats_pw';
+    GRANT CONNECT, TEMPORARY ON DATABASE site TO site_app;
+    GRANT CONNECT ON DATABASE site TO site_stats;
+    ALTER SCHEMA public OWNER TO site_app;
+    GRANT pg_read_all_stats TO site_stats;
+    ALTER ROLE site_app SET statement_timeout = '5s';
+    ALTER ROLE site_stats SET statement_timeout = '2s';
+    ALTER ROLE site_stats SET default_transaction_read_only = on;
+    SQL
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels:
+    app.kubernetes.io/name: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: postgres
+    spec:
+      serviceAccountName: postgres
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: postgres
+          image: postgres:18.7-alpine3.24@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+          imagePullPolicy: IfNotPresent
+          args:
+            - -c
+            - shared_preload_libraries=pg_stat_statements
+            - -c
+            - pg_stat_statements.track=top
+            - -c
+            - pg_stat_statements.track_utility=off
+            - -c
+            - shared_buffers=32MB
+            - -c
+            - effective_cache_size=96MB
+            - -c
+            - work_mem=2MB
+            - -c
+            - maintenance_work_mem=16MB
+            - -c
+            - max_connections=40
+            - -c
+            - max_wal_size=256MB
+            - -c
+            - min_wal_size=64MB
+            - -c
+            - password_encryption=scram-sha-256
+          env:
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_DB
+              value: site
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: postgres-credentials, key: POSTGRES_PASSWORD }
+            - name: APP_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: postgres-credentials, key: APP_PASSWORD }
+            - name: STATS_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: postgres-credentials, key: STATS_PASSWORD }
+          ports:
+            - name: postgres
+              containerPort: 5432
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 30m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          startupProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket: { port: postgres }
+            periodSeconds: 20
+            failureThreshold: 3
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+      volumes:
+        - name: run
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: init
+          configMap:
+            name: postgres-init
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 2Gi

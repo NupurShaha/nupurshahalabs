@@ -47,7 +47,7 @@ export interface SiteConfig {
     provenance: string;
   };
   features: {
-    /** Read-only cluster console on the home page. Runs on sample data until liveData is "auto". */
+    /** Read-only cluster console on the home page. */
     liveConsole: boolean;
     /** The "Delete a demo pod" button inside the console. */
     chaosButton: boolean;
@@ -56,6 +56,11 @@ export interface SiteConfig {
      * "auto": the live gateway, then the last snapshot, then sample data.
      */
     liveData: "mock" | "auto";
+    /**
+     * Cloudflare Turnstile site key (public) for the chaos button. Its secret is a SealedSecret in
+     * the gateway namespace (docs/runbooks/live-data.md). Empty: the button stays off when live.
+     */
+    turnstileSiteKey: string;
   };
 }
 
@@ -101,7 +106,8 @@ export const site: SiteConfig = {
   features: {
     liveConsole: true,
     chaosButton: true,
-    liveData: "mock",
+    liveData: "auto",
+    turnstileSiteKey: "",
   },
 };
 

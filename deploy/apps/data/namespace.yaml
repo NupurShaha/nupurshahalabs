@@ -1,0 +1,15 @@
+# The site's database: one Postgres instance and one PgBouncer. Postgres is the official image
+# pinned by digest, which this repository's workflow does not sign, so this namespace is not
+# under the signed-image policy (docs/adr/0005-live-data-plane.md).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: data
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+  annotations:
+    # Never let a prune delete the namespace, and with it the database volume.
+    argocd.argoproj.io/sync-options: Prune=false
