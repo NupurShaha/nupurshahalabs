@@ -5,7 +5,7 @@
 | SEO-0 Discovery                   | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `00-baseline-audit.md`; Q1 to Q7 answered (see 01 section 6)          |
 | SEO-1 Keywords                    | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `01-keyword-strategy.md`; closed. Page map and positioning A approved |
 | SEO-2 Technical                   | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `02-technical.md`; B1 to B8 in, plus share image labels               |
-| SEO-3 On-page                     | done 2026-12-05 |            | not started        | `seo/program` | `03-on-page.md`; C1 to C6, T1 to T17, W1 to W4 await approval         |
+| SEO-3 On-page                     | done 2026-12-05 | 2026-12-05 | done 2026-12-05    | `seo/program` | `03-on-page.md`; C1 to C6, T1 to T17, W1, W2, W4 in; W3 dropped       |
 | SEO-4 Trust and conversion        | not started     |            | not started        | `seo/program` | F2 email obfuscation, F6 mobile nav                                   |
 | SEO-5 Appearance and distribution | not started     |            | not started        | `seo/program` |                                                                       |
 | SEO-6 Content strategy            | not started     |            | not started        | `seo/program` | Check overlap with redesign phase 8 first                             |
@@ -45,11 +45,13 @@
 
 - 2026-12-05: SEO-3 approvals (owner, in chat): all proposed changes approved. Questions 1, 2 and
   4 to 7 unanswered, so the dependent items were left out (see `03-on-page.md` Part B).
+- 2026-12-05: SEO-3 answers (owner, in chat): no Kubernetes page; keep the current use case order;
+  retainer terms stay as written; do not mention compliance tools (has used Vanta, but not as a
+  regular way of working); remove "(planned)" from `/platform`. No cloud infra example given, so
+  W3 is dropped. SEO-3 closed.
 
 ## Owner actions outstanding
 
-- SEO-3 questions 1, 2 and 4 to 7 in `03-on-page.md` (Kubernetes page, which buyer first, retainer
-  terms, compliance tool, a cloud infra example, `/platform` "planned"), SEO-3, 2026-12-05.
 - After the final SEO merge: request indexing for `/`, `/work` and the four use case pages, SEO-3,
   2026-12-05.
 - Branch protection on `main` requiring the `web` check, before the final SEO merge, SEO-1,
@@ -78,6 +80,5 @@
 
 ## Where the last session stopped
 
-SEO-3 closed 2026-12-05: Part A and Part B committed on `seo/program`. Items W3 and W4 and the
-order of the use cases wait on the owner's answers (see Owner actions). Next: SEO-4 Part A (trust
-and conversion).
+SEO-3 closed 2026-12-05: Part A, Part B and the follow-up (owner answers, W4) committed on
+`seo/program`. Next: SEO-4 Part A (trust and conversion).

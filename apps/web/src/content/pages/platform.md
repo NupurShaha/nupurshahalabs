@@ -45,7 +45,7 @@ CI, and a failing scan stops the release.
   cache window.
 - The sandbox has a resource quota and a default-deny network policy.
 
-## Resource budget (planned)
+## Resource budget
 
 CPU requests are the tightest limit on a 2 OCPU machine, so every workload is sized from measured
 use. The target is to stay at or under 1500m of CPU requests, which keeps 25% headroom.

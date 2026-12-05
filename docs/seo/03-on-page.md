@@ -183,6 +183,19 @@ Copy went through the `humanizer` checklist before it went in.
 | W1        | `fractional-devops-retainer.md`                                      | New sections "What a month can include", "On-call and time zones", "How it ends", built from facts on the managed DevOps card, the retainer panel and the FAQ. The duplicate IST line was folded into the on-call section                                |
 | W2        | `security-audit-readiness.md`                                        | New "What this covers" section: the auditor issues the SOC 2 report and a certification body the ISO 27001 certificate; this work is the infrastructure controls and evidence. Summary now says "built to hold up in an audit"                           |
 
+### Owner answers and follow-up (2026-12-05)
+
+| Q   | Owner answer                                                        | Result                                                              |
+| --- | ------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 1   | No Kubernetes page                                                  | Closed. Kubernetes stays a section of the cloud infrastructure page |
+| 2   | Current use case order is fine                                      | No change                                                           |
+| 4   | Retainer terms as already written                                   | No change to W1                                                     |
+| 5   | Has used Vanta, but not a regular way of working; do not mention it | W2 stays as committed, no tool named                                |
+| 6   | Not given                                                           | W3 dropped                                                          |
+| 7   | Remove "(planned)"                                                  | W4 done: the `/platform` heading is now "Resource budget"           |
+
+SEO-3 is closed.
+
 ### Checks run (Part B)
 
 | Command                                                                     | Result                                                                                                                                 |
