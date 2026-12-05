@@ -52,6 +52,11 @@ export interface SiteConfig {
     provenance: string;
   };
   features: {
+    /**
+     * The live background on the home page's first screen: an instance grid with the request path
+     * running through it. Off: the headline sits on plain white.
+     */
+    landingTraffic: boolean;
     /** Read-only cluster console on the home page. */
     liveConsole: boolean;
     /** The "Delete a demo pod" button inside the console. */
@@ -109,6 +114,7 @@ export const site: SiteConfig = {
     provenance: "Deployed from {sha} via Argo CD, image signed",
   },
   features: {
+    landingTraffic: true,
     liveConsole: true,
     chaosButton: true,
     liveData: "auto",

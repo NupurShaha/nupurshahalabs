@@ -1,13 +1,15 @@
 ---
 /**
- * The scroll story: intro, a sticky isometric stage with a small terminal, and seven chapters.
+ * The first screen (Landing.astro), then the scroll story: a sticky isometric stage with a small
+ * terminal, and seven chapters.
  * Everything renders on the server (finished drawing, all chapter text), so it reads fine with
  * no JavaScript. src/scripts/story.ts then scrubs the drawing by scroll position.
  */
 import { getChapters, getPage, getServices, str } from "../lib/content";
 import { buildScene } from "../lib/stage-scene";
-import { bookingHref, site } from "../site.config";
+import { site } from "../site.config";
 import Arrow from "./Arrow.astro";
+import Landing from "./Landing.astro";
 
 const [page, chapters, services] = await Promise.all([
   getPage("home"),
@@ -73,26 +75,9 @@ const liveTiles = [
 ] as const;
 ---
 
-<div class="wrap story" data-story={storyData}>
-  <section class="intro" aria-labelledby="intro-title">
-    <h1 id="intro-title">{page.data.heading}</h1>
-    {page.data.lede && <p class="lede">{page.data.lede}</p>}
-    <div class="row">
-      <a class="btn primary" href={bookingHref()}>
-        {site.primaryCta.label}
-        <Arrow />
-      </a>
-      <a class="btn" href="#services">
-        {str(page, "secondaryCta")}
-      </a>
-    </div>
-    <p class="creds">{str(page, "credentials")}</p>
-    <p class="hint" aria-hidden="true">
-      <i></i>
-      {str(page, "scrollHint")}
-    </p>
-  </section>
+<Landing />
 
+<div class="wrap story" data-story={storyData}>
   <div class="stage" id="build">
     <div class="fig">
       <svg
@@ -162,62 +147,12 @@ const liveTiles = [
 </script>
 
 <style is:global>
-  /* Story layout: chapters left, sticky stage right; on phones the stage pins under the intro. */
+  /* Story layout: chapters left, sticky stage right; on phones the stage pins above the chapters. */
   .story {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas: "intro stage" "chs stage";
+    grid-template-areas: "chs stage";
     column-gap: 4vw;
-  }
-  .story .intro {
-    grid-area: intro;
-    padding: clamp(48px, 9vh, 110px) 0 40px;
-  }
-  .story .lede {
-    max-width: 34em;
-  }
-  .story .creds {
-    margin: 30px 0 0;
-    color: var(--mut);
-    font-size: var(--fs-small);
-    max-width: 34em;
-  }
-  .story .hint {
-    margin: 40px 0 0;
-    font-size: var(--fs-small);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--mut);
-  }
-  .story .hint i {
-    width: 22px;
-    height: 34px;
-    border: 1.5px solid var(--ink);
-    border-radius: 12px;
-    position: relative;
-  }
-  .story .hint i::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 7px;
-    width: 4px;
-    height: 7px;
-    margin-left: -2px;
-    border-radius: 2px;
-    background: var(--ink);
-    animation: story-wheel 1.8s var(--ease-out) infinite;
-  }
-  @keyframes story-wheel {
-    from {
-      opacity: 1;
-      transform: none;
-    }
-    to {
-      opacity: 0;
-      transform: translateY(10px);
-    }
   }
   .story .chs {
     grid-area: chs;
@@ -403,10 +338,7 @@ const liveTiles = [
   @media (max-width: 900px) {
     .story {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "intro" "stage" "chs";
-    }
-    .story .intro {
-      padding: 36px 0 20px;
+      grid-template-areas: "stage" "chs";
     }
     .story .stage {
       top: var(--header-h);
@@ -428,9 +360,6 @@ const liveTiles = [
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .story .hint i::after {
-      animation: none;
-    }
     .story .ch {
       transition: none;
     }

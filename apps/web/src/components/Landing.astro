@@ -1,0 +1,293 @@
+---
+/**
+ * The first screen: a few centered lines over a live instance grid with the request path running
+ * through its gutters (Hero D, "Instances + traffic"). The copy is plain HTML; the background SVGs
+ * are empty here and drawn by src/scripts/landing.ts, because the grid depends on the viewport.
+ * features.landingTraffic in site.config.ts switches the background off.
+ */
+import { getLanding, getPage, str } from "../lib/content";
+import { bookingHref, site } from "../site.config";
+import Arrow from "./Arrow.astro";
+
+const [page, landing] = await Promise.all([getPage("home"), getLanding()]);
+const traffic = site.features.landingTraffic;
+const data = traffic ? JSON.stringify(landing) : undefined;
+---
+
+<section class="landing" aria-labelledby="landing-title" data-landing={data}>
+  <div class="pin">
+    {traffic && (
+      <div class="fleet" aria-hidden="true">
+        <svg class="bg-inst" />
+        <svg class="bg-traf" />
+      </div>
+    )}
+    <div class="land">
+      <div class="land-in">
+        <h1 id="landing-title" class="in" style="--d: 120ms">
+          {page.data.heading}
+        </h1>
+        {page.data.lede && (
+          <p class="sub in" style="--d: 220ms">
+            {page.data.lede}
+          </p>
+        )}
+        <div class="ctas in" style="--d: 300ms">
+          <a class="btn primary" href={bookingHref()}>
+            {site.primaryCta.label}
+            <Arrow />
+          </a>
+          <a class="btn" href="#build">
+            {str(page, "secondaryCta")}
+          </a>
+        </div>
+      </div>
+      <p class="cue in" style="--d: 900ms" aria-hidden="true">
+        <span class="m"></span>
+        <span>{str(page, "scrollHint")}</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initLanding } from "../scripts/landing";
+  initLanding();
+</script>
+
+<style is:global>
+  /* Exactly one viewport: the section slides under the translucent sticky header, so the scroll
+     cue sits inside the first screen. The pin is sticky so a later phase can hold it longer. */
+  .landing {
+    position: relative;
+    height: 100svh;
+    /* The header is --header-h plus its 1px bottom border. */
+    margin-top: calc(-1 * (var(--header-h) + 1px));
+  }
+  .landing .pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  /* Background. Idle tiles are outlines, running ones grey, busy ones ink; a deploy rolls through
+     a service's tiles in yellow and tiles light as requests pass between them. */
+  .landing .fleet {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 46%;
+    will-change: transform, opacity;
+  }
+  .landing .fleet svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .bg-inst rect.ti {
+    fill: var(--bg);
+    stroke: color-mix(in srgb, var(--ink) 20%, transparent);
+    stroke-width: 1;
+    transition:
+      fill 0.45s ease,
+      stroke 0.2s ease;
+  }
+  .bg-inst rect.ti.u {
+    fill: var(--c2);
+  }
+  .bg-inst rect.ti.b {
+    fill: var(--ink);
+    stroke: var(--ink);
+  }
+  .bg-inst rect.ti.n {
+    fill: var(--y);
+    stroke: var(--ink);
+    transition: fill 0.08s ease;
+  }
+  .bg-inst rect.ti.h {
+    stroke: var(--ink);
+  }
+  .bg-inst rect.ti.t:not(.b):not(.n) {
+    fill: var(--c3);
+    stroke: var(--ink);
+    transition: fill 0.06s ease;
+  }
+
+  .bg-traf .rt {
+    fill: none;
+    stroke: color-mix(in srgb, var(--ink) 45%, transparent);
+    stroke-width: 1;
+  }
+  .bg-traf .nd rect {
+    fill: var(--bg);
+    stroke: var(--ink);
+    stroke-width: 1.2;
+    transition: fill 0.25s ease;
+  }
+  .bg-traf .nd.on rect {
+    fill: var(--y);
+  }
+  .bg-traf .nd.hot rect {
+    fill: var(--ink);
+  }
+  .bg-traf .nd text {
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
+  .bg-traf .nd .lb {
+    font: 500 11px var(--mono);
+    fill: var(--mut);
+    transition: fill 0.2s ease;
+  }
+  .bg-traf .nd.on .lb,
+  .bg-traf .nd.hot .lb {
+    fill: var(--ink);
+  }
+  .bg-traf .nd .cap,
+  .bg-traf .nd .hint {
+    font: 13px var(--sans);
+    fill: var(--mut);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .bg-traf .nd.hot .cap {
+    opacity: 1;
+  }
+  .bg-traf .nd .hint {
+    opacity: 1;
+    fill: var(--ink);
+  }
+  .bg-traf.sent .nd .hint,
+  .bg-traf .nd.hot .hint {
+    opacity: 0;
+  }
+  .bg-traf .tr {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.4;
+  }
+  .bg-traf .pk {
+    fill: var(--ink);
+  }
+  .bg-traf .rs {
+    fill: var(--mut);
+    opacity: 0.75;
+  }
+  .bg-traf .rp {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+  @media (max-width: 760px) {
+    .bg-traf .nd text {
+      display: none;
+    }
+  }
+
+  /* Copy */
+  .landing .land {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 80px var(--gutter) 40px;
+    pointer-events: none;
+  }
+  .landing .land-in {
+    display: grid;
+    justify-items: center;
+    gap: 22px;
+    max-width: 900px;
+    pointer-events: auto;
+    will-change: transform, opacity;
+  }
+  .landing h1 {
+    margin: 0;
+    font-size: clamp(40px, 5.4vw, 80px);
+    line-height: 1.02;
+    max-width: 19ch;
+  }
+  .landing .sub {
+    margin: 0;
+    font-size: clamp(17px, 1.5vw, 20px);
+    color: var(--mut);
+    max-width: 50ch;
+  }
+  .landing .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .landing .cue {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--mut);
+    pointer-events: none;
+    translate: -50% 0;
+  }
+  .landing .cue .m {
+    width: 22px;
+    height: 34px;
+    border: 1.5px solid var(--mut);
+    border-radius: 12px;
+    position: relative;
+  }
+  .landing .cue .m::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    width: 2px;
+    height: 7px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--mut);
+    animation: landing-wheel 1.8s var(--ease-out) infinite;
+  }
+  /* The script marks the landing as away once it has handed over; the wheel stops with it. */
+  .landing.is-away .cue .m::after {
+    animation-play-state: paused;
+  }
+  @keyframes landing-wheel {
+    from {
+      transform: none;
+      opacity: 1;
+    }
+    to {
+      transform: translateY(9px);
+      opacity: 0;
+    }
+  }
+
+  /* Entrance, seen once: headline, then sub and buttons, then the cue. */
+  .landing .in {
+    animation: landing-up 0.7s var(--ease-out) var(--d, 0ms) both;
+  }
+  @keyframes landing-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .landing .in,
+    .landing .cue .m::after {
+      animation: none;
+    }
+  }
+</style>

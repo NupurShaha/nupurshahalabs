@@ -42,3 +42,10 @@ export async function getUi(): Promise<CollectionEntry<"ui">["data"]> {
   if (!ui) throw new Error("Missing interface copy: src/content/ui.yaml");
   return ui.data;
 }
+
+/** Copy for the first screen's background. Fails the build if src/content/landing.yaml is missing. */
+export async function getLanding(): Promise<CollectionEntry<"landing">["data"]> {
+  const landing = await getEntry("landing", "landing");
+  if (!landing) throw new Error("Missing landing copy: src/content/landing.yaml");
+  return landing.data;
+}

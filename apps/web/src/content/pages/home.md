@@ -3,16 +3,14 @@ title: DevOps, SRE and cloud consulting
 description: >-
   I build and run the cloud your product depends on. DevOps and SRE consultant for SaaS teams on
   AWS and GCP: Kubernetes, CI/CD and GitOps, observability, security and cost.
-heading: I build and run the cloud your product depends on.
+# The first screen (components/Landing.astro): headline, sub, two buttons and the scroll cue.
+heading: I take care of everything between code and production.
 lede: >-
-  DevOps and SRE consultant with 6+ years running production for enterprise SaaS on GCP and AWS.
-  Keep scrolling and I'll build this platform in front of you, piece by piece.
+  DevOps, SRE and cloud consulting for SaaS teams on AWS and GCP, from someone who has run
+  enterprise production for 6+ years.
 strings:
-  credentials: >-
-    Google Cloud Professional Cloud Architect and Associate Cloud Engineer. Experienced in SOC 2
-    Type II and ISO 27001 environments. Working in IST, with US hours available.
-  secondaryCta: See services
-  scrollHint: Scroll to build
+  secondaryCta: See how it's built
+  scrollHint: Scroll to see how this site is built
   storyHeading: How this platform is built
   liveNote: >-
     Sample values for now. Once the read-only gateway is running, these come from the cluster

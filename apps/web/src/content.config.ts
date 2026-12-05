@@ -156,6 +156,41 @@ const ui = defineCollection({
   }),
 });
 
+/** Nodes on the first screen's request path, in route order. The script places each by its key. */
+export const landingNodeKeys = [
+  "users",
+  "edge",
+  "gateway",
+  "api",
+  "workers",
+  "queue",
+  "postgres",
+  "cache",
+  "metrics",
+] as const;
+
+const landingNode = z.object({ name: text, caption: text });
+/** A label with a {name} marker for the node it belongs to. */
+const nodeLabel = text.refine((v) => v.includes("{name}"), {
+  message: "Keep the {name} marker in this label.",
+});
+
+/** Copy inside the first screen's background (src/scripts/landing.ts). One entry, id "landing". */
+const landing = defineCollection({
+  loader: file("./src/content/landing.yaml"),
+  schema: z.object({
+    hint: text,
+    rollingOut: nodeLabel,
+    scalingOut: nodeLabel,
+    nodes: z.object(
+      Object.fromEntries(landingNodeKeys.map((k) => [k, landingNode])) as Record<
+        (typeof landingNodeKeys)[number],
+        typeof landingNode
+      >,
+    ),
+  }),
+});
+
 export const collections = {
   services,
   "case-studies": caseStudies,
@@ -165,4 +200,5 @@ export const collections = {
   pages,
   console: consoleCopy,
   ui,
+  landing,
 };
