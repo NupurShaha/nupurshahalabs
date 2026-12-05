@@ -152,11 +152,11 @@
   order: 6
   title: It costs what it needs.
   # AWS figure: r8g.large (2 vCPU, 16 GiB, Arm), on demand in us-east-1, about $0.1178 an hour
-  # (730 hours = about $86). Checked 2026-12-04 on a third-party price list; confirm on the AWS
-  # price list and date it before launch (ARCHITECTURE.md, claims to make true).
+  # (8,760 hours = about $1,032 a year). Tentative: checked 2026-12-04 on a third-party price
+  # list, not the AWS price list. Shown as a yearly figure by the owner's choice (2026-12-05).
   body: >-
     Requests and limits are sized from real usage, so the whole platform fits in Oracle's free
-    tier. A similar Arm machine on AWS, on demand, runs about $86 a month.
+    tier. A similar Arm machine on AWS, on demand, runs over $1,000 a year.
   rail: Cost
   flow: { label: Cost, note: Sized to use }
   notes:

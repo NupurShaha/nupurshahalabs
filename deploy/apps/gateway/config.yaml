@@ -14,7 +14,7 @@ data:
       {"name": "sandbox", "note": "safe to break"}
     ]
   NODE_ALIAS: a1-arm-01
-  SITE_HOSTNAME: next.nupurshahalabs.work
+  SITE_HOSTNAME: nupurshahalabs.work
   SITE_NAMESPACE: site
   SITE_SELECTOR: app.kubernetes.io/name=web
   SITE_CONTAINER: nginx

@@ -46,9 +46,9 @@ strings:
   stage5Chart: p95 latency, last hour
   stage5Alert: OOMKilled, alert fired
   stage5Replaced: Pod replaced, alert resolved
-  stage6Bill: Monthly bill
+  stage6Bill: Yearly bill
   stage6Amount: $0
-  stage6Aws: "Similar machine on AWS: about $86"
+  stage6Aws: "Similar machine on AWS: $1,000+"
   stageLabel: >-
     Isometric drawing of the platform: a network, one Arm virtual machine, four namespaces of
     pods, a delivery pipeline, a Cloudflare tunnel, monitoring and a cost tag.

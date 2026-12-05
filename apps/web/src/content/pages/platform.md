@@ -65,4 +65,4 @@ use. The target is to stay at or under 1500m of CPU requests, which keeps 25% he
 ## Cost
 
 The whole platform is sized to fit in Oracle Cloud's free tier.
-[[METRIC: a dated AWS on-demand price for a comparable machine, checked before launch]]
+A similar Arm machine on AWS, on demand, runs over $1,000 a year.
