@@ -142,14 +142,31 @@ files; outlines only until the owner supplies detail):
 | Q1  | Yes, the four use cases are the work the owner does       | Use cases stay as they are in meaning; SEO-3 re-aims them as service pages per section 3                                                                                                                            |
 | Q2  | Remove the SLO placeholder on `/platform` completely      | Approved. Implemented in SEO-2 Part B (first batch of site changes)                                                                                                                                                 |
 | Q3  | No Search Console or Bing yet; owner offered to set it up | **Recommended now** (section 7): data only starts from the day the property is verified, and every later phase needs it. Owner action                                                                               |
-| Q4  | Email Address Obfuscation was not turned on deliberately  | **Recommendation: turn it off.** It rewrites the main "Book a call" link into a Cloudflare link that only works after a script runs. Owner action (section 7)                                                       |
-| Q5  | Owner defers to the recommendation                        | **Keep the current Cloudflare policy**: search crawlers allowed, AI training crawlers blocked, AI search agents (ChatGPT search, Perplexity) allowed because they are not listed. No change; SEO-2 only confirms it |
-| Q6  | Owner defers to the recommendation                        | **Recommended, low priority**: require the `web` check on `main` before the final SEO PR is merged, so a broken build cannot deploy. A two-minute GitHub setting; owner action, any time before the final merge     |
+| Q4  | Email Address Obfuscation was not turned on deliberately  | **Turn it off**, even with Calendly: the email shown on every page still breaks (see below). Owner action (section 7)                                                                                               |
+| Q5  | Owner accepts the recommendation                          | **Keep the current Cloudflare policy**: search crawlers allowed, AI training crawlers blocked, AI search agents (ChatGPT search, Perplexity) allowed because they are not listed. No change; SEO-2 only confirms it |
+| Q6  | Owner accepts; later                                      | **Recommended, low priority**: require the `web` check on `main` before the final SEO PR is merged, so a broken build cannot deploy. A two-minute GitHub setting; owner action, any time before the final merge     |
 | Q7  | LinkedIn: `https://linkedin.com/in/nupur-shaha`           | Approved. Added to `site.config.ts` in SEO-2 Part B as `https://www.linkedin.com/in/nupur-shaha` (the canonical form LinkedIn uses); it feeds `sameAs` in the JSON-LD and the footer link                           |
 
-Owner direction recorded for the rest of the program: **focus only on what helps qualified
-discovery and inquiries.** Low-value items in the plan (for example `llms.txt`, IndexNow, FAQ
-markup) are dropped unless evidence shows a clear benefit.
+Owner direction recorded for the rest of the program (revised by the owner, 2026-12-05): focus
+on what grows qualified discovery and inquiries, and **also do every on-site improvement within
+our control** without waiting for evidence that it helps. So `llms.txt`, IndexNow and FAQ markup
+are in scope:
+
+- **FAQ markup** (`FAQPage` JSON-LD from `faq.yaml`): SEO-2. Google no longer shows FAQ rich
+  results for most sites, but the markup is valid and makes the answers easy for AI answer systems
+  to read. Only once the owner has approved the FAQ wording (the file marks the answers as drafts).
+- **`llms.txt`**: SEO-2. A plain Markdown file at `/llms.txt` built from `site.config.ts` and the
+  content files (who, what, which pages). No standard body has adopted it; cheap and harmless.
+- **IndexNow**: SEO-5. A key file served by the site and a ping from the deploy workflow after each
+  release, telling Bing and others which URLs changed. Free, no script on the page; it needs a small
+  workflow change, reviewed then.
+
+**Booking with Calendly (owner, 2026-12-05):** the owner will set up Calendly. Its URL goes in
+`site.contact.bookingUrl`, and every "Book a call" button then links to Calendly instead of email.
+Use a plain link, not the Calendly embed: the embed is a third-party script that needs a CSP
+change and slows the page. Email obfuscation should still be turned off: the copy-email button and
+the email address on every page's contact band and on `/contact` stay, and Cloudflare still turns
+them into "[email protected]" text and a Cloudflare link.
 
 ## 7. Owner instructions (do these now; they do not depend on the code)
 

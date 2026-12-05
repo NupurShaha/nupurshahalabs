@@ -25,13 +25,17 @@
   Cloudflare email obfuscation was not deliberate; turn it off (recommended). Q5 keep the current
   Cloudflare crawler policy (recommended). Q6 branch protection on `main` (recommended, low
   priority). Q7 LinkedIn `https://www.linkedin.com/in/nupur-shaha`.
-- 2026-12-05: owner direction: focus only on what grows qualified discovery and inquiries; drop
-  low-value items (for example `llms.txt`, IndexNow, FAQ markup) unless evidence shows a benefit.
+- 2026-12-05: owner direction (revised): focus on what grows qualified discovery and inquiries,
+  and do every on-site improvement within our control. `llms.txt` and `FAQPage` markup go into
+  SEO-2, IndexNow into SEO-5. Owner, in chat.
+- 2026-12-05: booking will use Calendly as a plain link in `site.contact.bookingUrl` (no embed
+  script). Email obfuscation still to be turned off, because the email shown on every page breaks.
 
 ## Owner actions outstanding
 
 - Decisions 1 to 5 in `01-keyword-strategy.md` section 8 (page map, positioning), SEO-1,
   2026-12-05.
+- Set up Calendly and send the booking URL (goes into `site.config.ts`), SEO-1, 2026-12-05.
 - Turn off Cloudflare Email Address Obfuscation (01 section 7A), SEO-1, 2026-12-05.
 - Verify Google Search Console with a DNS TXT record and submit the sitemap; optionally import
   into Bing (01 section 7B and 7C), SEO-1, 2026-12-05.
@@ -43,5 +47,6 @@
 
 SEO-1, Part A complete and committed on `seo/program` (`docs/seo/01-keyword-strategy.md`). Next
 step: owner answers decisions 1 to 5 (they can be answered at the start of the SEO-2 session),
-then SEO-2 Part A (technical audit), whose Part B starts with F1 canonicals plus the two
-already-approved changes: remove the `/platform` SLO placeholder and add the LinkedIn URL.
+then SEO-2 Part A (technical audit), whose Part B starts with F1 canonicals plus the
+already-approved changes: remove the `/platform` SLO placeholder, add the LinkedIn URL (and the
+Calendly URL if supplied), `llms.txt` and `FAQPage` markup.
