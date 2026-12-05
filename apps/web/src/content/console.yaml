@@ -10,7 +10,9 @@ console:
       Sample data for now. Once the read-only gateway is running, this window fills from the
       cluster every few seconds.
     snapshot: The live feed is paused. You are looking at a snapshot taken {time}.
-    live: Filled from the cluster through a read-only gateway, refreshed every few seconds.
+    live: >-
+      Filled from the cluster through a read-only gateway, refreshed every few seconds. Requests
+      are counted at the origin, so times are how long this server took.
   status:
     mock: Sample data, read-only
     snapshot: Snapshot, read-only
@@ -52,6 +54,10 @@ console:
       Runs only in the isolated sandbox namespace. One run every 10 minutes for the whole site.
     chaosDone: Kubernetes replaced the pod in {seconds} seconds. The new one is yellow.
     chaosRefused: Someone ran this a moment ago. The next run opens in {time}.
+    chaosFailed: >-
+      The quick check that you are a person did not go through, so nothing was deleted. Try
+      again in a moment.
+    chaosOff: The demo pod button is off for now. Everything else here is live.
     # Delivery
     kpiLastDeploy: last deploy
     kpiDeploys: deploys in 30 days
@@ -60,7 +66,7 @@ console:
     kpiBlocked: builds blocked by the scan
     argoLine: "Argo CD {app}: {sync}, {health} at {revision}"
     signedLine: Image signed with cosign, verified
-    sbomLine: "SBOM: {packages} packages, {high} high or critical"
+    sbomLine: "SBOM: {packages} packages, {high} fixable high or critical"
     runsCommit: Commit
     runsChange: Change
     runsPipeline: Pipeline
@@ -90,8 +96,8 @@ console:
       left.
     logHeading: Live request log
     logNote: >-
-      IPs and user agents are dropped at the gateway. Only method, path, status, time and edge
-      city are shown.
+      The web server never records IPs or user agents. Only method, path, status, time and edge
+      city are shown, and a path only when the page exists.
     chartStart: 30 min ago
     chartEnd: "now, {value} {unit}"
     # Database
@@ -100,13 +106,13 @@ console:
     kpiHit: cache hit ratio
     kpiSize: database size
     sizeValue: "{mb} MB"
-    poolHeading: Connections, PostgreSQL 16 via PgBouncer
+    poolHeading: Connections, PostgreSQL 18 via PgBouncer
     poolNote: >-
       {busy} busy (black), {idle} idle (grey), {free} free. Up to 100 app connections share this
       pool of {size}.
     tpsHeading: Transactions per second
     tpsUnit: per s
-    queriesHeading: Slowest query shapes, last hour
+    queriesHeading: Slowest query shapes
     queryShape: Query shape
     queryMean: Mean
     queryCalls: Calls

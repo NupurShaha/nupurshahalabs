@@ -10,6 +10,7 @@
  */
 import {
   liveSource,
+  type ChaosReply,
   type Cluster,
   type Data,
   type Delivery,
@@ -60,6 +61,8 @@ const setText = (el: Element | null | undefined, text: string) => {
   if (el && el.textContent !== text) el.textContent = text;
 };
 
+const cfgHasTurnstile = () => Boolean(readLiveConfig().turnstileSiteKey);
+
 export async function startConsole(shell: ConsoleShell): Promise<void> {
   const root = shell.root;
   const copy = JSON.parse(root.dataset.console ?? "{}") as Copy;
@@ -75,6 +78,7 @@ export async function startConsole(shell: ConsoleShell): Promise<void> {
   const syncedEl = q("[data-synced]");
   setText(statusEl, copy.status[source.kind]);
   if (source.kind !== "mock") {
+    // Real data: the sample badge goes.
     const note = q("[data-source-note]");
     const when = source.asOf
       ? new Date(source.asOf).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })
@@ -279,8 +283,16 @@ export async function startConsole(shell: ConsoleShell): Promise<void> {
         .filter((x) => x.ns === "sandbox")
         .map((x) => x.pod.name),
     );
-    const t0 = performance.now();
-    const reply = await source.chaos();
+    const t0 = Date.now();
+    let reply: ChaosReply;
+    try {
+      reply = await source.chaos(q("[data-chaos-widget]") ?? undefined);
+    } catch {
+      setText(chaosNote, t("chaosFailed"));
+      chaosBtn.disabled = false;
+      setText(chaosBtn, t("chaosButton"));
+      return;
+    }
     nextAllowed = reply.nextAllowedTs;
     if (!reply.accepted || !reply.pod) {
       setText(chaosNote, t("chaosRefused", { time: mmss(reply.nextAllowedTs - Date.now()) }));
@@ -302,8 +314,11 @@ export async function startConsole(shell: ConsoleShell): Promise<void> {
       }
     }
     const rep = sandbox.find((p) => p.name === chaosRun?.replacement);
-    if (rep?.phase === "Running") {
-      const secs = ((performance.now() - chaosRun.t0) / 1000).toFixed(1);
+    if (rep?.phase === "Running" && rep.ready) {
+      // When the replacement started, by the cluster's clock (updated minus its age), so the
+      // edge cache delay is not counted.
+      const started = c.updated - rep.ageSec * 1000;
+      const secs = Math.max(1, Math.round((started - chaosRun.t0) / 1000)).toString();
       setText(chaosNote, t("chaosDone", { seconds: secs }));
       chaosRun = null;
       countdown(nextAllowed);
@@ -615,7 +630,9 @@ export async function startConsole(shell: ConsoleShell): Promise<void> {
   await refresh(shell.current());
   if (shell.current() !== "cluster") await pollCluster();
   if (chaosBtn) {
-    chaosBtn.disabled = source.kind === "snapshot";
+    const off = source.kind === "snapshot" || (source.kind === "live" && !cfgHasTurnstile());
+    chaosBtn.disabled = off;
+    if (off && source.kind === "live") setText(chaosNote, t("chaosOff"));
   }
 
   setInterval(() => {

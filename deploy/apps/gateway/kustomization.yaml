@@ -1,0 +1,23 @@
+# The read-only gateway behind /api/live/ (apps/gateway, docs/adr/0004-gateway-threat-model.md).
+# CI rewrites newTag and digest. The database URLs are a SealedSecret made by
+# scripts/seal-data-secrets.sh; the Turnstile secret by scripts/seal-turnstile-secret.sh.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: gateway
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: nupurshahalabs
+resources:
+  - namespace.yaml
+  - quota.yaml
+  - networkpolicy.yaml
+  - rbac.yaml
+  - config.yaml
+  - sealedsecret.yaml
+  - deployment.yaml
+  - service.yaml
+  - pdb.yaml
+images:
+  - name: ghcr.io/nupurshaha/nupurshahalabs-gateway
+    newTag: unset
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000

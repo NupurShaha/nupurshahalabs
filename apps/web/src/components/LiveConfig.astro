@@ -14,6 +14,7 @@ const options: LiveOptions = {
   mode: site.features.liveData,
   revision: buildInfo.sha,
   terminal: copy.data.terminal,
+  turnstileSiteKey: site.features.turnstileSiteKey,
 };
 const json = JSON.stringify(options).replace(/</g, "\\u003c");
 ---
