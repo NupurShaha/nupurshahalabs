@@ -289,6 +289,31 @@ function initBackground(root: HTMLElement, pin: HTMLElement, fleet: HTMLElement,
     }
   }
 
+  /**
+   * The "click anywhere" hint sits next to the users node, which on narrower windows can land on
+   * the headline, the lede or the buttons. Then it is left out: the copy always wins.
+   */
+  function hideHintOverCopy() {
+    const hint = traf.querySelector<SVGTextElement>(".hint");
+    if (!hint) return;
+    const h = hint.getBoundingClientRect();
+    const pad = 12;
+    const blocks = root.querySelectorAll<HTMLElement>(".land-in > *");
+    const hits = [...blocks].some((el) => {
+      // The text's own extent, not the block's: a centred headline is a full-width box.
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const r = range.getBoundingClientRect();
+      return (
+        h.right > r.left - pad &&
+        h.left < r.right + pad &&
+        h.bottom > r.top - pad &&
+        h.top < r.bottom + pad
+      );
+    });
+    if (hits) hint.remove();
+  }
+
   function buildTraf() {
     traf.setAttribute("viewBox", `0 0 ${W} ${H}`);
     // Snap every node to a gutter crossing, so the path runs between tiles, never across them.
@@ -332,6 +357,7 @@ function initBackground(root: HTMLElement, pin: HTMLElement, fleet: HTMLElement,
     traf.innerHTML = `<path class="rt" d="${d}"/><g class="pks"></g>${nodes}`;
     pks = traf.querySelector<SVGGElement>(".pks");
     ndEls = [...traf.querySelectorAll<SVGGElement>(".nd")];
+    hideHintOverCopy();
     // Each service owns the tiles around its node: its pods.
     pools = nodePts.map(([x, y]) =>
       tiles.filter((t) => Math.hypot(t.x - x, t.y - y) < P * 2.7 && t.o > 0.3),

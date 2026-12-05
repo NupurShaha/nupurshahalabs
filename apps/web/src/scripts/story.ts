@@ -118,6 +118,11 @@ export function initStory(): void {
     ev.preventDefault();
     go(rest(Number(a.dataset.step)));
   });
+  // Tabbing from the landing reaches the rail while the stage is still faded out: bring the
+  // orientation screen in, so the focused link can be seen.
+  root.querySelector(".rail")?.addEventListener("focusin", () => {
+    if (scrollY < top() + innerHeight * LAND) go(rest(0));
+  });
   // "See how it's built" and the header's "How it's built": glide to the orientation screen.
   // Without this the link still lands there, on the #build marker.
   document.addEventListener("click", (ev) => {
@@ -245,7 +250,7 @@ function initLiveTiles(root: HTMLElement, data: StoryData, reduce: boolean) {
       set("p95", traffic.p95Ms);
       const ready = Number(health.podsReady.split("/")[0]);
       set("pods", Number.isFinite(ready) ? ready : undefined);
-      set("ports", health.inboundPorts);
+      set("rpm", traffic.rpm.at(-1));
       if (sparkv) sparkv.textContent = `${traffic.p95Ms} ms`;
     };
     sync();

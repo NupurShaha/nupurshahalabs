@@ -47,7 +47,7 @@ const proofHref = (href: string) =>
               {pad(i + 1)} / {pad(N)}
             </span>
             <h3 id={`svc-${s.id}-t`}>{s.data.title}</h3>
-            <p class="tag">{s.data.pitch}</p>
+            <p class="pitch">{s.data.pitch}</p>
             <ul>
               {s.data.bullets.map((b) => (
                 <li>{b}</li>
@@ -167,7 +167,7 @@ const proofHref = (href: string) =>
     letter-spacing: -0.02em;
     margin: 10px 0;
   }
-  .card .tag {
+  .card .pitch {
     margin: 0 0 18px;
     color: var(--mut);
     font-size: 17px;
@@ -676,7 +676,7 @@ const proofHref = (href: string) =>
     .card h3 {
       margin: 6px 0 8px;
     }
-    .card .tag {
+    .card .pitch {
       font-size: 15px;
       margin-bottom: 12px;
     }

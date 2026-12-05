@@ -69,7 +69,7 @@ const storyData = JSON.stringify({
 const liveTiles = [
   ["p95", str(page, "liveP95")],
   ["pods", str(page, "livePods")],
-  ["ports", str(page, "livePorts")],
+  ["rpm", str(page, "liveRpm")],
 ] as const;
 ---
 
@@ -371,9 +371,11 @@ const liveTiles = [
     list-style: none;
     margin: 26px 0 0;
     padding: 0;
-    width: 100%;
+    /* Wider than the paragraph above it, so each step's note fits on its own line. */
+    width: min(720px, calc(100vw - 2 * var(--gutter)));
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
+    column-gap: 8px;
     position: relative;
   }
   .story .flow::before {
@@ -711,6 +713,14 @@ const liveTiles = [
     }
     .story .orient p {
       font-size: var(--fs-small);
+    }
+  }
+  /* Phones: the orientation text and flow are taller than the drawing, so they reach the caption
+     area. The cue would sit on the flow; the paragraph already says to keep scrolling. */
+  @media (max-width: 600px) {
+    .story .cap-orient,
+    .story.is-live .cap > div.cap-orient.on {
+      visibility: hidden;
     }
   }
 

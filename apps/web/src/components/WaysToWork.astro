@@ -218,6 +218,19 @@ const [page, ways] = await Promise.all([getPage("home"), getWaysToWork()]);
       gap: 32px;
     }
   }
+  /* Phones: the bars and the caption do not fit on one line, so the caption goes under them. */
+  @media (max-width: 560px) {
+    .shape {
+      flex-wrap: wrap;
+      height: auto;
+      min-height: 40px;
+      row-gap: 10px;
+    }
+    .shape b {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .ind,
     .seg button {

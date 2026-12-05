@@ -98,11 +98,6 @@ export interface Health {
   status: "ok" | "degraded";
   version: string;
   podsReady: string;
-  /**
-   * Ports open to the internet on the node. Optional: the gateway does not report it yet, and
-   * the page shows the number only when a source does.
-   */
-  inboundPorts?: number;
 }
 
 export interface TerminalReply {

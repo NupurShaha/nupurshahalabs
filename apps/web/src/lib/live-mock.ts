@@ -403,7 +403,6 @@ export function createMockSource(opts: { revision: string; terminal: TerminalCop
         status: "ok",
         version: rev,
         podsReady: readyCount(),
-        inboundPorts: 0,
       })),
     terminal: (raw: string) =>
       later((): TerminalReply => {

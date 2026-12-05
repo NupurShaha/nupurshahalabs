@@ -26,7 +26,7 @@ strings:
   # sample data, a dated snapshot ({time}) or live.
   liveP95: p95 latency
   livePods: pods ready
-  livePorts: inbound ports
+  liveRpm: requests per minute
   sampleBadge: Sample data
   snapshotBadge: "Snapshot, {time}"
   liveBadge: Live from the cluster
