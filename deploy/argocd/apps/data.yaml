@@ -1,0 +1,27 @@
+# Postgres and PgBouncer (deploy/apps/data). The data namespace is never pruned.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: data
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: nupurshahalabs
+  source:
+    repoURL: https://github.com/NupurShaha/nupurshahalabs.git
+    targetRevision: main
+    path: deploy/apps/data
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: data
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

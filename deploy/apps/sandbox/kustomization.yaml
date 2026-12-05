@@ -1,0 +1,17 @@
+# Three tiny demo pods for the chaos button. CI rewrites newTag and digest.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: sandbox
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: nupurshahalabs
+resources:
+  - namespace.yaml
+  - quota.yaml
+  - networkpolicy.yaml
+  - rbac-gateway.yaml
+  - deployment.yaml
+images:
+  - name: ghcr.io/nupurshaha/nupurshahalabs-sandbox
+    newTag: unset
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
