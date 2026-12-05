@@ -1,15 +1,15 @@
 # SEO program progress
 
-| Phase                             | Part A (audit)  | Approved   | Part B (implement) | Branch        | Notes                                                                         |
-| --------------------------------- | --------------- | ---------- | ------------------ | ------------- | ----------------------------------------------------------------------------- |
-| SEO-0 Discovery                   | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `00-baseline-audit.md`; Q1 to Q7 answered (see 01 section 6)                  |
-| SEO-1 Keywords                    | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `01-keyword-strategy.md`; closed. Page map and positioning A approved         |
-| SEO-2 Technical                   | not started     |            | not started        | `seo/program` | Next. F1 canonicals first; approved: remove SLO placeholder, add LinkedIn URL |
-| SEO-3 On-page                     | not started     |            | not started        | `seo/program` |                                                                               |
-| SEO-4 Trust and conversion        | not started     |            | not started        | `seo/program` | F2 email obfuscation, F6 mobile nav                                           |
-| SEO-5 Appearance and distribution | not started     |            | not started        | `seo/program` |                                                                               |
-| SEO-6 Content strategy            | not started     |            | not started        | `seo/program` | Check overlap with redesign phase 8 first                                     |
-| SEO-7 Measurement                 | not started     |            | not started        | `seo/program` |                                                                               |
+| Phase                             | Part A (audit)  | Approved   | Part B (implement) | Branch        | Notes                                                                 |
+| --------------------------------- | --------------- | ---------- | ------------------ | ------------- | --------------------------------------------------------------------- |
+| SEO-0 Discovery                   | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `00-baseline-audit.md`; Q1 to Q7 answered (see 01 section 6)          |
+| SEO-1 Keywords                    | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `01-keyword-strategy.md`; closed. Page map and positioning A approved |
+| SEO-2 Technical                   | done 2026-12-05 |            | not started        | `seo/program` | `02-technical.md`; awaiting approval of B1 to B8 and 5 owner answers  |
+| SEO-3 On-page                     | not started     |            | not started        | `seo/program` |                                                                       |
+| SEO-4 Trust and conversion        | not started     |            | not started        | `seo/program` | F2 email obfuscation, F6 mobile nav                                   |
+| SEO-5 Appearance and distribution | not started     |            | not started        | `seo/program` |                                                                       |
+| SEO-6 Content strategy            | not started     |            | not started        | `seo/program` | Check overlap with redesign phase 8 first                             |
+| SEO-7 Measurement                 | not started     |            | not started        | `seo/program` |                                                                       |
 
 ## Decisions
 
@@ -46,6 +46,12 @@
 - Branch protection on `main` requiring the `web` check, before the final SEO merge, SEO-1,
   2026-12-05.
 - Edge fixes for `www` and the preview host (private notes P1, P2), SEO-0, 2026-12-05.
+- Turn off Cloudflare Web Analytics automatic injection (blocked by the CSP, logs an error on
+  every page; `02-technical.md` F4), SEO-2, 2026-12-05.
+- PageSpeed Insights baseline for `/` and one use case page, mobile and desktop (the keyless API
+  quota was exhausted), SEO-2, 2026-12-05.
+- Answer the five SEO-2 questions in `02-technical.md` (approve B1 to B8, FAQ wording, `/platform`
+  draft badge, Web Analytics), SEO-2, 2026-12-05.
 
 ## Owner actions completed
 
@@ -64,7 +70,7 @@
 
 ## Where the last session stopped
 
-SEO-1 closed 2026-12-05 and committed on `seo/program`. Next: SEO-2 Part A (technical audit),
-then Part B starting with F1 canonicals plus the already-approved changes: remove the `/platform`
-SLO placeholder, add the LinkedIn and Calendly URLs, `llms.txt` and `FAQPage` markup. Also
-re-check the Search Console sitemap status with the owner.
+SEO-2 Part A done 2026-12-05 (`docs/seo/02-technical.md`), committed on `seo/program`. No site
+code changed. Next: SEO-2 Part B for the items the owner approves, B1 (clean canonicals) first,
+then B2 to B7, then the optional nginx change B8. Re-check the Search Console sitemap status and
+retry the PageSpeed baseline if the owner has not supplied it.
