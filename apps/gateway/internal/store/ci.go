@@ -48,8 +48,9 @@ func (s *Store) InsertRun(ctx context.Context, r CIRun) error {
 	}
 	_, err = s.App.Exec(ctx, `
 		INSERT INTO ci_runs (id, workflow, sha, message, committed, started, result, scan_failed, deployed, synced_at, stages)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) ON CONFLICT (id) DO NOTHING`,
-		r.ID, r.Workflow, r.SHA, r.Message, r.Committed, r.Started, r.Result, r.ScanFailed, r.Deployed, r.SyncedAt, stages)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb) ON CONFLICT (id) DO NOTHING`,
+		// A string, not []byte: in QueryExecModeExec pgx sends []byte as bytea, which jsonb rejects.
+		r.ID, r.Workflow, r.SHA, r.Message, r.Committed, r.Started, r.Result, r.ScanFailed, r.Deployed, r.SyncedAt, string(stages))
 	return err
 }
 
