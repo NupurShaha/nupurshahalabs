@@ -1,22 +1,36 @@
 ---
-import { bookingHref, site } from "../site.config";
+/**
+ * Site header. A pill slides under the hovered, focused or current link; on the home page the
+ * scroll spy in src/scripts/header.ts makes the section in view the current link. Without
+ * JavaScript it is a plain sticky header with a border.
+ */
+import { getUi } from "../lib/content";
+import { bookingHref, navSection, site } from "../site.config";
 import Logo from "./Logo.astro";
 
-const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const ui = await getUi();
+// With build.format "file" the pathname ends in ".html" ("/work.html", "/index.html").
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, "").replace(/\/$/, "") || "/";
+const onHome = path === "/";
 const isCurrent = (href: string) => !href.includes("#") && href === path;
 ---
 
-<header class="site-header">
-  <div class="wrap nav">
+<header class="site-header" data-header>
+  <div class="wrap bar">
     <a class="brand" href="/" aria-label={`${site.name}, home`}>
       <Logo />
       {site.name}
     </a>
-    <nav aria-label="Main">
+    <nav aria-label={ui.navLabel}>
+      <span class="nav-pill" data-nav-pill aria-hidden="true"></span>
       <ul>
         {site.nav.map((item) => (
           <li>
-            <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+            <a
+              href={item.href}
+              data-section={onHome ? navSection(item) : undefined}
+              aria-current={isCurrent(item.href) ? "page" : undefined}
+            >
               {item.label}
             </a>
           </li>
@@ -24,24 +38,35 @@ const isCurrent = (href: string) => !href.includes("#") && href === path;
       </ul>
     </nav>
     <a class="btn primary small" href={bookingHref()}>
+      <span class="dot pulse" aria-hidden="true"></span>
       {site.primaryCta.shortLabel}
     </a>
   </div>
 </header>
+
+<script>
+  import { initHeader } from "../scripts/header";
+  initHeader();
+</script>
 
 <style>
   .site-header {
     position: sticky;
     top: 0;
     z-index: 20;
-    background: color-mix(in srgb, var(--bg) 90%, transparent);
-    backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
     border-bottom: 1px solid var(--line);
+    transition: border-color 200ms ease;
   }
-  .nav {
+  /* The script marks the top of the page; the border only shows once the page has scrolled. */
+  .site-header[data-at-top] {
+    border-bottom-color: transparent;
+  }
+  .bar {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 24px;
     height: var(--header-h);
   }
   .brand {
@@ -54,22 +79,48 @@ const isCurrent = (href: string) => !href.includes("#") && href === path;
     margin-right: auto;
     white-space: nowrap;
   }
+  nav {
+    position: relative;
+  }
   nav ul {
+    position: relative;
     display: flex;
-    gap: 24px;
+    gap: 2px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   nav a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: var(--r-pill);
     text-decoration: none;
     color: var(--mut);
     font-size: var(--fs-small);
+    line-height: 1.5;
     white-space: nowrap;
+    transition: color 200ms ease;
   }
-  nav a[aria-current="page"] {
+  nav a[aria-current] {
     color: var(--ink);
-    font-weight: 600;
+  }
+  nav a:focus-visible {
+    outline-offset: 0;
+    border-radius: var(--r-pill);
+  }
+  /* One element the size of the nav, clipped down to the link it marks. The clip and the link's
+     colour change together, so pill and label read as one move. */
+  .nav-pill {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r-pill);
+    background: var(--band);
+    opacity: 0;
+    clip-path: inset(0 100% 0 0 round 999px);
+    transition:
+      clip-path 250ms var(--ease-out),
+      opacity 200ms ease;
+    pointer-events: none;
   }
   @media (hover: hover) and (pointer: fine) {
     nav a:hover {
@@ -79,6 +130,11 @@ const isCurrent = (href: string) => !href.includes("#") && href === path;
   @media (max-width: 1000px) {
     nav {
       display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-pill {
+      transition: none;
     }
   }
 </style>

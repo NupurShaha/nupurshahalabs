@@ -1,12 +1,27 @@
-# The seven scroll-story chapters on the home page.
-# terminal: lines typed under the drawing. A line starting with "$ " is a command.
+# The seven steps of the home page's build story (components/Story.astro).
+# title and body: the caption under the drawing. rail: the progress rail label.
+# flow: the step on the orientation screen. notes: annotation cards with leader lines; anchors are
+# named points in src/lib/stage-scene.ts, and every note must stay true of this platform.
+# terminal: command lines, not shown since v2 (kept for now). A line starting with "$ " is a command.
 - id: code
   order: 1
   title: It starts as code.
   body: >-
     Nothing here was clicked into existence. A Terraform plan creates the network, the subnet and
-    the machine, so the whole platform can be rebuilt from Git. Your environments get the same
-    treatment on AWS or GCP.
+    the machine, so the whole platform can be rebuilt from Git.
+  rail: Code
+  flow: { label: Code, note: Terraform }
+  notes:
+    - side: left
+      y: 0.3
+      anchor: network
+      code: $ terraform apply
+      body: The network, the subnet and the Arm machine are code. Nothing was clicked into existence.
+    - side: right
+      y: 0.62
+      anchor: machine
+      code: compute
+      body: "One Ampere A1 node: 2 OCPU and 12 GB, on Oracle's free tier."
   services: [cloud-migration, infrastructure-as-code]
   terminal:
     - "$ terraform apply"
@@ -19,8 +34,25 @@
   title: Then it gets a control plane.
   body: >-
     K3s turns one ARM machine into a real Kubernetes cluster. Workloads live in namespaces with
-    their own quotas, limits and network rules, laid out the way I set up EKS and GKE for
-    production teams.
+    their own quotas, limits and network rules.
+  rail: Control plane
+  flow: { label: Cluster, note: Kubernetes }
+  notes:
+    - side: left
+      y: 0.24
+      anchor: ns-web
+      code: "kind: Namespace"
+      body: Each app gets its own namespace, with a quota and default limits.
+    - side: right
+      y: 0.3
+      anchor: ns-gitops
+      code: "podSecurity: restricted"
+      body: Pods run as non-root with a read-only root filesystem.
+    - side: left
+      y: 0.66
+      anchor: ns-observe
+      code: "kind: NetworkPolicy"
+      body: Default deny. Each app opens only the ports it needs.
   services: [kubernetes]
   terminal:
     - "$ curl -sfL https://get.k3s.io | sh -"
@@ -32,8 +64,25 @@
   title: Code ships itself.
   body: >-
     A push to main builds an arm64 image, scans it, signs it and publishes it. Argo CD pulls the
-    change and rolls the web pod to the new version. Nobody logs into the server and no cloud keys
-    sit in the pipeline.
+    change and rolls the web pod. Nobody logs into the server.
+  rail: Delivery
+  flow: { label: Delivery, note: "CI/CD, GitOps" }
+  notes:
+    - side: right
+      y: 0.16
+      anchor: pipeline
+      code: trivy, then cosign
+      body: Every image is scanned and signed. A HIGH or CRITICAL with a fix fails the build.
+    - side: right
+      y: 0.56
+      anchor: argo
+      code: "argocd: automated"
+      body: Argo CD syncs from Git with prune and self-heal. Nobody runs kubectl apply.
+    - side: left
+      y: 0.4
+      anchor: web-pod
+      code: policy.sigstore.dev
+      body: Where the site and its API run, admission control refuses any image this pipeline did not sign.
   services: [cicd-gitops, platform-engineering]
   terminal:
     - "$ git push origin main"
@@ -44,9 +93,26 @@
   order: 4
   title: Every door stays closed.
   body: >-
-    Visitors reach the cluster through a Cloudflare tunnel that the node dials out to, so there
-    are no inbound ports to scan. Bad requests are dropped at the edge, and an image that fails
-    its scan never deploys.
+    Visitors reach the cluster through a Cloudflare tunnel the node dials out to, so there are no
+    inbound ports to scan. Bad requests are dropped at the edge.
+  rail: Security
+  flow: { label: Security, note: No open ports }
+  notes:
+    - side: left
+      y: 0.2
+      anchor: tunnel
+      code: cloudflared
+      body: The node dials out to Cloudflare, so nothing has to listen for the internet.
+    - side: left
+      y: 0.58
+      anchor: edge-path
+      code: edge rules
+      body: Rate limits and a 10 second cache on the API, at the edge, before the cluster.
+    - side: right
+      y: 0.44
+      anchor: system-pod
+      code: one door
+      body: The only thing a visitor can change is one demo pod, at most once every 10 minutes.
   services: [security-devsecops]
   terminal:
     - "$ cloudflared tunnel run"
@@ -58,8 +124,25 @@
   title: It tells me before you notice.
   body: >-
     Every pod is scraped for metrics and logs. When a pod runs out of memory, an alert fires,
-    Kubernetes replaces it, and the incident gets a short write-up. This is the loop I run for
-    clients on retainer.
+    Kubernetes replaces it, and the incident gets a short write-up.
+  rail: Observability
+  flow: { label: Monitoring, note: "Metrics, alerts" }
+  notes:
+    - side: right
+      y: 0.3
+      anchor: prometheus
+      code: prometheus
+      body: Pods that expose metrics are scraped, and the numbers are kept for a week.
+    - side: left
+      y: 0.62
+      anchor: chart
+      code: request log
+      body: p95 and p99 come from the real request log, with no IPs stored.
+    - side: right
+      y: 0.66
+      anchor: oom-pod
+      code: "replicas: 2"
+      body: A pod that dies is replaced on its own, because the Deployment asks for a fixed count.
   services: [observability-sre, managed-devops]
   terminal:
     - "alert PodOOMKilled firing: web-7f9c"
@@ -72,9 +155,23 @@
   # (730 hours = about $86). Checked 2026-12-04 on a third-party price list; confirm on the AWS
   # price list and date it before launch (ARCHITECTURE.md, claims to make true).
   body: >-
-    Requests and limits are sized from real usage, not guesses, so the whole platform fits in
-    Oracle's free tier. A similar Arm machine on AWS, on demand, runs about $86 a month before
-    storage and a load balancer.
+    Requests and limits are sized from real usage, so the whole platform fits in Oracle's free
+    tier. A similar Arm machine on AWS, on demand, runs about $86 a month.
+  rail: Cost
+  flow: { label: Cost, note: Sized to use }
+  notes:
+    # deploy/apps/sandbox/quota.yaml
+    - side: right
+      y: 0.3
+      anchor: machine-right
+      code: "kind: ResourceQuota"
+      body: The demo namespace is capped at 100m of CPU and 5 pods, so breaking it costs nothing.
+    # Node CPU requests measured with kubectl on 2026-12-05. Refresh when workloads change.
+    - side: left
+      y: 0.4
+      anchor: machine-front
+      code: "requests: 1635m of 2000m"
+      body: CPU requests are set from measured use, not guesses.
   services: [cost-optimization]
   # Node usage measured with kubectl top node on 2026-12-04. Refresh when the new stack is live.
   terminal:
@@ -85,7 +182,10 @@
   order: 7
   title: And it's running right now.
   body: >-
-    This drawing is the live system that served you this page. The numbers below come from it.
+    This page is served by the platform you just watched being built. Look inside it, run a
+    read-only command, or break a demo pod on purpose.
+  rail: Live
+  flow: { label: Live, note: Running now }
   services: []
   live: true
   # {domain} comes from site.config.ts. {health} is replaced with the health reply from the

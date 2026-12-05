@@ -2,6 +2,7 @@
 import { Font } from "astro:assets";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
+import { getUi } from "../lib/content";
 import { structuredData } from "../lib/structured-data";
 import { site, siteUrl } from "../site.config";
 import "../styles/tokens.css";
@@ -17,6 +18,7 @@ interface Props {
   noindex?: boolean;
 }
 
+const ui = await getUi();
 const { title, description, ogImage = "home", ogType = "website", noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.jobTitle}`;
 const canonical = new URL(Astro.url.pathname, siteUrl).href.replace(/\/$/, "");
@@ -56,7 +58,7 @@ const jsonLd = JSON.stringify(structuredData()).replace(/</g, "\\u003c");
   </head>
   <body>
     <a class="skip" href="#main">
-      Skip to content
+      {ui.skipLink}
     </a>
     <Header />
     <main id="main">

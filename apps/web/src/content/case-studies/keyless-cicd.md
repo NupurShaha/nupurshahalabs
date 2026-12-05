@@ -13,6 +13,7 @@ stack:
   - Argo CD
 outcome: "[[METRIC: build time, deploy frequency, static keys removed]]"
 proof: { label: See this site's own pipeline, href: "/#build" }
+icon: pipeline
 order: 4
 ---
 

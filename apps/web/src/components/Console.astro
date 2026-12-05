@@ -31,6 +31,7 @@ const REQUIRED = [
   "detailMem",
   "eventsLabel",
   "chaosButton",
+  "chaosHoldHint",
   "chaosBusy",
   "chaosWait",
   "chaosNote",
@@ -185,8 +186,9 @@ const chips = ["help", ...TERMINAL_COMMANDS, "whoami"];
             <div data-nsrows></div>
             {site.features.chaosButton && (
               <div class="chaos">
-                <button class="btn primary small" type="button" data-chaos-btn disabled>
-                  {s("chaosButton")}
+                <button class="btn small hold" type="button" data-chaos-btn disabled>
+                  <span class="fill" aria-hidden="true"></span>
+                  <span data-chaos-label>{s("chaosButton")}</span>
                 </button>
                 <span class="note" data-chaos-note aria-live="polite">
                   {s("chaosNote")}
@@ -594,6 +596,50 @@ const chips = ["help", ...TERMINAL_COMMANDS, "whoami"];
     flex: none;
     min-width: 170px;
     font-variant-numeric: tabular-nums;
+  }
+  /* Hold to confirm (scripts/hold.ts): a yellow fill crosses the button while it is held, linear
+     over 2s, and drains in 200ms if let go. Only transform moves. */
+  .console .hold {
+    position: relative;
+    overflow: hidden;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .console .hold .fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--y);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 200ms var(--ease-out);
+  }
+  .console .hold.press .fill {
+    transform: scaleX(1);
+    transition: transform 2s linear;
+  }
+  .console .hold.fired .fill {
+    transform: scaleX(1);
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* Still a progress cue, but the fill fades in place instead of sweeping across. */
+    .console .hold .fill {
+      opacity: 0;
+      transform: none;
+      transition: opacity 200ms ease;
+    }
+    .console .hold.press .fill {
+      opacity: 1;
+      transform: none;
+      transition: opacity 2s linear;
+    }
+    .console .hold.fired .fill {
+      opacity: 1;
+      transform: none;
+    }
   }
   .console .chaos .note {
     max-width: 32em;

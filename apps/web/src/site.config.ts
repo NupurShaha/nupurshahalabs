@@ -7,6 +7,11 @@
 export interface NavLink {
   label: string;
   href: string;
+  /**
+   * Home page section this link follows with the scroll spy. Defaults to the id in a "/#id" href.
+   * The section is the element with data-nav-section="<id>", or else the element with that id.
+   */
+  section?: string;
 }
 
 export interface SiteConfig {
@@ -37,16 +42,40 @@ export interface SiteConfig {
     replyTime: string;
     /** Availability sentence. Keep the [[AVAILABILITY]] marker until the owner gives the wording. */
     availability: string;
+    /**
+     * Working hours for the contact band's clock, in the time zone below (24-hour clock, end
+     * excluded). The clock says whether it is inside these hours right now.
+     */
+    workday: { timeZone: string; start: number; end: number };
   };
   credentials: string[];
   pricing: string;
   nav: NavLink[];
   primaryCta: { label: string; shortLabel: string };
   footer: {
-    /** {sha} is the short commit, {date} the build date (optional). Keep it to what the pipeline really does. */
+    /**
+     * The build line in the footer. {sha} is the short commit, {date} the build date (optional).
+     * Keep it to what the pipeline really does.
+     */
     provenance: string;
   };
   features: {
+    /**
+     * The live background on the home page's first screen: an instance grid with the request path
+     * running through it. Off: the headline sits on plain white.
+     */
+    landingTraffic: boolean;
+    /**
+     * The build story's camera: each step eases the drawing onto its parts (zoom up to 1.35).
+     * Off (the approved design): steps only dim the other parts and the drawing stays put.
+     */
+    storyCamera: boolean;
+    /**
+     * The build story settles on its steps: when a scroll gesture ends inside the story, the page
+     * glides on to the next step in that direction, so a small scroll is enough and no step is
+     * left half way. Off: free scrolling.
+     */
+    storySnap: boolean;
     /** Read-only cluster console on the home page. */
     liveConsole: boolean;
     /** The "Delete a demo pod" button inside the console. */
@@ -84,6 +113,7 @@ export const site: SiteConfig = {
     summary: "Based in Pune, working in IST, with US hours available.",
     replyTime: "I usually reply within one working day.",
     availability: "[[AVAILABILITY]]",
+    workday: { timeZone: "Asia/Kolkata", start: 9, end: 19 },
   },
   credentials: [
     "Google Cloud Professional Cloud Architect",
@@ -94,16 +124,19 @@ export const site: SiteConfig = {
   nav: [
     { label: "Services", href: "/#services" },
     { label: "How it's built", href: "/#build" },
-    { label: "Work", href: "/work" },
+    { label: "Work", href: "/work", section: "work" },
     { label: "Live platform", href: "/#inside" },
     { label: "Ways to work", href: "/#ways" },
-    { label: "Contact", href: "/contact" },
+    { label: "Contact", href: "/contact", section: "contact" },
   ],
   primaryCta: { label: "Book a free 30-minute call", shortLabel: "Book a call" },
   footer: {
-    provenance: "Deployed from {sha} via Argo CD, image signed",
+    provenance: "Deployed from {sha} via Argo CD, image signed, built {date}",
   },
   features: {
+    landingTraffic: true,
+    storyCamera: false,
+    storySnap: true,
     liveConsole: true,
     chaosButton: true,
     liveData: "auto",
@@ -124,6 +157,11 @@ export function mailtoHref(subject: string, config: SiteConfig = site): string {
 /** True when a value still holds an owner placeholder such as [[METRIC]]. */
 export function isPlaceholder(value: string): boolean {
   return /\[\[[^\]]+\]\]/.test(value);
+}
+
+/** The home page section a nav link follows, if any (see NavLink.section). */
+export function navSection(link: NavLink): string | undefined {
+  return link.section ?? (link.href.startsWith("/#") ? link.href.slice(2) : undefined);
 }
 
 export const siteUrl = `https://${site.domain}`;

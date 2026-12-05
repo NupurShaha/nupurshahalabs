@@ -13,6 +13,7 @@ strings:
   outcomeLabel: Outcome
   proofLabel: Proof on this site
   readMore: Read the case study
+  topicsLabel: Topics
   backLabel: All case studies
   nextStep: Have a problem like this one?
 ---

@@ -1,25 +1,39 @@
 ---
 /**
- * The scroll story: intro, a sticky isometric stage with a small terminal, and seven chapters.
- * Everything renders on the server (finished drawing, all chapter text), so it reads fine with
- * no JavaScript. src/scripts/story.ts then scrubs the drawing by scroll position.
+ * The pinned home story (Hero D): the first screen (Landing.astro), then in the same pin the
+ * orientation screen and the platform built in seven steps, with a progress rail above the
+ * drawing and a caption under it. src/scripts/story.ts maps scroll to steps and
+ * src/scripts/stage.ts builds the drawing.
+ * Everything renders on the server (finished drawing, orientation, every caption), so without
+ * JavaScript the story reads top to bottom with nothing pinned.
  */
 import { getChapters, getPage, getServices, str } from "../lib/content";
-import { buildScene } from "../lib/stage-scene";
-import { bookingHref, site } from "../site.config";
+import { ANCHORS, buildScene } from "../lib/stage-scene";
+import { site } from "../site.config";
+import Arrow from "./Arrow.astro";
+import Landing from "./Landing.astro";
 
 const [page, chapters, services] = await Promise.all([
   getPage("home"),
   getChapters(),
   getServices(),
 ]);
-const serviceTitle = new Map(services.map((s) => [s.id, s.data.title]));
+const serviceIds = new Set(services.map((s) => s.id));
 for (const ch of chapters) {
   for (const id of ch.data.services) {
-    if (!serviceTitle.has(id))
-      throw new Error(`Chapter "${ch.id}" links to unknown service "${id}"`);
+    if (!serviceIds.has(id)) throw new Error(`Chapter "${ch.id}" links to unknown service "${id}"`);
   }
 }
+if (chapters.length !== 7) throw new Error("The build story needs exactly seven chapters");
+
+/** Annotation cards for every step, with their anchors resolved to drawing units. */
+const notes = chapters.flatMap((ch) =>
+  ch.data.notes.map((n) => {
+    const at = ANCHORS[n.anchor];
+    if (!at) throw new Error(`Chapter "${ch.id}" has a note on unknown anchor "${n.anchor}"`);
+    return { ...n, step: ch.data.order, at };
+  }),
+);
 
 const scene = buildScene({
   vcn: str(page, "stage1Vcn"),
@@ -45,113 +59,120 @@ const scene = buildScene({
 });
 
 const insideHref = site.features.liveConsole ? "#inside" : "/platform";
-// Terminal lines may say {domain}; it comes from site.config.ts, so a new domain is one edit.
-const withDomain = (lines: string[]) => lines.map((l) => l.replaceAll("{domain}", site.domain));
-const terminals = Object.fromEntries(
-  chapters.map((c) => [c.data.order, withDomain(c.data.terminal)]),
-);
-const healthFallback = JSON.stringify({ status: "ok" });
-const finalLines = withDomain(chapters.at(-1)?.data.terminal ?? []).map((l) =>
-  l.replace("{health}", healthFallback),
-);
+const stepCount = (n: number) =>
+  str(page, "stepCount").replace("{n}", String(n)).replace("{total}", String(chapters.length));
 const storyData = JSON.stringify({
-  terminals,
-  idle: [str(page, "termIdleCommand"), str(page, "termIdleOutput")],
-  healthFallback,
-  notes: {
-    mock: str(page, "liveNote"),
-    snapshot: str(page, "liveNoteSnapshot"),
-    live: str(page, "liveNoteLive"),
-  },
+  camera: site.features.storyCamera,
+  snap: site.features.storySnap,
+  badges: { snapshot: str(page, "snapshotBadge"), live: str(page, "liveBadge") },
 });
 const liveTiles = [
   ["p95", str(page, "liveP95")],
-  ["uptime", str(page, "liveUptime")],
   ["pods", str(page, "livePods")],
-  ["deploy", str(page, "liveDeploy")],
+  ["rpm", str(page, "liveRpm")],
 ] as const;
 ---
 
-<div class="wrap story" data-story={storyData}>
-  <section class="intro" aria-labelledby="intro-title">
-    <h1 id="intro-title">{page.data.heading}</h1>
-    {page.data.lede && <p class="lede">{page.data.lede}</p>}
-    <div class="row">
-      <a class="btn primary" href={bookingHref()}>
-        {site.primaryCta.label}
-      </a>
-      <a class="btn" href="#services">
-        {str(page, "secondaryCta")}
-      </a>
-    </div>
-    <p class="creds">{str(page, "credentials")}</p>
-    <p class="hint" aria-hidden="true">
-      <i></i>
-      {str(page, "scrollHint")}
-    </p>
-  </section>
+<section class="story" aria-labelledby="landing-title" data-story={storyData}>
+  <!-- Where "How it's built" lands: the orientation screen. Also the header's scroll spy target. -->
+  <div id="build" class="story-mark" data-nav-section="build" aria-hidden="true"></div>
+  <div class="pin">
+    <Landing />
 
-  <div class="stage" id="build">
-    <div class="fig">
-      <svg
-        id="scene"
-        viewBox="10 40 980 690"
-        preserveAspectRatio="xMidYMid meet"
-        role="img"
-        aria-label={str(page, "stageLabel")}
-        set:html={scene}
-      />
-    </div>
-    <div class="term" id="term" aria-hidden="true">
-      {finalLines.map((l) => (
-        <div class={l.startsWith("$ ") ? "" : "d"}>{l}</div>
-      ))}
-    </div>
-  </div>
-
-  <div class="chs">
-    {chapters.map((ch) => (
-      <section class="ch" data-k={ch.data.order} aria-labelledby={`ch-${ch.id}`}>
-        <h2 id={`ch-${ch.id}`}>{ch.data.title}</h2>
-        <p>{ch.data.body}</p>
-        {ch.data.live && (
-          <>
-            <div class="live" data-live-tiles>
-              {liveTiles.map(([key, label]) => (
-                <div>
-                  <b data-tile={key}>&hellip;</b>
-                  <span>{label}</span>
-                </div>
+    <div class="stg">
+      <div></div>
+      <nav class="rail" aria-label={str(page, "railLabel")}>
+        {chapters.map((ch) => (
+          <a href={`#step-${ch.id}`} data-step={ch.data.order}>
+            <i></i>
+            {ch.data.rail}
+          </a>
+        ))}
+      </nav>
+      <div class="view">
+        <svg
+          id="scene"
+          class="scene"
+          viewBox="10 40 980 690"
+          preserveAspectRatio="xMidYMid meet"
+          role="img"
+          aria-label={str(page, "stageLabel")}
+          set:html={scene}
+        />
+        <svg class="lead" aria-hidden="true"></svg>
+        <div class="orient">
+          <div>
+            <h2>{str(page, "orientHeading")}</h2>
+            <p>{str(page, "orientBody")}</p>
+            <ol class="flow">
+              {chapters.map((ch, i) => (
+                <li style={`--i: ${i}`}>
+                  <i aria-hidden="true">{ch.data.order}</i>
+                  <b>{ch.data.flow.label}</b>
+                  <span>{ch.data.flow.note}</span>
+                </li>
               ))}
+            </ol>
+          </div>
+        </div>
+        <div class="anns">
+          {notes.map((n) => (
+            <div
+              class="ann"
+              data-step={n.step}
+              data-side={n.side}
+              data-y={n.y}
+              data-at={n.at.map((v) => v.toFixed(1)).join(" ")}
+            >
+              <code>{n.code}</code>
+              {n.body}
             </div>
-            <p class="note" data-live-note>
-              <span class="badge">{str(page, "sampleBadge")}</span> {str(page, "liveNote")}
-            </p>
-            <div class="row">
-              <a class="btn primary" href={insideHref}>
-                {str(page, "liveCta")}
-              </a>
-              <a class="btn" href="#contact">
-                {site.primaryCta.shortLabel}
-              </a>
-            </div>
-          </>
-        )}
-        {ch.data.services.length > 0 && (
-          <ul class="pills">
-            {ch.data.services.map((id) => (
-              <li>
-                <a class="pill" href={`#svc-${id}`}>
-                  {serviceTitle.get(id)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    ))}
+          ))}
+        </div>
+      </div>
+      <div class="cap" aria-live="polite">
+        <div class="cap-orient" data-step="0">
+          <span class="go">{str(page, "orientCue")}</span>
+        </div>
+        {chapters.map((ch) => (
+          <div class="cap-step" id={`step-${ch.id}`} data-step={ch.data.order}>
+            <span class="k">{stepCount(ch.data.order)}</span>
+            <h2>{ch.data.title}</h2>
+            <p>{ch.data.body}</p>
+            {ch.data.live && (
+              <>
+                <div class="fin">
+                  <div class="kpis" data-live-tiles aria-live="off">
+                    {liveTiles.map(([key, label]) => (
+                      <span data-tile-wrap={key}>
+                        <b class="num" data-tile={key}>
+                          &hellip;
+                        </b>
+                        {label}
+                      </span>
+                    ))}
+                    <span class="badge" data-live-badge>
+                      {str(page, "sampleBadge")}
+                    </span>
+                  </div>
+                  <div class="ctas">
+                    <a class="btn primary" href={insideHref}>
+                      {str(page, "liveCta")}
+                      <Arrow />
+                    </a>
+                    <a class="btn" href="#contact">
+                      {site.primaryCta.shortLabel}
+                    </a>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
   </div>
-</div>
+</section>
 
 <script>
   import { initStory } from "../scripts/story";
@@ -159,288 +180,566 @@ const liveTiles = [
 </script>
 
 <style is:global>
-  /* Story layout: chapters left, sticky stage right; on phones the stage pins under the intro. */
+  /* One pin holds the landing, the orientation screen and the seven steps. The scroll length is
+     the landing handover (0.55), the orientation screen (0.45) and seven steps of 0.4 viewports,
+     plus a little slack before the pin releases. These numbers are LAND, ORIENT and STEP in
+     src/scripts/story.ts. The section slides under the translucent sticky header (its height plus
+     its 1px border), so the first screen is exactly one viewport. */
   .story {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas: "intro stage" "chs stage";
-    column-gap: 4vw;
-  }
-  .story .intro {
-    grid-area: intro;
-    padding: clamp(48px, 9vh, 110px) 0 40px;
-  }
-  .story .lede {
-    max-width: 34em;
-  }
-  .story .creds {
-    margin: 30px 0 0;
-    color: var(--mut);
-    font-size: var(--fs-small);
-    max-width: 34em;
-  }
-  .story .hint {
-    margin: 40px 0 0;
-    font-size: var(--fs-small);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--mut);
-  }
-  .story .hint i {
-    width: 22px;
-    height: 34px;
-    border: 1.5px solid var(--ink);
-    border-radius: 12px;
     position: relative;
+    height: calc(100svh + 385svh);
+    margin-top: calc(-1 * (var(--header-h) + 1px));
   }
-  .story .hint i::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 7px;
-    width: 4px;
-    height: 7px;
-    margin-left: -2px;
-    border-radius: 2px;
-    background: var(--ink);
-    animation: story-wheel 1.8s var(--ease-out) infinite;
-  }
-  @keyframes story-wheel {
-    from {
-      opacity: 1;
-      transform: none;
-    }
-    to {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-  }
-  .story .chs {
-    grid-area: chs;
-    padding-bottom: 18svh;
-  }
-  .story .stage {
-    grid-area: stage;
+  .story .pin {
     position: sticky;
-    top: 76px;
-    height: calc(100svh - 92px);
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: 12px;
-    padding-bottom: 8px;
-  }
-  .story .ch {
-    min-height: 88svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 40px 0;
-    transition: color 300ms ease;
-  }
-  /* Chapters dim only when the script is running; without it every chapter reads in full. */
-  .story.is-live .ch {
-    color: var(--mut);
-  }
-  .story.is-live .ch.on {
-    color: var(--ink);
-  }
-  .story .ch h2 {
-    font-size: var(--fs-h2-chapter);
-    line-height: 1.08;
-    letter-spacing: -0.02em;
-    margin: 0 0 16px;
-    color: var(--ink);
-  }
-  .story .ch p {
-    margin: 0 0 18px;
-    max-width: 31em;
-  }
-  .story .live {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-    border-radius: var(--r-panel);
+    top: 0;
+    height: 100svh;
     overflow: hidden;
-    margin: 8px 0 14px;
-    max-width: 440px;
   }
-  @media (scripting: none) {
-    .story .live {
-      display: none;
-    }
+  /* 0.82 viewports in: the middle of the orientation screen (LAND + ORIENT * 0.6). The negative
+     scroll margin cancels the page's scroll padding, so a jump lands exactly there. */
+  .story-mark {
+    position: absolute;
+    top: 82svh;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    pointer-events: none;
+    scroll-margin-top: calc(-1 * (var(--header-h) + 8px));
   }
-  .story .live div {
-    background: var(--bg);
-    padding: 14px 16px;
+
+  /* Stage: header space, rail, drawing, caption. Hidden until the landing hands over. */
+  .story .stg {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: var(--header-h) auto minmax(0, 1fr) auto;
+    opacity: 0;
+    pointer-events: none;
   }
-  .story .live b {
-    display: block;
-    font-size: 28px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+  .story .stg.live {
+    pointer-events: auto;
   }
-  .story .live span {
-    font-size: 14px;
-    color: var(--mut);
+
+  .story .rail {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 14px var(--gutter) 0;
   }
-  .story .ch .note {
+  .story .rail a {
+    position: relative;
+    padding-top: 12px;
     font-size: var(--fs-note);
     color: var(--mut);
-  }
-  .badge {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.4;
-    color: var(--ink);
-    border: 1px solid var(--ink);
-    border-radius: var(--r-pill);
-    padding: 1px 9px;
-    margin-right: 4px;
+    text-decoration: none;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .story .ch .row {
-    margin-top: 14px;
+  .story .rail a::before,
+  .story .rail a i {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line);
   }
-  .story .ch .pills {
-    margin-top: 2px;
+  .story .rail a i {
+    background: var(--ink);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
   }
-  .story .fig {
+  .story .rail a.on {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .story .view {
     position: relative;
-    min-height: 300px;
+    min-height: 0;
   }
-  /* With scripting on, hide the finished drawing until the script has set its first frame. */
-  @media (scripting: enabled) {
-    #scene:not(.ready) {
-      visibility: hidden;
-    }
+  .story .view svg.scene {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(1040px, 64vw);
+    height: auto;
+    aspect-ratio: 980 / 690;
+    max-height: 100%;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.45s ease;
   }
-  .story .fig > svg {
+  .story .view svg.lead {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    pointer-events: none;
+    overflow: visible;
   }
-  .story .term {
-    background: var(--term);
-    color: var(--term-ink);
+  .story .lead path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+  .story .lead circle {
+    fill: var(--bg);
+    stroke: var(--ink);
+    stroke-width: 1.2;
+  }
+
+  /* Annotations: engineering-drawing notes in the side margins, one step at a time. The script
+     places each card and draws its leader line to the anchor in the drawing. */
+  .story .anns {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .story .ann {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: none;
+    width: min(250px, 17vw);
+    background: var(--bg);
+    border: 1px solid var(--ink);
     border-radius: var(--r-panel);
-    padding: 12px 16px;
-    font: 13px/1.7 var(--mono);
-    height: 118px;
-    overflow: hidden;
-    white-space: pre;
+    padding: 10px 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    box-shadow: 4px 4px 0 var(--c2);
+    pointer-events: auto;
   }
-  .story .term .d {
-    color: #8b8b84;
+  .story .ann.on {
+    display: block;
   }
-  .story .term .c::after {
+  .story .ann code {
+    display: block;
+    margin-bottom: 4px;
+    font: 500 11.5px var(--mono);
+    color: var(--ink);
+  }
+
+  /* Orientation: what the visitor is about to see. The drawing dims under it. */
+  .story .orient {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 0 var(--gutter);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition:
+      opacity 0.35s ease,
+      transform 0.45s var(--ease-out);
+  }
+  .story .view.o .orient {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .story .view.o svg.scene {
+    opacity: 0.22;
+  }
+  .story .orient > div {
+    max-width: 1000px;
+    display: grid;
+    gap: 16px;
+    justify-items: center;
+  }
+  .story .orient h2 {
+    margin: 0;
+    font-size: var(--fs-h2-orient);
+    max-width: 20ch;
+  }
+  .story .orient p {
+    margin: 0;
+    color: var(--mut);
+    max-width: 60ch;
+    font-size: var(--fs-body);
+  }
+  .story .flow {
+    list-style: none;
+    margin: 26px 0 0;
+    padding: 0;
+    /* Wider than the paragraph above it, so each step's note fits on its own line. */
+    width: min(720px, calc(100vw - 2 * var(--gutter)));
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    column-gap: 8px;
+    position: relative;
+  }
+  .story .flow::before {
     content: "";
-    display: inline-block;
-    width: 7px;
-    height: 14px;
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    top: 10px;
+    height: 1.5px;
+    background: var(--ink);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    transition: transform 0.9s var(--ease-in-out) 0.1s;
+  }
+  .story .view.o .flow::before {
+    transform: scaleX(1);
+  }
+  /* The steps arrive left to right as the line draws through them. */
+  .story .flow li {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    font-size: var(--fs-small);
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.4s var(--ease-out);
+    transition-delay: calc(var(--i) * 80ms + 120ms);
+  }
+  .story .view.o .flow li {
+    opacity: 1;
+    transform: none;
+  }
+  .story .flow li i {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    background: var(--bg);
+    margin-bottom: 6px;
+    display: grid;
+    place-items: center;
+    font: 600 11px var(--sans);
+    font-style: normal;
+  }
+  .story .flow li:last-child i {
     background: var(--y);
-    vertical-align: -2px;
-    margin-left: 2px;
+  }
+  .story .flow li b {
+    font-weight: 600;
+  }
+  .story .flow li span {
+    color: var(--mut);
+    font-size: var(--fs-note);
+    max-width: 14ch;
+  }
+
+  /* Caption under the drawing: one step at a time once the script runs. */
+  .story .cap {
+    text-align: center;
+    padding: 0 var(--gutter) 34px;
+    display: grid;
+    justify-items: center;
+  }
+  .story .cap > div {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+  }
+  /* Every caption shares one cell, so the caption area is as tall as the tallest one and the
+     drawing above it never moves between steps. The old caption fades out quickly while the new
+     one rises in just behind it. */
+  .story.is-live .cap > div {
+    grid-area: 1 / 1;
+    align-self: start;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition:
+      opacity 0.15s ease,
+      transform 0s linear 0.15s,
+      visibility 0s linear 0.15s;
+  }
+  .story.is-live .cap > div.on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.3s ease 0.06s,
+      transform 0.45s var(--ease-out) 0.06s,
+      visibility 0s;
+  }
+
+  .story .cap .k {
+    font: 500 var(--fs-note) var(--mono);
+    color: var(--ink);
+  }
+  .story .cap h2 {
+    margin: 0;
+    font-size: var(--fs-h2-chapter);
+  }
+  .story .cap p {
+    margin: 0;
+    color: var(--mut);
+    max-width: 62ch;
+    font-size: 16px;
+  }
+  .story .cap .go {
+    font-size: 14px;
+    color: var(--mut);
+  }
+  .story .cap .kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+    justify-content: center;
+    font-size: var(--fs-small);
+    color: var(--mut);
+  }
+  .story .cap .kpis b {
+    display: inline-flex;
+    height: 1.2em;
+    line-height: 1.2em;
+    overflow: hidden;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 22px;
+    margin-right: 6px;
+  }
+  /* The finale's numbers and buttons share a row on wide screens and wrap on narrow ones. */
+  .story .cap .fin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px 36px;
+    margin-top: 6px;
+  }
+  .story .cap .kpis [data-tile-wrap] {
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .story .cap .kpis [hidden] {
+    display: none;
+  }
+  .story .cap .kpis .badge {
+    align-self: center;
+  }
+  .story .cap .ctas {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  @media (scripting: none) {
+    .story .cap .kpis {
+      display: none;
+    }
   }
 
   /* Drawing styles, scoped to the stage so they never leak into other SVGs. */
-  #scene text {
-    font: 500 18px var(--sans);
+  .scene text {
+    font: 500 17px var(--sans);
     fill: var(--ink);
     paint-order: stroke;
     stroke: var(--bg);
     stroke-width: 4px;
   }
-  #scene text.big {
+  .scene text.big {
     font-size: 34px;
     font-weight: 700;
   }
-  #scene text.small {
-    font-size: 16px;
+  .scene text.small {
+    font-size: 15px;
   }
-  #scene .t {
+  .scene polygon {
+    stroke: var(--ink);
+    stroke-width: 1;
+    stroke-linejoin: round;
+  }
+  .scene .t {
     fill: var(--c1);
     stroke: var(--ink);
-    stroke-width: 1;
   }
-  #scene .l {
+  .scene .l {
     fill: var(--c2);
-    stroke: var(--ink);
-    stroke-width: 1;
   }
-  #scene .r {
+  .scene .r {
     fill: var(--c3);
-    stroke: var(--ink);
-    stroke-width: 1;
   }
-  #scene .ty {
+  .scene .ty,
+  .scene .ty polygon {
     fill: var(--y);
     stroke: var(--ink);
-    stroke-width: 1;
   }
-  #scene .dead .t {
-    fill: var(--ink);
-  }
-  #scene .gh polygon {
+  .scene .gh polygon {
     fill: none;
-    stroke: var(--mut);
     stroke-width: 0.8;
     stroke-dasharray: 3 4;
+    opacity: 0.55;
   }
-  #scene .gr {
+  .scene .gr {
     stroke: var(--grid);
     stroke-width: 1;
     fill: none;
   }
-  #scene .ln {
+  .scene .ln {
     fill: none;
     stroke: var(--ink);
-    stroke-width: 1.2;
+    stroke-width: 1.3;
   }
-  #scene .thin {
+  .scene .thin {
     fill: none;
     stroke: var(--ink);
     stroke-width: 0.8;
-    opacity: 0.55;
+    opacity: 0.5;
+  }
+  .scene g,
+  .scene text,
+  .scene path,
+  .scene rect {
+    transform-box: fill-box;
+  }
+  /* The camera moves in drawing units, so it uses the view box, not its own box. */
+  .scene #cam {
+    transform-box: view-box;
+    transform-origin: 0 0;
+    transition: transform 0.9s var(--ease-in-out);
+  }
+  .scene #cam > * {
+    transition: opacity 0.45s ease;
+  }
+  .scene .off {
+    opacity: 0;
+  }
+  .scene .dim:not(.off) {
+    opacity: 0.13;
+  }
+  .scene .dead .t {
+    fill: var(--ink);
+  }
+  .scene #wnew,
+  .scene #al1,
+  .scene #al2 {
+    transition: opacity 0.3s ease;
   }
 
-  @media (max-width: 900px) {
+  /* Without JavaScript nothing is pinned: the landing, then the orientation, the finished
+     drawing and every caption, top to bottom. */
+  @media (scripting: none) {
     .story {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "intro" "stage" "chs";
+      height: auto;
     }
-    .story .intro {
-      padding: 36px 0 20px;
+    .story .pin {
+      position: static;
+      height: auto;
+      overflow: visible;
     }
-    .story .stage {
-      top: var(--header-h);
-      height: 48svh;
-      background: var(--bg);
-      z-index: 5;
-      border-bottom: 1px solid var(--line);
+    .story-mark {
+      top: 100svh;
     }
-    .story .term {
-      height: 44px;
-      font-size: 12px;
-      padding: 6px 12px;
+    .story .stg {
+      position: static;
+      display: block;
+      opacity: 1;
+      pointer-events: auto;
+      padding-bottom: 80px;
     }
-    .story .fig {
-      min-height: 0;
+    .story .view {
+      display: grid;
+      gap: 24px;
     }
-    .story .ch {
-      min-height: 70svh;
+    .story .view svg.scene {
+      position: relative;
+      left: auto;
+      top: auto;
+      transform: none;
+      margin: 0 auto;
+      width: min(1040px, 94vw);
+    }
+    .story .orient {
+      order: -1;
+      position: relative;
+      opacity: 1;
+      transform: none;
+      padding: 56px var(--gutter) 0;
+    }
+    .story .flow::before {
+      transform: scaleX(1);
+    }
+    .story .flow li {
+      opacity: 1;
+      transform: none;
+    }
+    .story .anns {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 var(--gutter);
+    }
+    .story .ann {
+      position: static;
+      display: block;
+      width: min(250px, 100%);
+    }
+    .story .cap {
+      gap: 48px;
+    }
+    .story .cap-orient {
+      display: none !important;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .story .hint i::after {
-      animation: none;
+
+  @media (max-width: 1000px) {
+    .story .view svg.scene {
+      width: 94vw;
     }
-    .story .ch {
+    .story .ann.on,
+    .story .lead {
+      display: none;
+    }
+    .story .rail a {
+      font-size: 0;
+    }
+    .story .flow {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      row-gap: 18px;
+    }
+    .story .flow::before {
+      display: none;
+    }
+    .story .orient p {
+      font-size: var(--fs-small);
+    }
+  }
+  /* Phones: the orientation text and flow are taller than the drawing, so they reach the caption
+     area. The cue would sit on the flow; the paragraph already says to keep scrolling. */
+  @media (max-width: 600px) {
+    .story .cap-orient,
+    .story.is-live .cap > div.cap-orient.on {
+      visibility: hidden;
+    }
+  }
+
+  /* Still frames: no rise on the caption, orientation or flow; the camera and dimming jump. */
+  @media (prefers-reduced-motion: reduce) {
+    .story.is-live .cap > div,
+    .story.is-live .cap > div.on {
+      transform: none;
+      transition: none;
+    }
+    .story .orient,
+    .story .flow li,
+    .story .flow::before,
+    .scene #cam,
+    .scene #cam > *,
+    .scene #wnew,
+    .scene #al1,
+    .scene #al2,
+    .story .view svg.scene {
       transition: none;
     }
   }

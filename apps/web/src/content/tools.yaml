@@ -1,0 +1,56 @@
+# The tool strip under the services (components/ToolStrip.astro). Names only, no logos.
+# Keep it to tools named elsewhere on the site: services, case studies or the platform page.
+- id: terraform
+  order: 1
+  name: Terraform
+- id: kubernetes
+  order: 2
+  name: Kubernetes
+- id: k3s
+  order: 3
+  name: K3s
+- id: eks
+  order: 4
+  name: EKS
+- id: gke
+  order: 5
+  name: GKE
+- id: argo-cd
+  order: 6
+  name: Argo CD
+- id: github-actions
+  order: 7
+  name: GitHub Actions
+- id: helm
+  order: 8
+  name: Helm
+- id: trivy
+  order: 9
+  name: Trivy
+- id: cosign
+  order: 10
+  name: cosign
+- id: cloudflare
+  order: 11
+  name: Cloudflare
+- id: prometheus
+  order: 12
+  name: Prometheus
+- id: grafana
+  order: 13
+  name: Grafana
+- id: postgresql
+  order: 14
+  name: PostgreSQL
+- id: pgbouncer
+  order: 15
+  name: PgBouncer
+- id: aws
+  order: 16
+  name: AWS
+- id: google-cloud
+  order: 17
+  name: Google Cloud
+- id: go
+  order: 18
+  name: Go

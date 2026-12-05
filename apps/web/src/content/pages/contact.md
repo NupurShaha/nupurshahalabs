@@ -12,6 +12,12 @@ strings:
   briefHeading: What to put in a short brief
   emailLabel: Email
   elsewhereLabel: Elsewhere
+  # The contact band at the bottom of every page: a line under the heading, and the clock.
+  # Working hours for the clock's note are in site.config.ts (hours.workday).
+  bandNote: A free 30-minute call is the easiest start.
+  clockLabel: now in IST
+  inHours: Inside IST working hours.
+  outHours: Outside IST working hours. US hours are available for calls.
 ---
 
 - What you run today: cloud, Kubernetes or not, and how code reaches production.

@@ -18,6 +18,7 @@ stack:
   - Elasticsearch
 outcome: "[[METRIC: uptime, incidents per quarter, audit results]]"
 proof: { label: See how this site is built and run, href: /platform }
+icon: platform
 order: 1
 ---
 

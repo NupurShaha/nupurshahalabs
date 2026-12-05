@@ -1,6 +1,14 @@
 ---
+/**
+ * The ink contact band at the bottom of every page: the booking button, the copy-email button,
+ * and the time in IST with rolling digits. The clock is filled in by scripts/contact-clock.ts and
+ * ticks only while the band is on screen; without JavaScript it is left out and the reply-time
+ * line stays. Words: pages/contact.md; hours and address: site.config.ts.
+ */
 import { getPage, str } from "../lib/content";
-import { bookingHref, mailtoHref, site } from "../site.config";
+import { bookingHref, site } from "../site.config";
+import Arrow from "./Arrow.astro";
+import CopyEmail from "./CopyEmail.astro";
 
 interface Props {
   /** Anchor id of the band. The home page links to #contact. */
@@ -8,21 +16,103 @@ interface Props {
 }
 const { id = "contact" } = Astro.props;
 const page = await getPage("contact");
+const { workday, replyTime } = site.hours;
 ---
 
-<section class="band inverse" id={id} aria-labelledby={`${id}-title`}>
+<section class="band inverse contact-band" id={id} aria-labelledby={`${id}-title`}>
   <div class="wrap">
-    <h2 id={`${id}-title`}>{page.data.heading}</h2>
-    <p>
-      {site.hours.summary} {site.hours.replyTime}
-    </p>
-    <div class="row">
-      <a class="btn primary" href={bookingHref()}>
-        {str(page, "bookCta")}
-      </a>
-      <a class="btn" href={mailtoHref(str(page, "briefSubject"))}>
-        {str(page, "briefCta")}
-      </a>
+    <div>
+      <h2 id={`${id}-title`}>{page.data.heading}</h2>
+      <p>
+        {site.hours.summary} {str(page, "bandNote")}
+      </p>
+      <div class="row">
+        <a class="btn primary" href={bookingHref()}>
+          {str(page, "bookCta")}
+          <Arrow />
+        </a>
+        <CopyEmail />
+      </div>
+    </div>
+    <div
+      class="when"
+      data-clock
+      data-tz={workday.timeZone}
+      data-start={workday.start}
+      data-end={workday.end}
+      data-in={str(page, "inHours")}
+      data-out={str(page, "outHours")}
+      data-reply={replyTime}
+    >
+      <p class="clock">
+        <span class="num" data-clock-time></span>
+        <small>{str(page, "clockLabel")}</small>
+      </p>
+      <p class="clock-note" data-clock-note>
+        {replyTime}
+      </p>
     </div>
   </div>
 </section>
+
+<script>
+  import { initContactClock } from "../scripts/contact-clock";
+  initContactClock();
+</script>
+
+<style>
+  .contact-band {
+    padding-block: clamp(64px, 8vw, 120px);
+  }
+  .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 40px;
+    align-items: end;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(40px, 5.6vw, 84px);
+    line-height: 1.02;
+  }
+  p {
+    max-width: 46ch;
+    margin: 16px 0 0;
+  }
+  .row {
+    margin-top: 26px;
+  }
+  /* The booking button is the one yellow thing in the band. */
+  .row .btn.primary {
+    border-color: var(--y);
+    background: var(--y);
+    color: var(--ink);
+  }
+  .row :global(.btn.copy) {
+    border-color: color-mix(in srgb, var(--bg) 40%, transparent);
+  }
+  .clock {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+    font: 600 clamp(48px, 6vw, 88px) / 1 var(--display);
+    letter-spacing: -0.03em;
+    color: var(--bg);
+  }
+  .clock small {
+    font: 500 15px var(--sans);
+    letter-spacing: 0;
+    color: color-mix(in srgb, var(--bg) 70%, transparent);
+  }
+  @media (scripting: none) {
+    .clock {
+      display: none;
+    }
+  }
+  @media (max-width: 960px) {
+    .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

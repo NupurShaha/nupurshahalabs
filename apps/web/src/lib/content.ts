@@ -18,6 +18,10 @@ export async function getWaysToWork(): Promise<CollectionEntry<"ways-to-work">[]
   return (await getCollection("ways-to-work")).sort(byOrder);
 }
 
+export async function getTools(): Promise<CollectionEntry<"tools">[]> {
+  return (await getCollection("tools")).sort(byOrder);
+}
+
 export async function getFaq(): Promise<CollectionEntry<"faq">[]> {
   return (await getCollection("faq")).sort(byOrder);
 }
@@ -34,4 +38,18 @@ export function str(page: CollectionEntry<"pages">, key: string): string {
   const value = page.data.strings[key];
   if (value === undefined) throw new Error(`Missing string "${key}" in pages/${page.id}.md`);
   return value;
+}
+
+/** Interface strings shared by every page. Fails the build if src/content/ui.yaml is missing. */
+export async function getUi(): Promise<CollectionEntry<"ui">["data"]> {
+  const ui = await getEntry("ui", "ui");
+  if (!ui) throw new Error("Missing interface copy: src/content/ui.yaml");
+  return ui.data;
+}
+
+/** Copy for the first screen's background. Fails the build if src/content/landing.yaml is missing. */
+export async function getLanding(): Promise<CollectionEntry<"landing">["data"]> {
+  const landing = await getEntry("landing", "landing");
+  if (!landing) throw new Error("Missing landing copy: src/content/landing.yaml");
+  return landing.data;
 }

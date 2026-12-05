@@ -3,31 +3,33 @@ title: DevOps, SRE and cloud consulting
 description: >-
   I build and run the cloud your product depends on. DevOps and SRE consultant for SaaS teams on
   AWS and GCP: Kubernetes, CI/CD and GitOps, observability, security and cost.
-heading: I build and run the cloud your product depends on.
+# The first screen (components/Landing.astro): headline, sub, two buttons and the scroll cue.
+heading: I take care of everything between code and production.
 lede: >-
-  DevOps and SRE consultant with 6+ years running production for enterprise SaaS on GCP and AWS.
-  Keep scrolling and I'll build this platform in front of you, piece by piece.
+  DevOps, SRE and cloud consulting for SaaS teams on AWS and GCP, from someone who has run
+  enterprise production for 6+ years.
 strings:
-  credentials: >-
-    Google Cloud Professional Cloud Architect and Associate Cloud Engineer. Experienced in SOC 2
-    Type II and ISO 27001 environments. Working in IST, with US hours available.
-  secondaryCta: See services
-  scrollHint: Scroll to build
+  secondaryCta: See how it's built
+  scrollHint: Scroll to see how this site is built
   storyHeading: How this platform is built
-  liveNote: >-
-    Sample values for now. Once the read-only gateway is running, these come from the cluster
-    every few seconds, with a dated snapshot if the feed pauses.
-  liveNoteSnapshot: >-
-    The live feed is paused, so these values come from a snapshot taken {time}.
-  liveNoteLive: Read from the cluster every few seconds through a read-only gateway.
+  # The build story (components/Story.astro): the orientation screen before step 1, the progress
+  # rail and the step counter. {n} and {total} are filled in.
+  orientHeading: This is the platform this website runs on.
+  orientBody: >-
+    Keep scrolling and it gets built in seven steps, the same way I set up platforms for clients.
+    Each step shows what was built and why it matters. At the end, it's live, and you can look
+    inside.
+  orientCue: Scroll to start with step 1
+  railLabel: Build steps
+  stepCount: "{n} of {total}"
+  # Step 7's three numbers come from the console's data source. The badge says which one:
+  # sample data, a dated snapshot ({time}) or live.
   liveP95: p95 latency
-  liveUptime: uptime, 30 days
   livePods: pods ready
-  liveDeploy: since last deploy
+  liveRpm: requests per minute
   sampleBadge: Sample data
-  # Shown in the small terminal before the first chapter is reached.
-  termIdleCommand: "$ terraform plan"
-  termIdleOutput: "Plan: 9 to add, 0 to change, 0 to destroy."
+  snapshotBadge: "Snapshot, {time}"
+  liveBadge: Live from the cluster
   # Labels inside the isometric drawing. The number after "stage" is the chapter that shows it.
   stage1Vcn: VCN 10.0.0.0/16
   stage1Subnet: Public subnet 10.0.1.0/24
@@ -54,7 +56,10 @@ strings:
   servicesHeading: What I can do for your team
   servicesLede: Nine services, each one already proven somewhere on this page.
   timelineLabel: Typical timeline
+  # The tool strip under the services: its label for screen readers (names in tools.yaml).
+  toolsLabel: Tools I work with
   waysHeading: Ways to work together
+  waysLabel: Ways to work
   faqHeading: Questions clients ask
   workHeading: Selected work
   workCta: All case studies

@@ -1,343 +1,284 @@
 /**
- * Scroll story island. No libraries: scroll position scrubs the server-rendered drawing.
- * progress() sums each chapter's clamped progress past a reading line; render(p) sets opacity,
- * transform and stroke-dashoffset. Ported from the approved prototype.
+ * The pinned home story (Hero D). Scroll position inside the story maps to a step:
+ *   -1  the landing (landing.ts runs the handover; the stage fades in over its second half)
+ *    0  the orientation screen, with the drawing dimmed under it
+ *  1-7  the build: UPTO[step] layers of the drawing, a caption, the rail filling per step
+ * LAND, ORIENT and STEP are in viewports and match the story height in Story.astro.
+ * The drawing itself is driven by stage.ts. No libraries, one passive scroll listener.
  */
+import { createAnnotations } from "./annotations";
 import { readLiveConfig } from "./live-config";
+import { odo } from "./odo";
+import { createStage, UPTO } from "./stage";
 
 interface StoryData {
-  terminals: Record<string, string[]>;
-  idle: [string, string];
-  healthFallback: string;
-  notes: { mock: string; snapshot: string; live: string };
+  camera: boolean;
+  snap: boolean;
+  badges: { snapshot: string; live: string };
 }
 
+const LAND = 0.55;
+const ORIENT = 0.45;
+const STEP = 0.4;
+/** Stories for steps 3 to 5 start once the step has settled, so fast scrolling skips them. */
+const STORY_DELAY = 800;
+
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 export function initStory(): void {
-  const root = document.querySelector<HTMLElement>(".story");
-  const S = document.getElementById("scene") as SVGSVGElement | null;
-  const T = document.getElementById("term");
-  if (!root || !S || !T) return;
+  const rootQ = document.querySelector<HTMLElement>(".story");
+  const svg = rootQ?.querySelector<SVGSVGElement>("svg.scene");
+  const pin = rootQ?.querySelector<HTMLElement>(".pin");
+  const stgQ = rootQ?.querySelector<HTMLElement>(".stg");
+  const viewQ = rootQ?.querySelector<HTMLElement>(".view");
+  if (!rootQ || !svg || !pin || !stgQ || !viewQ) return;
+  // Narrowed once, so the hoisted functions below can use them.
+  const root: HTMLElement = rootQ;
+  const stg: HTMLElement = stgQ;
+  const view: HTMLElement = viewQ;
   const data = JSON.parse(root.dataset.story ?? "{}") as StoryData;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const byId = <E extends Element = SVGGraphicsElement>(id: string) => {
-    const el = S.querySelector<E>(`#${id}`);
-    if (!el) throw new Error(`Stage element #${id} missing`);
-    return el as unknown as E;
-  };
-  type Styled = SVGElement & ElementCSSInlineStyle;
-  const show = (e: Styled, t: number, dy = 0) => {
-    e.style.opacity = String(t);
-    e.style.transform = dy ? `translate(0px,${(dy * (1 - t)).toFixed(1)}px)` : "";
-  };
+  const stage = createStage(svg, { camera: data.camera, reduce });
+  stage.set(0);
+  const railEls = [...root.querySelectorAll<HTMLAnchorElement>(".rail a")];
+  const fills = railEls.map((a) => a.querySelector<HTMLElement>("i"));
+  const caps = [...root.querySelectorAll<HTMLElement>(".cap > [data-step]")];
+  root.classList.add("is-live");
 
-  const draws: Record<string, { e: SVGPathElement; L: number }> = {};
-  for (const id of ["vcn", "sub", "pipe", "tun", "spark"]) {
-    const e = byId<SVGPathElement>(id);
-    const L = e.getTotalLength();
-    draws[id] = { e, L };
-    e.style.strokeDasharray = String(L);
-  }
-  const draw = (id: string, t: number) => {
-    const d = draws[id];
-    if (!d) return;
-    d.e.style.strokeDashoffset = String(d.L * (1 - t));
-    if (id === "tun") d.e.style.strokeDasharray = t >= 1 ? "5 6" : String(d.L);
-  };
-  const at = (id: string, f: number) => {
-    const d = draws[id];
-    if (!d) return { x: 0, y: 0 };
-    return d.e.getPointAtLength(d.L * f);
-  };
+  const live = initLiveTiles(root, data, reduce);
+  const anns = createAnnotations(view, svg, { reduce });
 
-  const podEls = [...S.querySelectorAll<Styled>("g.pod")];
-  const order = podEls.map((e) => e.id);
-  const idx = (id: string) => order.indexOf(id);
-  const nsEls = [0, 1, 2, 3].map((i) => byId<Styled>(`ns${i}`));
-  const stations = [0, 1, 2, 3].map((i) => byId<Styled>(`st${i}`));
-  const labels = [...S.querySelectorAll<SVGTextElement>(".lb")];
-  const el = {
-    node: byId<Styled>("node"),
-    w2: byId<Styled>("w2"),
-    w3: byId<Styled>("w3"),
-    wnew: byId<Styled>("wnew"),
-    tok: byId<Styled>("tok"),
-    bad: byId<Styled>("bad"),
-    pk: [byId<Styled>("pk1"), byId<Styled>("pk2")],
-    cloud: byId<Styled>("cloud"),
-    scr: byId<Styled>("scr"),
-    chart: byId<Styled>("chart"),
-    tag: byId<Styled>("tag"),
-    ghost: byId<Styled>("ghost"),
-    ghost2: byId<Styled>("ghost2"),
-  };
-  const secs = [...root.querySelectorAll<HTMLElement>(".ch")];
+  let cur = -2;
+  let storyT = 0;
+  let pinSeen = true;
 
-  // Terminal: keep line elements and update their text, never rebuild the markup.
-  let healthText = data.healthFallback;
-  const setTerm = (lines: { text: string; cls: string }[]) => {
-    lines.forEach((line, i) => {
-      let row = T.children[i] as HTMLElement | undefined;
-      if (!row) {
-        row = document.createElement("div");
-        T.appendChild(row);
-      }
-      if (row.textContent !== line.text) row.textContent = line.text;
-      if (row.className !== line.cls) row.className = line.cls;
-    });
-    while (T.children.length > lines.length) T.lastElementChild?.remove();
-  };
-  const lineCls = (s: string) => (s.startsWith("$ ") ? "" : "d");
+  /** The finished platform's loop runs only on step 7, on screen, in a visible tab. */
+  const syncAmbient = () => stage.ambient(cur === 7 && pinSeen && !document.hidden);
 
-  let loopOn = false;
-  let P0 = -1;
-
-  function render(p: number) {
-    // Decide the finale loop first, so leaving it hands the packets back to scroll in this frame.
-    loopOn = p >= 6.4 && !reduce;
-    draw("vcn", easeOut(seg(p, 0.05, 0.4)));
-    draw("sub", easeOut(seg(p, 0.25, 0.55)));
-    show(el.node, easeOut(seg(p, 0.45, 0.8)), 18);
-    nsEls.forEach((e, i) => show(e, easeOut(seg(p, 1 + i * 0.08, 1.3 + i * 0.08)), -14));
-    podEls.forEach((e, j) => {
-      if (e.id === "w2" || e.id === "w3") return;
-      show(e, easeOut(seg(p, 1.3 + j * 0.035, 1.5 + j * 0.035)), -22);
-    });
-    const w2a = easeOut(seg(p, 1.3 + idx("w2") * 0.035, 1.55));
-    const roll = easeOut(seg(p, 2.78, 2.95));
-    show(el.w2, w2a * (1 - roll), -22);
-    show(el.wnew, roll, -22);
-    stations.forEach((e, i) => show(e, easeOut(seg(p, 2 + i * 0.05, 2.2 + i * 0.05)), -10));
-    draw("pipe", seg(p, 2.15, 2.4));
-
-    const tk = seg(p, 2.35, 2.8);
-    if (tk > 0 && tk < 1 && !loopOn) {
-      const q = at("pipe", 1 - (1 - tk) ** 2);
-      el.tok.setAttribute("transform", `translate(${q.x.toFixed(1)},${q.y.toFixed(1)}) rotate(45)`);
-      el.tok.style.opacity = "1";
-    } else if (!loopOn) el.tok.style.opacity = "0";
-
-    show(el.cloud, easeOut(seg(p, 3, 3.2)), -10);
-    draw("tun", seg(p, 3.1, 3.45));
-    const b = seg(p, 3.5, 3.9);
-    if (b > 0 && b < 1) {
-      const k = b < 0.5 ? b * 2 : 2 - b * 2;
-      el.bad.setAttribute("transform", `translate(${20 + k * 95},${60 + k * 60})`);
-      el.bad.style.opacity = String(b < 0.5 ? 1 : 1 - (b - 0.5) * 2);
-    } else el.bad.style.opacity = "0";
-
-    const pk = p >= 3.45 && p < 4.2 ? ((p - 3.45) * 2.2) % 1 : -1;
-    if (!loopOn) {
-      el.pk.forEach((e, i) => {
-        const f = pk < 0 ? -1 : (pk + i * 0.5) % 1;
-        if (f < 0) {
-          e.style.opacity = "0";
-          return;
-        }
-        const q = at("tun", f);
-        e.setAttribute("cx", String(q.x));
-        e.setAttribute("cy", String(q.y));
-        e.style.opacity = "1";
-      });
+  function setStep(i: number) {
+    if (i === cur) return;
+    cur = i;
+    railEls.forEach((a) => a.classList.toggle("on", Number(a.dataset.step) === i));
+    for (const c of caps) c.classList.toggle("on", Number(c.dataset.step) === i);
+    stg.classList.toggle("live", i >= 0);
+    view.classList.toggle("o", i === 0);
+    clearTimeout(storyT);
+    stage.ambient(false);
+    stage.clear();
+    live.setNear(i >= 5);
+    anns.show(i);
+    if (i <= 0) {
+      if (stage.built) stage.set(0);
+      stage.focus(7);
+      return;
     }
-
-    show(el.scr, easeOut(seg(p, 4, 4.25)));
-    show(el.chart, easeOut(seg(p, 4.15, 4.35)), 12);
-    draw("spark", easeOut(seg(p, 4.25, 4.5)));
-    const dead = p >= 4.45 && p < 4.72;
-    const gone = seg(p, 4.6, 4.7);
-    const back = easeOut(seg(p, 4.75, 4.9));
-    el.w3.classList.toggle("dead", dead);
-    const w3in = easeOut(seg(p, 1.3 + idx("w3") * 0.035, 1.5 + idx("w3") * 0.035));
-    show(el.w3, p < 4.6 ? w3in : p < 4.75 ? 1 - gone : back, p >= 4.75 ? -22 : 0);
-    show(el.tag, easeOut(seg(p, 5.05, 5.3)), 10);
-    el.ghost.style.opacity = String(0.55 * (1 - seg(p, 1.4, 2)));
-    el.ghost2.style.opacity = String(0.55 * (1 - seg(p, 1.6, 2.2)));
-
-    const cur = Math.min(7, Math.max(1, Math.floor(p) + 1));
-    labels.forEach((l) => {
-      const c = Number(l.dataset.ch);
-      const t = seg(p, c - 1 + 0.35, c - 1 + 0.55);
-      let o = t * (c === cur || c === 2 || p >= 6.5 ? 1 : 0.45);
-      if (l.id === "al1") o = p >= 4.45 && p < 4.75 ? 1 : 0;
-      if (l.id === "al2") o = p >= 4.85 && p < 5.6 ? 1 : 0;
-      l.style.opacity = String(o);
-    });
-    secs.forEach((s) => s.classList.toggle("on", Number(s.dataset.k) === cur && p > 0));
-
-    // Terminal for the current chapter, typed by scroll progress.
-    if (p <= 0.02) {
-      setTerm([
-        { text: data.idle[0], cls: "" },
-        { text: data.idle[1], cls: "d" },
-        { text: "", cls: "c" },
-      ]);
-    } else {
-      const lines = (data.terminals[String(cur)] ?? []).map((l) =>
-        l.replace("{health}", healthText),
-      );
-      const t = clamp(p - (cur - 1));
-      const n = lines.length;
-      const shown = t * n * 1.15;
-      const out: { text: string; cls: string }[] = [];
-      for (let i = 0; i < n; i++) {
-        const line = lines[i] ?? "";
-        if (i < Math.floor(shown)) out.push({ text: line, cls: lineCls(line) });
-        else if (i === Math.floor(shown)) {
-          out.push({ text: line.slice(0, Math.round((shown % 1) * line.length)), cls: "c" });
-          break;
-        }
-      }
-      setTerm(out);
-    }
-    setLoop(loopOn);
+    const n = UPTO[i] ?? 0;
+    // Layers of steps scrolled past catch up quickly; this step's own layers get full time.
+    if (n > stage.built) stage.build(stage.built, n, 1, Math.max(stage.built, UPTO[i - 1] ?? 0));
+    else if (n < stage.built) stage.set(n);
+    // With the camera on, the leader lines follow it when it settles (annotations.ts).
+    stage.focus(i);
+    if (i === 7) syncAmbient();
+    else if (i >= 3 && i <= 5)
+      storyT = window.setTimeout(() => cur === i && stage.play(i), STORY_DELAY);
   }
 
-  function progress() {
-    const line = innerHeight * (innerWidth <= 900 ? 0.78 : 0.6);
-    let p = 0;
-    for (const s of secs) {
-      const r = s.getBoundingClientRect();
-      p += clamp((line - r.top) / r.height);
-    }
-    return p;
-  }
+  const top = () => root.getBoundingClientRect().top + scrollY;
 
   let raf = 0;
-  const tick = () => {
+  function onScroll() {
     raf = 0;
-    const p = reduce ? 7 : progress();
-    if (Math.abs(p - P0) > 0.0005) {
-      P0 = p;
-      render(p);
-    }
-  };
-
-  // Finale loop: packets along the tunnel and the pipeline token. Runs only while visible.
-  const stage = root.querySelector(".stage");
-  let visible = true;
-  let loopRaf = 0;
-  const t0 = performance.now();
-  function loop(now: number) {
-    loopRaf = 0;
-    if (!loopOn || !visible || document.hidden) return;
-    const c = ((now - t0) / 2400) % 1;
-    el.pk.forEach((e, i) => {
-      const f = (c + i * 0.5) % 1;
-      const q = at("tun", f);
-      e.setAttribute("cx", q.x.toFixed(1));
-      e.setAttribute("cy", q.y.toFixed(1));
-      e.style.opacity = String(f < 0.08 ? f / 0.08 : f > 0.92 ? (1 - f) / 0.08 : 1);
+    const vh = innerHeight;
+    const y = -root.getBoundingClientRect().top;
+    const p0 = clamp(y / (vh * LAND));
+    stg.style.opacity = String(clamp((p0 - 0.45) / 0.45));
+    const s = (y - vh * (LAND + ORIENT)) / (vh * STEP);
+    setStep(p0 < 0.55 ? -1 : s < 0 ? 0 : Math.min(7, Math.floor(s) + 1));
+    fills.forEach((f, k) => {
+      if (f) f.style.transform = `scaleX(${clamp(s - k).toFixed(3)})`;
     });
-    const r = ((now - t0) / 6000) % 1;
-    if (r < 0.45) {
-      const q = at("pipe", 1 - (1 - r / 0.45) ** 2);
-      el.tok.setAttribute("transform", `translate(${q.x.toFixed(1)},${q.y.toFixed(1)}) rotate(45)`);
-      el.tok.style.opacity = String(r < 0.03 ? r / 0.03 : 1);
-    } else el.tok.style.opacity = "0";
-    loopRaf = requestAnimationFrame(loop);
   }
-  function setLoop(on: boolean) {
-    loopOn = on;
-    if (on && visible && !document.hidden && !loopRaf) loopRaf = requestAnimationFrame(loop);
-  }
-  if (stage) {
-    new IntersectionObserver((es) => {
-      visible = es[0]?.isIntersecting ?? true;
-      setLoop(loopOn);
-    }).observe(stage);
-  }
-  document.addEventListener("visibilitychange", () => setLoop(loopOn));
+  const queue = () => {
+    if (!raf) raf = requestAnimationFrame(onScroll);
+  };
+  addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
 
+  /** Where each step rests: the landing, the orientation screen, then the middle of each step. */
+  const rest = (step: number) =>
+    step < 0 ? 0 : step === 0 ? LAND + ORIENT * 0.6 : LAND + ORIENT + STEP * (step - 0.5);
+  const go = (at: number) =>
+    scrollTo({ top: top() + innerHeight * at, behavior: reduce ? "auto" : "smooth" });
+  // Settling is motion the visitor did not ask for, so reduced motion keeps free scrolling.
+  if (data.snap && !reduce) initSettle(root, [-1, 0, 1, 2, 3, 4, 5, 6, 7].map(rest));
+  root.querySelector(".rail")?.addEventListener("click", (ev) => {
+    const a = (ev.target as Element).closest<HTMLAnchorElement>("a[data-step]");
+    if (!a) return;
+    ev.preventDefault();
+    go(rest(Number(a.dataset.step)));
+  });
+  // Tabbing from the landing reaches the rail while the stage is still faded out: bring the
+  // orientation screen in, so the focused link can be seen.
+  root.querySelector(".rail")?.addEventListener("focusin", () => {
+    if (scrollY < top() + innerHeight * LAND) go(rest(0));
+  });
+  // "See how it's built" and the header's "How it's built": glide to the orientation screen.
+  // Without this the link still lands there, on the #build marker.
+  document.addEventListener("click", (ev) => {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    const a = (ev.target as Element).closest<HTMLAnchorElement>("a[href]");
+    if (!a) return;
+    const url = new URL(a.href, location.href);
+    if (url.hash !== "#build" || url.pathname !== location.pathname) return;
+    ev.preventDefault();
+    go(rest(0));
+  });
+
+  new IntersectionObserver((es) => {
+    pinSeen = es.some((e) => e.isIntersecting);
+    syncAmbient();
+    live.setSeen(pinSeen);
+  }).observe(pin);
+  document.addEventListener("visibilitychange", syncAmbient);
+
+  onScroll();
+}
+
+/**
+ * Settle: when a scroll gesture ends inside the story, glide to a resting place (the landing,
+ * the orientation screen or the middle of a step), in the direction the visitor was going. A
+ * nudge smaller than DEAD_ZONE settles back instead. It never moves the page while a finger is
+ * down or while the visitor is still scrolling (any new input cancels a smooth scroll), and it
+ * leaves the page alone below the last step. CSS scroll snapping was tried first: Chrome snapped
+ * a single wheel tick on the landing straight back to the top.
+ */
+const DEAD_ZONE = 0.04;
+const IDLE_MS = 140;
+
+function initSettle(root: HTMLElement, at: number[]) {
+  const last = at[at.length - 1] ?? 0;
+  let prevY = scrollY;
+  let dir = 0;
+  let touching = false;
+  let timer = 0;
+
+  function settle() {
+    if (touching) return;
+    const vh = innerHeight;
+    const y = -root.getBoundingClientRect().top / vh;
+    if (y <= 0.001 || y >= last + DEAD_ZONE) return;
+    const near = at.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a));
+    let target = near;
+    if (Math.abs(near - y) > DEAD_ZONE) {
+      target =
+        dir > 0 ? (at.find((p) => p > y) ?? last) : ([...at].reverse().find((p) => p < y) ?? 0);
+    }
+    if (Math.abs(target - y) * vh < 2) return;
+    scrollTo({ top: scrollY + (target - y) * vh, behavior: "smooth" });
+  }
+  const arm = () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(settle, IDLE_MS);
+  };
   addEventListener(
     "scroll",
     () => {
-      if (!raf) raf = requestAnimationFrame(tick);
+      const d = scrollY - prevY;
+      if (d) dir = Math.sign(d);
+      prevY = scrollY;
+      if (!("onscrollend" in window)) arm();
     },
     { passive: true },
   );
-  addEventListener("resize", () => {
-    P0 = -1;
-    tick();
+  // scrollend fires once the gesture, momentum included, is over; older browsers use the timer.
+  addEventListener("scrollend", () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(settle, 40);
   });
-  // Chapters dim and light up with scroll. With reduced motion the story is pinned to its
-  // finished state, so every chapter stays at full contrast.
-  if (!reduce) root.classList.add("is-live");
-  tick();
-  S.classList.add("ready");
-
-  initLiveTiles(root, data, (text) => {
-    healthText = text;
-    P0 = -1;
-    tick();
-  });
+  addEventListener("touchstart", () => ((touching = true), clearTimeout(timer)), { passive: true });
+  addEventListener("touchend", () => ((touching = false), arm()), { passive: true });
+  addEventListener("touchcancel", () => ((touching = false), arm()), { passive: true });
 }
 
-/** Chapter 7 tiles and the drawing's p95 label. Loads the data module only when it is near. */
-function initLiveTiles(root: HTMLElement, data: StoryData, onHealth: (text: string) => void) {
+/**
+ * Step 7's three numbers and the drawing's p95 label (step 5), from the console's data source
+ * (live, then the last snapshot, then labelled sample data; src/lib/live.ts). The data module
+ * loads only once the story reaches step 5, and polling runs only while the story is on screen
+ * at step 5 or later. The badge next to the numbers always says where they come from.
+ */
+function initLiveTiles(root: HTMLElement, data: StoryData, reduce: boolean) {
   const tiles = root.querySelector<HTMLElement>("[data-live-tiles]");
-  const note = root.querySelector<HTMLElement>("[data-live-note]");
-  const sparkv = document.getElementById("sparkv");
-  if (!tiles) return;
-  const set = (key: string, value: string) => {
-    const b = tiles.querySelector<HTMLElement>(`[data-tile="${key}"]`);
-    if (b && b.textContent !== value) b.textContent = value;
-  };
-  const since = (ts: number) => {
-    const min = Math.max(0, Math.round((Date.now() - ts) / 60000));
-    if (min < 60) return `${min} min`;
-    const h = Math.round(min / 60);
-    if (h < 48) return `${h} ${h === 1 ? "hour" : "hours"}`;
-    return `${Math.round(h / 24)} days`;
+  const badge = root.querySelector<HTMLElement>("[data-live-badge]");
+  const sparkv = root.querySelector<SVGTextElement>("#sparkv");
+  const set = (key: string, value: number | undefined) => {
+    const wrap = tiles?.querySelector<HTMLElement>(`[data-tile-wrap="${key}"]`);
+    const b = wrap?.querySelector<HTMLElement>(`[data-tile="${key}"]`);
+    if (!wrap || !b) return;
+    // A number the source does not report is left out, never made up.
+    wrap.hidden = value === undefined;
+    if (value !== undefined) odo(b, String(value) + (key === "p95" ? " ms" : ""), reduce);
   };
 
-  let timer = 0;
   let near = false;
-  const visible = new Set<Element>();
-  const io = new IntersectionObserver(
-    async (es) => {
-      es.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
-      near = visible.size > 0;
-      if (!near || timer) return;
-      timer = -1;
-      const { liveSource } = await import("../lib/live");
-      const source = await liveSource(readLiveConfig());
-      if (note && source.kind !== "mock") {
-        const when = source.asOf
-          ? new Date(source.asOf).toLocaleString("en-US", {
-              dateStyle: "medium",
-              timeStyle: "short",
-            })
-          : "";
-        note.textContent =
-          source.kind === "live" ? data.notes.live : data.notes.snapshot.replace("{time}", when);
+  let seen = true;
+  let started = false;
+  let timer = 0;
+  let refresh: (() => Promise<void>) | null = null;
+  const active = () => near && seen && !document.hidden;
+
+  async function start() {
+    started = true;
+    const { liveSource } = await import("../lib/live");
+    const source = await liveSource(readLiveConfig());
+    if (badge && source.kind !== "mock") {
+      const when = source.asOf
+        ? new Date(source.asOf).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })
+        : "";
+      if (source.kind === "live") {
+        const dot = document.createElement("i");
+        dot.className = "dot";
+        dot.setAttribute("aria-hidden", "true");
+        badge.replaceChildren(dot, data.badges.live);
+      } else {
+        badge.textContent = data.badges.snapshot.replace("{time}", when);
       }
-      const refresh = async () => {
-        if (!near || document.hidden) return;
-        const [health, traffic, delivery] = await Promise.all([
-          source.health(),
-          source.traffic(),
-          source.delivery(),
-        ]);
-        const minutes = 30 * 24 * 60;
-        set("p95", `${traffic.p95Ms} ms`);
-        set("uptime", `${(100 - (traffic.budget.usedMin / minutes) * 100).toFixed(2)}%`);
-        const [ready = "0", total = "0"] = health.podsReady.split("/");
-        set("pods", `${ready} of ${total}`);
-        set("deploy", since(delivery.lastDeployTs));
-        if (sparkv) sparkv.textContent = `${traffic.p95Ms} ms`;
-        onHealth(JSON.stringify(health));
-      };
-      await refresh();
-      timer = window.setInterval(refresh, 5000);
+    }
+    refresh = async () => {
+      if (!active()) return;
+      const [traffic, health] = await Promise.all([source.traffic(), source.health()]);
+      set("p95", traffic.p95Ms);
+      const ready = Number(health.podsReady.split("/")[0]);
+      set("pods", Number.isFinite(ready) ? ready : undefined);
+      set("rpm", traffic.rpm.at(-1));
+      if (sparkv) sparkv.textContent = `${traffic.p95Ms} ms`;
+    };
+    sync();
+  }
+  function sync() {
+    if (!active()) {
+      clearInterval(timer);
+      timer = 0;
+      return;
+    }
+    if (!started) {
+      void start();
+      return;
+    }
+    if (!refresh || timer) return;
+    void refresh();
+    timer = window.setInterval(() => void refresh?.(), 5000);
+  }
+  document.addEventListener("visibilitychange", sync);
+
+  return {
+    setNear(v: boolean) {
+      near = v;
+      sync();
     },
-    { rootMargin: "800px 0px" },
-  );
-  // The drawing's latency chart appears in chapter 5, the tiles in chapter 7.
-  io.observe(tiles);
-  root.querySelectorAll('.ch[data-k="5"], .ch[data-k="6"]').forEach((ch) => io.observe(ch));
+    setSeen(v: boolean) {
+      seen = v;
+      sync();
+    },
+  };
 }

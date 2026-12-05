@@ -19,6 +19,7 @@ import {
   type Traffic,
 } from "../lib/live";
 import type { ConsoleShell, TabKey } from "./console-shell";
+import { holdToConfirm } from "./hold";
 import { readLiveConfig } from "./live-config";
 
 interface Copy {
@@ -248,6 +249,7 @@ export async function startConsole(shell: ConsoleShell): Promise<void> {
   /* Chaos: delete one sandbox pod, then follow the replacement by polling cluster. */
   const chaosBtn = q<HTMLButtonElement>("[data-chaos-btn]");
   const chaosNote = q("[data-chaos-note]");
+  const chaosLabel = chaosBtn?.querySelector("[data-chaos-label]");
   let chaosRun: { t0: number; victim: string; before: Set<string>; replacement: string } | null =
     null;
   let countdownTimer = 0;
@@ -263,21 +265,23 @@ export async function startConsole(shell: ConsoleShell): Promise<void> {
       if (left <= 0) {
         clearInterval(countdownTimer);
         chaosBtn.disabled = false;
-        setText(chaosBtn, t("chaosButton"));
+        setText(chaosLabel, t("chaosButton"));
         setText(chaosNote, t("chaosNote"));
         return;
       }
       chaosBtn.disabled = true;
-      setText(chaosBtn, t("chaosWait", { time: mmss(left) }));
+      setText(chaosLabel, t("chaosWait", { time: mmss(left) }));
     };
     step();
     countdownTimer = window.setInterval(step, 1000);
   }
   let nextAllowed = 0;
-  chaosBtn?.addEventListener("click", async () => {
-    if (chaosRun || chaosBtn.disabled) return;
+  // The fill stays full from the moment the hold completes until the run ends.
+  const endRun = () => chaosBtn?.classList.remove("fired");
+  async function runChaos() {
+    if (!chaosBtn || chaosRun) return;
     chaosBtn.disabled = true;
-    setText(chaosBtn, t("chaosBusy"));
+    setText(chaosLabel, t("chaosBusy"));
     const before = new Set(
       allPods()
         .filter((x) => x.ns === "sandbox")
@@ -290,19 +294,30 @@ export async function startConsole(shell: ConsoleShell): Promise<void> {
     } catch {
       setText(chaosNote, t("chaosFailed"));
       chaosBtn.disabled = false;
-      setText(chaosBtn, t("chaosButton"));
+      setText(chaosLabel, t("chaosButton"));
+      endRun();
       return;
     }
     nextAllowed = reply.nextAllowedTs;
     if (!reply.accepted || !reply.pod) {
       setText(chaosNote, t("chaosRefused", { time: mmss(reply.nextAllowedTs - Date.now()) }));
+      endRun();
       countdown(reply.nextAllowedTs);
       return;
     }
     chaosRun = { t0, victim: reply.pod, before, replacement: "" };
     selected = reply.pod;
     void pollCluster();
-  });
+  }
+  if (chaosBtn) {
+    holdToConfirm(chaosBtn, {
+      onConfirm: () => {
+        setText(chaosNote, t("chaosNote"));
+        void runChaos();
+      },
+      onShort: () => setText(chaosNote, t("chaosHoldHint")),
+    });
+  }
   function followChaos(c: Cluster) {
     if (!chaosRun) return;
     const sandbox = c.namespaces.find((n) => n.name === "sandbox")?.pods ?? [];
@@ -321,6 +336,7 @@ export async function startConsole(shell: ConsoleShell): Promise<void> {
       const secs = Math.max(1, Math.round((started - chaosRun.t0) / 1000)).toString();
       setText(chaosNote, t("chaosDone", { seconds: secs }));
       chaosRun = null;
+      endRun();
       countdown(nextAllowed);
     }
   }

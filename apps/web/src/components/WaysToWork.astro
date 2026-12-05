@@ -1,0 +1,248 @@
+---
+/**
+ * Ways to work: one segmented control (tabs) and a panel per engagement, with a small drawing of
+ * its shape. Content: src/content/ways-to-work.yaml, pricing line from site.config.
+ * Without JavaScript the control is hidden and all three panels show, one under the other.
+ * scripts/sections.ts wires the tabs: click, arrow keys, Home and End.
+ */
+import { getPage, getWaysToWork, str } from "../lib/content";
+import { site } from "../site.config";
+
+const [page, ways] = await Promise.all([getPage("home"), getWaysToWork()]);
+---
+
+<section class="band alt" id="ways" aria-labelledby="ways-title">
+  <div class="wrap">
+    <h2 id="ways-title">{str(page, "waysHeading")}</h2>
+    <div class="ways" data-ways>
+      <div>
+        <div class="seg" role="tablist" aria-label={str(page, "waysLabel")} data-seg>
+          <span
+            class="ind"
+            aria-hidden="true"
+            style={`width: calc((100% - 8px) / ${ways.length})`}
+            data-ind
+          ></span>
+          {ways.map((w, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`ways-tab-${w.id}`}
+              aria-controls={`ways-${w.id}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+            >
+              {w.data.title}
+            </button>
+          ))}
+        </div>
+        <p class="aside">{site.pricing}</p>
+      </div>
+      <div class="panels">
+        {ways.map((w, i) => (
+          <div
+            class:list={["panel", { on: i === 0 }]}
+            id={`ways-${w.id}`}
+            role="tabpanel"
+            aria-labelledby={`ways-tab-${w.id}`}
+          >
+            <span class="tag">{w.data.label}</span>
+            <h3>{w.data.title}</h3>
+            <p>{w.data.body}</p>
+            <div class="shape" aria-hidden="true">
+              {w.data.shape.bars.map((bar, k) => (
+                <i
+                  class:list={{ y: k === w.data.shape.bars.length - 1 }}
+                  style={`width: ${bar}%`}
+                />
+              ))}
+              <b>{w.data.shape.caption}</b>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ways {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
+    align-items: start;
+    margin-top: 36px;
+  }
+  .seg {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--band);
+  }
+  .seg button {
+    position: relative;
+    z-index: 1;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--mut);
+    font: 600 14px / 1.2 var(--sans);
+    cursor: pointer;
+    transition: color 200ms ease;
+  }
+  .seg button[aria-selected="true"] {
+    color: var(--ink);
+  }
+  .seg button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 0;
+  }
+  /* The indicator is as wide as one option (they share the row equally) and only translates. */
+  .ind {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    border-radius: 8px;
+    background: var(--bg);
+    box-shadow:
+      0 1px 0 var(--line),
+      0 0 0 1px var(--line);
+    transition: transform 300ms var(--ease-out);
+  }
+  .aside {
+    margin: 18px 0 0;
+    font-size: var(--fs-small);
+    color: var(--mut);
+  }
+  /* The panels share one grid cell, so the box is as tall as the tallest and nothing jumps. */
+  .panels {
+    display: grid;
+  }
+  .panel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateX(12px);
+    pointer-events: none;
+    transition:
+      opacity 250ms ease,
+      transform 350ms var(--ease-out);
+  }
+  .panel.back {
+    transform: translateX(-12px);
+  }
+  .panel.on {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .panel h3 {
+    margin: 6px 0 10px;
+    font-size: 30px;
+  }
+  .panel p {
+    max-width: 52ch;
+    margin: 0;
+    color: var(--mut);
+  }
+  .shape {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    margin-top: 26px;
+  }
+  .shape i {
+    flex: none;
+    height: 14px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--c2);
+    transform-origin: 0 50%;
+  }
+  .shape i.y {
+    background: var(--y);
+  }
+  .shape b {
+    margin-left: 10px;
+    font: 500 12px var(--mono);
+    color: var(--mut);
+    white-space: nowrap;
+  }
+  /* The bars grow in left to right as a panel arrives, with shrinking gaps. */
+  .panel.on .shape i {
+    animation: ways-grow 500ms var(--ease-out) both;
+  }
+  .panel.on .shape i:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .panel.on .shape i:nth-child(3) {
+    animation-delay: 110ms;
+  }
+  .panel.on .shape i:nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .panel.on .shape i:nth-child(n + 5) {
+    animation-delay: 180ms;
+  }
+  @keyframes ways-grow {
+    from {
+      opacity: 0;
+      transform: scaleX(0.2);
+    }
+  }
+  /* Without JavaScript: no control, every panel shows. */
+  @media (scripting: none) {
+    .seg {
+      display: none;
+    }
+    .panels {
+      gap: 40px;
+    }
+    .panel {
+      grid-area: auto;
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+  }
+  @media (max-width: 960px) {
+    .ways {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+  }
+  /* Phones: the bars and the caption do not fit on one line, so the caption goes under them. */
+  @media (max-width: 560px) {
+    .shape {
+      flex-wrap: wrap;
+      height: auto;
+      min-height: 40px;
+      row-gap: 10px;
+    }
+    .shape b {
+      flex-basis: 100%;
+      margin-left: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ind,
+    .seg button {
+      transition: none;
+    }
+    .panel,
+    .panel.back {
+      transform: none;
+      transition: opacity 200ms ease;
+    }
+    .panel.on .shape i {
+      animation: none;
+    }
+  }
+</style>

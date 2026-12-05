@@ -1,0 +1,35 @@
+# Words in the first screen's background: the request path through the instance grid
+# (components/Landing.astro, scripts/landing.ts). Keep every node key: the build checks them,
+# and the script places each node by its key. {name} is replaced by the node's name.
+landing:
+  hint: Click anywhere to send traffic
+  rollingOut: "{name}: rolling out"
+  scalingOut: "{name}: scaling out"
+  nodes:
+    users:
+      name: users
+      caption: Requests from the internet
+    edge:
+      name: edge
+      caption: TLS, firewall and caching at the edge
+    gateway:
+      name: gateway
+      caption: Routes each request to the right service
+    api:
+      name: api
+      caption: Stateless pods that scale with load
+    workers:
+      name: workers
+      caption: Background jobs, retried when they fail
+    queue:
+      name: queue
+      caption: Absorbs bursts so nothing is dropped
+    postgres:
+      name: postgres
+      caption: Primary data, backed up and restorable
+    cache:
+      name: cache
+      caption: Hot reads kept away from the database
+    metrics:
+      name: metrics
+      caption: Every hop measured, alerts on what matters

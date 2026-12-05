@@ -1,0 +1,9 @@
+# Short interface strings shared by every page: header, buttons, small states.
+# Keep every key: the build checks them.
+ui:
+  skipLink: Skip to content
+  navLabel: Main
+  footerNavLabel: Footer
+  copyEmail: Copy the email address
+  copied: Copied
+  copiedAnnounce: Email address copied.

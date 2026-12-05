@@ -62,6 +62,8 @@ const caseStudies = defineCollection({
     /** Keep [[METRIC: ...]] until the owner supplies a number they can defend. */
     outcome: text,
     proof: link,
+    /** The line icon on the home page's Selected work accordion. */
+    icon: z.enum(["platform", "data", "portal", "pipeline"]),
     order: z.number().int(),
     draft: z.boolean().default(false),
   }),
@@ -73,6 +75,23 @@ const waysToWork = defineCollection({
     label: text,
     title: text,
     body: text,
+    /**
+     * The small drawing of the engagement's shape: bars as widths (percent of the panel), drawn
+     * left to right. The last bar is yellow: the moment the client gets something.
+     */
+    shape: z.object({
+      bars: z.array(z.number().min(2).max(40)).min(2).max(8),
+      caption: text,
+    }),
+    order: z.number().int(),
+  }),
+});
+
+/** The tool strip under the services: names only, all of them used somewhere on the site. */
+const tools = defineCollection({
+  loader: file("./src/content/tools.yaml"),
+  schema: z.object({
+    name: text,
     order: z.number().int(),
   }),
 });
@@ -90,13 +109,36 @@ const chapters = defineCollection({
   loader: file("./src/content/chapters.yaml"),
   schema: z.object({
     order: z.number().int().min(1).max(7),
+    /** The step's caption under the drawing: a heading and one or two sentences. */
     title: text,
     body: text,
-    /** Service links shown as tags under the chapter. Values are service ids. */
+    /** One or two words for the progress rail above the drawing. */
+    rail: text,
+    /** The step on the orientation screen's seven-step flow: a label and a short note. */
+    flow: z.object({ label: text, note: text }),
+    /**
+     * Engineering-drawing annotations for this step: a card in the side margin with a leader
+     * line to a named point of the drawing (ANCHORS in src/lib/stage-scene.ts). `y` is the
+     * card's centre as a share of the drawing area's height. Hidden below 1000px.
+     */
+    notes: z
+      .array(
+        z.object({
+          side: z.enum(["left", "right"]),
+          y: z.number().min(0).max(1),
+          anchor: z.string().min(1),
+          /** A short mono label, such as a command or a manifest field. */
+          code: text,
+          body: text,
+        }),
+      )
+      .max(3)
+      .default([]),
+    /** Service ids this step proves. Not shown in the story since v2; checked so links stay valid. */
     services: z.array(z.string()).default([]),
-    /** Lines typed into the small terminal under the drawing. A leading "$ " marks a command. */
+    /** Command lines for this step. Not shown since v2 (no terminal in the story); kept for now. */
     terminal: z.array(z.string().min(1)).min(1),
-    /** The last chapter shows live KPIs and the two closing buttons. */
+    /** The last step shows live KPIs and the two closing buttons. */
     live: z.boolean().default(false),
   }),
 });
@@ -144,12 +186,63 @@ const consoleCopy = defineCollection({
   }),
 });
 
+/** Interface strings shared by every page (header, buttons). One entry, id "ui". */
+const ui = defineCollection({
+  loader: file("./src/content/ui.yaml"),
+  schema: z.object({
+    skipLink: text,
+    navLabel: text,
+    footerNavLabel: text,
+    copyEmail: text,
+    copied: text,
+    copiedAnnounce: text,
+  }),
+});
+
+/** Nodes on the first screen's request path, in route order. The script places each by its key. */
+export const landingNodeKeys = [
+  "users",
+  "edge",
+  "gateway",
+  "api",
+  "workers",
+  "queue",
+  "postgres",
+  "cache",
+  "metrics",
+] as const;
+
+const landingNode = z.object({ name: text, caption: text });
+/** A label with a {name} marker for the node it belongs to. */
+const nodeLabel = text.refine((v) => v.includes("{name}"), {
+  message: "Keep the {name} marker in this label.",
+});
+
+/** Copy inside the first screen's background (src/scripts/landing.ts). One entry, id "landing". */
+const landing = defineCollection({
+  loader: file("./src/content/landing.yaml"),
+  schema: z.object({
+    hint: text,
+    rollingOut: nodeLabel,
+    scalingOut: nodeLabel,
+    nodes: z.object(
+      Object.fromEntries(landingNodeKeys.map((k) => [k, landingNode])) as Record<
+        (typeof landingNodeKeys)[number],
+        typeof landingNode
+      >,
+    ),
+  }),
+});
+
 export const collections = {
   services,
   "case-studies": caseStudies,
   "ways-to-work": waysToWork,
+  tools,
   faq,
   chapters,
   pages,
   console: consoleCopy,
+  ui,
+  landing,
 };
