@@ -3,7 +3,7 @@
 | Phase                             | Part A (audit)  | Approved   | Part B (implement) | Branch        | Notes                                                                         |
 | --------------------------------- | --------------- | ---------- | ------------------ | ------------- | ----------------------------------------------------------------------------- |
 | SEO-0 Discovery                   | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `00-baseline-audit.md`; Q1 to Q7 answered (see 01 section 6)                  |
-| SEO-1 Keywords                    | done 2026-12-05 | pending    | n/a                | `seo/program` | `01-keyword-strategy.md`; owner decisions 1 to 5 open                         |
+| SEO-1 Keywords                    | done 2026-12-05 | 2026-12-05 | n/a                | `seo/program` | `01-keyword-strategy.md`; closed. Page map and positioning A approved         |
 | SEO-2 Technical                   | not started     |            | not started        | `seo/program` | Next. F1 canonicals first; approved: remove SLO placeholder, add LinkedIn URL |
 | SEO-3 On-page                     | not started     |            | not started        | `seo/program` |                                                                               |
 | SEO-4 Trust and conversion        | not started     |            | not started        | `seo/program` | F2 email obfuscation, F6 mobile nav                                           |
@@ -32,10 +32,17 @@
   inline embed, popup widget or popup text (all three load Calendly's script and iframe, which
   need CSP changes and add third-party requests). Email obfuscation still to be turned off, because the email shown on every page breaks.
 
+- 2026-12-05: SEO-1 closed. Owner approved the recommendations ("go ahead"): the keyword-to-page
+  map (four use cases as the service pages, `/work` as the services hub, no new service pages
+  now) and positioning option A. Open until SEO-3: a Kubernetes page only if the owner supplies
+  first-hand examples; which buyer to serve first (retainer startups or single projects).
+
 ## Owner actions outstanding
 
-- Decisions 1 to 5 in `01-keyword-strategy.md` section 8 (page map, positioning), SEO-1,
+- Before SEO-3: Kubernetes page examples (or no), and which buyer to serve first, SEO-1,
   2026-12-05.
+- If the Search Console sitemap still shows "Couldn't fetch" on 2026-12-07, tell the next
+  session (see the sitemap note below), SEO-1, 2026-12-05.
 - Branch protection on `main` requiring the `web` check, before the final SEO merge, SEO-1,
   2026-12-05.
 - Edge fixes for `www` and the preview host (private notes P1, P2), SEO-0, 2026-12-05.
@@ -48,11 +55,16 @@
   `email-protection` links or decode script on `/`, `/contact`, `/work`, `/platform` (curl).
 - 2026-12-05: Google Search Console set up. Verified: `google-site-verification` TXT record on
   the apex (dig). Bing Webmaster Tools set up (owner report; not checkable from here).
+- 2026-12-05: sitemap `https://nupurshahalabs.work/sitemap-index.xml` submitted in Search Console;
+  it showed a fetch error. Checked live the same day: the index and `sitemap-0.xml` return 200
+  `text/xml`, are valid, list all 8 indexable pages, and also return 200 to a Googlebot user agent;
+  robots.txt allows them and points to the index. Nothing on the site blocks it, and the error is
+  not caused by unpushed commits. A fetch error right after submitting is common and usually clears
+  on Google's next try. SEO-2 re-checks the status.
 
 ## Where the last session stopped
 
-SEO-1, Part A complete and committed on `seo/program` (`docs/seo/01-keyword-strategy.md`). Next
-step: owner answers decisions 1 to 5 (they can be answered at the start of the SEO-2 session),
-then SEO-2 Part A (technical audit), whose Part B starts with F1 canonicals plus the
-already-approved changes: remove the `/platform` SLO placeholder, add the LinkedIn URL and the Calendly
-URL, `llms.txt` and `FAQPage` markup.
+SEO-1 closed 2026-12-05 and committed on `seo/program`. Next: SEO-2 Part A (technical audit),
+then Part B starting with F1 canonicals plus the already-approved changes: remove the `/platform`
+SLO placeholder, add the LinkedIn and Calendly URLs, `llms.txt` and `FAQPage` markup. Also
+re-check the Search Console sitemap status with the owner.
