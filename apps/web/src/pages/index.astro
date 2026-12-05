@@ -27,7 +27,7 @@ const [page, workPage, studies, faq] = await Promise.all([
 const jsonLd = [websiteNode(), faqNode(faq.map((q) => q.data))];
 ---
 
-<Base description={page.data.description} jsonLd={jsonLd}>
+<Base title={page.data.title} description={page.data.description} jsonLd={jsonLd}>
   <LiveConfig />
   <Story />
 

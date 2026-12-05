@@ -13,7 +13,12 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { study } = Astro.props;
-const page = await getPage("work");
+const [page, studies] = await Promise.all([getPage("work"), getCaseStudies()]);
+const related = study.data.related.map((slug) => {
+  const other = studies.find((s) => s.id === slug);
+  if (!other) throw new Error(`Unknown related use case "${slug}" in ${study.id}`);
+  return other;
+});
 const { Content } = await render(study);
 const path = `/work/${study.id}`;
 const jsonLd = [
@@ -27,8 +32,8 @@ const jsonLd = [
 ---
 
 <Base
-  title={study.data.title}
-  description={study.data.summary}
+  title={study.data.seoTitle ?? study.data.title}
+  description={study.data.description ?? study.data.summary}
   ogImage={`work-${study.id}`}
   ogType="article"
   jsonLd={jsonLd}
@@ -41,7 +46,7 @@ const jsonLd = [
     <h1>{study.data.title}</h1>
     <p class="lede">{study.data.summary}</p>
 
-    <dl class="facts">
+    <dl class:list={["facts", { wide: study.data.showCredentials }]}>
       <div>
         <dt>{str(page, "stackLabel")}</dt>
         <dd>
@@ -56,6 +61,18 @@ const jsonLd = [
         <dt>{str(page, "outcomeLabel")}</dt>
         <dd>{study.data.outcome}</dd>
       </div>
+      {study.data.showCredentials && (
+        <div>
+          <dt>{str(page, "credentialsLabel")}</dt>
+          <dd>
+            <ul class="creds">
+              {site.credentials.map((c) => (
+                <li>{c}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      )}
       <div>
         <dt>{str(page, "proofLabel")}</dt>
         <dd>
@@ -67,6 +84,19 @@ const jsonLd = [
     <div class="prose">
       <Content />
     </div>
+
+    {related.length > 0 && (
+      <nav class="related" aria-label={str(page, "relatedLabel")}>
+        <p class="rlabel">{str(page, "relatedLabel")}</p>
+        <ul>
+          {related.map((r) => (
+            <li>
+              <a href={`/work/${r.id}`}>{r.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
   </article>
   <ContactBand />
 </Base>
@@ -113,8 +143,41 @@ const jsonLd = [
   .facts a {
     font-weight: 600;
   }
+  .facts.wide {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .creds {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .related {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-small);
+  }
+  .rlabel {
+    margin: 0 0 8px;
+    font-size: var(--fs-note);
+    color: var(--mut);
+  }
+  .related ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+  }
+  .related a {
+    font-weight: 600;
+  }
   @media (max-width: 900px) {
-    .facts {
+    .facts,
+    .facts.wide {
       grid-template-columns: minmax(0, 1fr);
     }
   }

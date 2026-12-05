@@ -157,3 +157,41 @@ No site code or content changed in this part.
   truncated to the device width): https://developers.google.com/search/docs/appearance/snippet
 - Google, creating helpful, reliable, people-first content (first-hand expertise, clear focus):
   https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+
+---
+
+## SEO-3 On-page: Part B results
+
+Date: 2026-12-05. The owner approved every proposed change in chat ("everything looks fine, go
+ahead"). Questions 1, 2 and 4 to 7 were not answered, so the items that depend on them were left
+out as planned: no Kubernetes page, use case order unchanged, no retainer terms in W1, no
+compliance tool mention in W2, W3 (cloud infra example) and W4 (`/platform` "planned") not done.
+Copy went through the `humanizer` checklist before it went in.
+
+### What changed
+
+| Item      | Files                                                                | Change                                                                                                                                                                                                                                                   |
+| --------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C1        | `content.config.ts`, `pages/work/[slug].astro`                       | Optional `seoTitle` and `description` on case studies feed `<title>` and the meta description; H1, cards, breadcrumbs and share images keep `title`                                                                                                      |
+| C2        | `pages/index.astro`, `layouts/Base.astro` (comment), `pages/home.md` | Home `<title>` now comes from `home.md`                                                                                                                                                                                                                  |
+| C3        | schema, `[slug].astro`, `work.md`, UC-03                             | `showCredentials: true` on the cloud infra page shows `site.credentials` in a fourth facts cell, labeled "Credentials" (the list includes "6+ years running production", so not "Certifications"). Stacks to one column under 900px like the other cells |
+| C4        | schema, `[slug].astro`, `work.md`, four case studies                 | `related` slugs render a "Related services" line before the contact band. Unknown slugs fail the build                                                                                                                                                   |
+| C5        | schema, `components/ServiceStack.astro`, nine service files          | `useCase` on each service adds a second, quieter link "Read the use case" (with the page title for screen readers) under the proof link. Unknown slugs fail the build                                                                                    |
+| C6        | `pages/platform.astro`, `platform.md` (comment)                      | The unused `nextStep` line now shows above the contact band, with links to the use cases whose proof link is `/platform` (cloud infra, security)                                                                                                         |
+| T1 to T17 | `home.md`, `work.md`, four case studies                              | Titles, descriptions, H1s and ledes as in the Copy table above. Final lengths: titles 55 to 63, descriptions 122 to 159 characters                                                                                                                       |
+| T8        | `home.md`, `work.md`                                                 | "Use cases" became "Consulting services"; "All use cases" became "All services" (home link and the back link on use case pages)                                                                                                                          |
+| W1        | `fractional-devops-retainer.md`                                      | New sections "What a month can include", "On-call and time zones", "How it ends", built from facts on the managed DevOps card, the retainer panel and the FAQ. The duplicate IST line was folded into the on-call section                                |
+| W2        | `security-audit-readiness.md`                                        | New "What this covers" section: the auditor issues the SOC 2 report and a certification body the ISO 27001 certificate; this work is the infrastructure controls and evidence. Summary now says "built to hold up in an audit"                           |
+
+### Checks run (Part B)
+
+| Command                                                                     | Result                                                                                                                                 |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run ci` (apps/web)                                                     | Passed: lint, Prettier, `astro check` 0 errors 0 warnings, build 9 pages                                                               |
+| Scratch parser over `dist/**/*.html`                                        | Titles, descriptions and H1s as intended; every JSON-LD block parses; no broken internal links; no `[[` placeholders                   |
+| `grep` links in `dist/platform.html`, `dist/work/*.html`, `dist/index.html` | Related and platform links point to the right pages; 9 service card use case links                                                     |
+| Preview (`astro preview`, port 4341), desktop and 375px                     | Facts row with credentials, related line and card links render in the existing style; no horizontal scroll at 375px; no console errors |
+
+Not checked here: the live site (waits for the final SEO merge). After it is live, request
+indexing in Search Console for `/`, `/work` and the four use case pages, since their titles
+changed.

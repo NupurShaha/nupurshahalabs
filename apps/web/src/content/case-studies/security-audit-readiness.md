@@ -1,9 +1,14 @@
 ---
 code: UC-02
-title: Infrastructure security and audit readiness
+title: SOC 2 and ISO 27001 infrastructure readiness
 summary: >-
   Technical controls and evidence for SOC 2 Type II and ISO 27001: least-privilege access, network
-  segmentation, audit logging, encryption, secrets, backups and recovery, built to pass audits.
+  segmentation, audit logging, encryption, secrets, backups and recovery, built to hold up in an
+  audit.
+seoTitle: SOC 2 and ISO 27001 Infrastructure Readiness
+description: >-
+  Infrastructure controls and audit evidence for SOC 2 Type II and ISO 27001 on AWS and GCP: access,
+  network, logging, encryption, secrets and backups.
 tags: [Security, Networking]
 stack:
   - AWS IAM and Google Cloud IAM
@@ -18,6 +23,7 @@ outcome: >-
   is safer day to day, not only during audit season.
 proof: { label: See how this site is secured, href: /platform }
 icon: shield
+related: [cloud-infrastructure-management]
 order: 2
 ---
 
@@ -26,6 +32,12 @@ order: 2
 An enterprise customer sent a security questionnaire, a SOC 2 or ISO 27001 audit is coming up,
 or a previous audit left findings on the infrastructure side. I have led the infrastructure part
 of SOC 2 Type II and ISO 27001 audits and know what auditors ask for.
+
+## What this covers
+
+An auditor issues the SOC 2 report, and a certification body issues the ISO 27001 certificate. I
+do neither. My part is the infrastructure: putting the controls in place and collecting the
+evidence the auditor tests.
 
 ## What I cover
 

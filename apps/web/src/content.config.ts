@@ -38,6 +38,8 @@ const services = defineCollection({
     drawing: z.enum(drawingKeys),
     /** Words inside the card's animated drawing (see src/lib/drawings.ts for the keys). */
     drawingLabels: z.record(z.string(), text).default({}),
+    /** The matching use case page (a case study slug): a second link on the card. */
+    useCase: z.string().optional(),
     order: z.number().int(),
   }),
 });
@@ -55,8 +57,13 @@ const caseStudies = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/case-studies" }),
   schema: z.object({
     code: z.string().regex(/^UC-\d{2}$/),
+    /** The H1, cards, breadcrumbs and share image. */
     title: text,
+    /** The lede and card text. */
     summary: text,
+    /** Search fields: the <title> (site name is added) and meta description, when they differ. */
+    seoTitle: text.optional(),
+    description: text.optional(),
     tags: z.array(z.enum(caseStudyTags)).min(1),
     stack: z.array(text).min(1),
     /** Keep [[METRIC: ...]] until the owner supplies a number they can defend. */
@@ -64,6 +71,10 @@ const caseStudies = defineCollection({
     proof: link,
     /** The line icon on the home page's Selected work accordion. */
     icon: z.enum(["platform", "data", "portal", "pipeline", "shield", "calendar"]),
+    /** Show site.credentials in the facts row (from site.config.ts, never copied here). */
+    showCredentials: z.boolean().default(false),
+    /** Other use cases to link at the end of the page (case study slugs). */
+    related: z.array(z.string()).default([]),
     order: z.number().int(),
     draft: z.boolean().default(false),
   }),

@@ -14,5 +14,6 @@ drawingLabels:
   replaced: "replaced"
   scaled: "scaled 2 to 4"
 drawing: kubernetes
+useCase: cloud-infrastructure-management
 order: 3
 ---

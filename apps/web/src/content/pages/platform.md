@@ -10,6 +10,7 @@ lede: >-
 strings:
   # Small label on the page's share image (src/lib/og-cards.ts).
   ogLabel: Platform
+  # Shown above the contact band, with links to the use cases whose proof is this page.
   nextStep: Want a platform like this for your team?
 ---
 

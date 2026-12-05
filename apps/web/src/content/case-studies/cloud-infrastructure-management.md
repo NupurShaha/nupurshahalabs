@@ -1,9 +1,13 @@
 ---
 code: UC-03
-title: End-to-end cloud infrastructure management
+title: AWS and GCP cloud infrastructure management
 summary: >-
   Design, build and day-to-day running of AWS and GCP infrastructure for SaaS, fintech and
   compliance products: Kubernetes, Terraform, CI/CD, observability and production operations.
+seoTitle: AWS and GCP Infrastructure Management for SaaS
+description: >-
+  Design, build and day-to-day running of AWS and GCP infrastructure for SaaS teams: Kubernetes on
+  GKE and EKS, Terraform, CI/CD, observability and on-call.
 tags: [Kubernetes, CI/CD, Observability, Networking]
 stack:
   - AWS and Google Cloud (GCP)
@@ -18,6 +22,8 @@ outcome: >-
   reproducible, deploys that are routine, alerts that mean something and costs that make sense.
 proof: { label: See a platform built end to end, href: /platform }
 icon: platform
+showCredentials: true
+related: [security-audit-readiness]
 order: 3
 ---
 

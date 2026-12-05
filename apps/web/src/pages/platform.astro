@@ -2,9 +2,11 @@
 import { render } from "astro:content";
 import ContactBand from "../components/ContactBand.astro";
 import Base from "../layouts/Base.astro";
-import { getPage } from "../lib/content";
+import { getCaseStudies, getPage, str } from "../lib/content";
 
-const page = await getPage("platform");
+const [page, studies] = await Promise.all([getPage("platform"), getCaseStudies()]);
+// The use cases this platform is proof for: those whose proof link points here.
+const proves = studies.filter((s) => s.data.proof.href === "/platform");
 const { Content } = await render(page);
 ---
 
@@ -15,6 +17,18 @@ const { Content } = await render(page);
     <div class="prose">
       <Content />
     </div>
+    {proves.length > 0 && (
+      <nav class="next" aria-label={str(page, "nextStep")}>
+        <p class="nlabel">{str(page, "nextStep")}</p>
+        <ul>
+          {proves.map((s) => (
+            <li>
+              <a href={`/work/${s.id}`}>{s.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
   </article>
   <ContactBand />
 </Base>
@@ -25,5 +39,26 @@ const { Content } = await render(page);
   }
   .lede {
     max-width: 38em;
+  }
+  .next {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .nlabel {
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .next ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    font-size: var(--fs-small);
+  }
+  .next a {
+    font-weight: 600;
   }
 </style>

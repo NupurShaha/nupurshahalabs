@@ -13,5 +13,6 @@ drawingLabels:
   alert: "Alert fired, paged"
   ok: "Back under target"
 drawing: observability
+useCase: cloud-infrastructure-management
 order: 6
 ---

@@ -43,10 +43,15 @@
   now) and positioning option A. Open until SEO-3: a Kubernetes page only if the owner supplies
   first-hand examples; which buyer to serve first (retainer startups or single projects).
 
+- 2026-12-05: SEO-3 approvals (owner, in chat): all proposed changes approved. Questions 1, 2 and
+  4 to 7 unanswered, so the dependent items were left out (see `03-on-page.md` Part B).
+
 ## Owner actions outstanding
 
-- SEO-3 questions 1 to 7 in `03-on-page.md` (includes the Kubernetes page and which buyer to
-  serve first, open since SEO-1), SEO-3, 2026-12-05.
+- SEO-3 questions 1, 2 and 4 to 7 in `03-on-page.md` (Kubernetes page, which buyer first, retainer
+  terms, compliance tool, a cloud infra example, `/platform` "planned"), SEO-3, 2026-12-05.
+- After the final SEO merge: request indexing for `/`, `/work` and the four use case pages, SEO-3,
+  2026-12-05.
 - Branch protection on `main` requiring the `web` check, before the final SEO merge, SEO-1,
   2026-12-05.
 - Edge fixes for `www` and the preview host (private notes P1, P2; owner unsure, deferred),
@@ -73,7 +78,6 @@
 
 ## Where the last session stopped
 
-SEO-3 Part A done 2026-12-05 and committed on `seo/program`: findings O1 to O12 and proposed
-changes in `03-on-page.md`. No site code or content changed. Next: the owner answers the seven
-questions in `03-on-page.md` (two carried over from SEO-1), then SEO-3 Part B implements the
-approved items.
+SEO-3 closed 2026-12-05: Part A and Part B committed on `seo/program`. Items W3 and W4 and the
+order of the use cases wait on the owner's answers (see Owner actions). Next: SEO-4 Part A (trust
+and conversion).

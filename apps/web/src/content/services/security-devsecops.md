@@ -14,5 +14,6 @@ drawingLabels:
   caption: "WAF, rate limits, signed images"
   blocked: "Blocked"
 drawing: security
+useCase: security-audit-readiness
 order: 8
 ---

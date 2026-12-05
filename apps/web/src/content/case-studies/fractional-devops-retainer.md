@@ -2,8 +2,13 @@
 code: UC-04
 title: Fractional DevOps and retainer consulting
 summary: >-
-  Senior DevOps and SRE support without a full-time hire: a monthly retainer or a scoped engagement,
-  with agreed hours, clear outcomes and regular updates.
+  Fractional DevOps and SRE for SaaS startups: senior help with Kubernetes, CI/CD, databases and
+  audits, without a full-time hire. A monthly retainer or a scoped engagement, with agreed hours and
+  regular updates.
+seoTitle: Fractional DevOps Engineer and Retainer Support
+description: >-
+  Fractional DevOps and SRE for SaaS startups: senior help with Kubernetes, CI/CD, databases and
+  audits on a monthly retainer, without a full-time hire.
 tags: [Kubernetes, CI/CD, Observability]
 stack:
   - Monthly retainer
@@ -15,6 +20,7 @@ outcome: >-
   infrastructure backlog moving.
 proof: { label: Discuss an engagement, href: /contact }
 icon: calendar
+related: [cloud-infrastructure-management]
 order: 4
 ---
 
@@ -34,4 +40,21 @@ has left, or the infrastructure backlog keeps losing to product work.
   documentation as I go.
 
 I have supported different clients on retainers and project contracts, each with its own scope,
-hours and expectations. I work in IST, with US hours available.
+hours and expectations.
+
+## What a month can include
+
+Most months mix planned work with whatever broke. That usually means incident response, upgrades
+and patching, a look at the cloud bill, and the infrastructure backlog your team never gets to. The
+written scope sets the order, and an incident goes to the front of it.
+
+## On-call and time zones
+
+I work in IST and keep US hours available for calls, handovers and on-call. After every incident
+you get a short write-up: what happened, what I changed, and what should stop it from coming back.
+
+## How it ends
+
+The work lives in your repositories and tools, documented as I go. When the engagement ends, or
+you hire someone full time, you get a proper handover, with runbooks your team can repeat without
+me.

@@ -4,14 +4,27 @@
  * cards. Each card slides over the previous one; covered cards scale down 4% per layer.
  * The card drawing animates only while the card is in front (src/scripts/services.ts).
  */
-import { getPage, getServices, str } from "../lib/content";
+import { getCaseStudies, getPage, getServices, str } from "../lib/content";
 import { buildDrawing, drawingKeyframes } from "../lib/drawings";
 import { site } from "../site.config";
 
-const [page, services] = await Promise.all([getPage("home"), getServices()]);
+const [page, workPage, services, studies] = await Promise.all([
+  getPage("home"),
+  getPage("work"),
+  getServices(),
+  getCaseStudies(),
+]);
+/** The use case page a card links to, if it names one. */
+const useCaseOf = (slug?: string) => {
+  if (!slug) return undefined;
+  const study = studies.find((s) => s.id === slug);
+  if (!study) throw new Error(`Unknown use case "${slug}" on a service card`);
+  return study;
+};
 const used = new Set<string>();
 const cards = services.map((s) => ({
   s,
+  useCase: useCaseOf(s.data.useCase),
   drawing: buildDrawing(s.data.drawing, s.data.drawingLabels, used),
 }));
 const keyframes = drawingKeyframes(used);
@@ -40,7 +53,7 @@ const proofHref = (href: string) =>
       </ol>
     </div>
     <ol class="cards" data-cards>
-      {cards.map(({ s, drawing }, i) => (
+      {cards.map(({ s, useCase, drawing }, i) => (
         <li class="card" id={`svc-${s.id}`} style={`--i:${i}`} aria-labelledby={`svc-${s.id}-t`}>
           <div class="ctext">
             <span class="num">
@@ -58,12 +71,20 @@ const proofHref = (href: string) =>
                 <b>{str(page, "timelineLabel")}</b>
                 {s.data.timeline}
               </span>
-              <a
-                href={proofHref(s.data.proof.href)}
-                data-tab={site.features.liveConsole ? s.data.proof.tab : undefined}
-              >
-                {s.data.proof.label}
-              </a>
+              <span class="links">
+                <a
+                  href={proofHref(s.data.proof.href)}
+                  data-tab={site.features.liveConsole ? s.data.proof.tab : undefined}
+                >
+                  {s.data.proof.label}
+                </a>
+                {useCase && (
+                  <a class="uc" href={`/work/${useCase.id}`}>
+                    {str(workPage, "readMore")}
+                    <span class="visually-hidden">: {useCase.data.title}</span>
+                  </a>
+                )}
+              </span>
             </div>
           </div>
           <div class={`ill ill-${drawing.cls}`} aria-hidden="true" set:html={drawing.svg} />
@@ -215,6 +236,16 @@ const proofHref = (href: string) =>
   .card .meta a {
     color: var(--ink);
     font-weight: 600;
+  }
+  .card .meta .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px 18px;
+  }
+  .card .meta a.uc {
+    font-weight: 500;
+    color: var(--mut);
   }
 
   /* Drawings */
