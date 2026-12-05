@@ -129,6 +129,7 @@ export const ANCHORS: Record<string, [number, number]> = {
   network: P(-60, 280, 0),
   machine: P(360, 250, 12),
   "machine-front": P(0, 300, 12),
+  "machine-right": P(360, 0, 12),
   "ns-web": nsTop(0),
   "ns-gitops": nsTop(1),
   "ns-observe": nsTop(2),
@@ -197,7 +198,7 @@ export function buildScene(L: StageLabels): string {
     .map((p) => `<path class="thin" d="M${top(p.id).map(f)}L${o1.map(f)}"/>`)
     .join("")}</g>`;
   h += `<g id="chart"><rect x="40" y="560" width="270" height="150" rx="10" class="t"/><text x="58" y="590">${esc(L.chart)}</text><path id="spark" class="ln" style="stroke-width:2" d="M58 680L84 664L110 670L136 648L162 656L188 636L214 644L240 622L266 632L292 612"/><text id="sparkv" x="292" y="590" text-anchor="end"></text></g>`;
-  h += `<g id="tag"><path class="thin" d="M820 590L812 392"/><rect x="690" y="590" width="290" height="114" rx="10" class="t"/><text x="718" y="622">${esc(L.bill)}</text><text x="718" y="664" class="big">${esc(L.amount)}</text><text x="718" y="690" class="small">${esc(L.aws)}</text></g>`;
+  h += `<g id="tag"><path class="thin" d="M905 590L812 392"/><rect x="690" y="590" width="290" height="114" rx="10" class="t"/><text x="718" y="622">${esc(L.bill)}</text><text x="718" y="664" class="big">${esc(L.amount)}</text><text x="718" y="690" class="small">${esc(L.aws)}</text></g>`;
   h +=
     lab(92, 410, L.vcn, 1, "start", "lvcn") +
     lab(930, 470, L.subnet, 1, "end", "lsub") +

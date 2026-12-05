@@ -160,11 +160,12 @@
   rail: Cost
   flow: { label: Cost, note: Sized to use }
   notes:
+    # deploy/apps/sandbox/quota.yaml
     - side: right
-      y: 0.62
-      anchor: cost
-      code: $0 a month
-      body: Fits in Oracle's free tier. A similar Arm machine on AWS is about $86 a month.
+      y: 0.3
+      anchor: machine-right
+      code: "kind: ResourceQuota"
+      body: The demo namespace is capped at 100m of CPU and 5 pods, so breaking it costs nothing.
     # Node CPU requests measured with kubectl on 2026-12-05. Refresh when workloads change.
     - side: left
       y: 0.4

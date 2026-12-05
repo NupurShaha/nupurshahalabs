@@ -62,6 +62,12 @@ export interface SiteConfig {
      * Off (the approved design): steps only dim the other parts and the drawing stays put.
      */
     storyCamera: boolean;
+    /**
+     * The build story settles on its steps: when a scroll gesture ends inside the story, the page
+     * glides on to the next step in that direction, so a small scroll is enough and no step is
+     * left half way. Off: free scrolling.
+     */
+    storySnap: boolean;
     /** Read-only cluster console on the home page. */
     liveConsole: boolean;
     /** The "Delete a demo pod" button inside the console. */
@@ -121,6 +127,7 @@ export const site: SiteConfig = {
   features: {
     landingTraffic: true,
     storyCamera: false,
+    storySnap: true,
     liveConsole: true,
     chaosButton: true,
     liveData: "auto",

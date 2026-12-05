@@ -3,8 +3,11 @@
  * mockup's M.stage(). The drawing is server rendered finished; this builds it layer by layer.
  *
  * - set(n): show layers [0, n) at once.
- * - build(a, b, pace): animate layers a to b with WAAPI build-ins (pods arrive with shrinking
- *   gaps, the first ones lead). Returns the total time in ms.
+ * - build(a, b, pace, own): animate layers a to b with WAAPI build-ins (pods arrive with shrinking
+ *   gaps, the first ones lead). Layers below `own` belong to steps the visitor scrolled past and
+ *   catch up quickly, so the step's own layers never wait. Returns the total time in ms.
+ *   Build-ins animate from 0 to the element's own opacity (implicit end keyframe), so a part that
+ *   is dimmed by focus() builds in dimmed instead of flashing at full strength.
  * - focus(ch): dim everything except a step's parts; with the camera on, ease #cam onto them.
  * - play(ch): the short story for steps 3 to 5 (deploy token, tunnel packet and blocked request,
  *   pod killed and replaced).
@@ -53,7 +56,7 @@ const FOCUS: Record<number, string[]> = {
   ],
   4: ["cloud", "tun", "CH4", "bad", "pk1", "pk2", "w1", "s1", "s2"],
   5: ["scr", "chart", "lprom", "o1", "w3", "al1", "al2", "PODS"],
-  6: ["tag", "node", "lmach"],
+  6: ["tag", "node", "lmach", "ns0", "ns1", "ns2", "ns3", "PODS"],
 };
 /** Camera per step, in drawing units: centre x, y and scale. Index 0 is step 1. */
 const CAMERA = [
@@ -67,10 +70,12 @@ const CAMERA = [
 ];
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 const DRAWN = new Set(["vcn", "sub", "pipe"]);
+/** Pace for catch-up layers (steps the visitor scrolled past). */
+const CATCH_UP = 0.4;
 
 export interface Stage {
   set(n: number): void;
-  build(a: number, b: number, pace?: number): number;
+  build(a: number, b: number, pace?: number, own?: number): number;
   focus(ch: number): void;
   play(ch: number): void;
   ambient(on: boolean): void;
@@ -152,13 +157,14 @@ export function createStage(svg: SVGSVGElement, opts: { camera: boolean; reduce:
     ghost.classList.toggle("off", n >= 4);
   }
 
-  function build(a: number, b: number, pace = 1) {
+  function build(a: number, b: number, base = 1, own = a) {
     if (opts.reduce) {
       set(b);
       return 0;
     }
     let t = 0;
     for (let i = a; i < b; i++) {
+      const pace = i < own ? base * CATCH_UP : base;
       let k = 0;
       for (const el of layerEls[i] ?? []) {
         el.classList.remove("off");
@@ -166,10 +172,10 @@ export function createStage(svg: SVGSVGElement, opts: { camera: boolean; reduce:
         let delay = t;
         if (el.classList.contains("pod")) {
           // Shrinking gaps: the first pods lead, the rest arrive together.
-          delay = t + Math.round(260 * (1 - (1 - Math.min(k, 8) / 8) ** 2));
+          delay = t + Math.round(260 * pace * (1 - (1 - Math.min(k, 8) / 8) ** 2));
           k++;
         }
-        if (isLabel) delay = t + 220;
+        if (isLabel) delay = t + 220 * pace;
         if (DRAWN.has(el.id) && el instanceof SVGPathElement) {
           const len = el.getTotalLength();
           el.animate(
@@ -180,7 +186,7 @@ export function createStage(svg: SVGSVGElement, opts: { camera: boolean; reduce:
             { duration: 620 * pace, delay, easing: "linear", fill: "backwards" },
           );
         } else if (isLabel || el.id === "tun" || el.id === "scr") {
-          el.animate([{ opacity: 0 }, { opacity: 1 }], {
+          el.animate([{ opacity: 0 }], {
             duration: 320 * pace,
             delay,
             easing: "ease",
@@ -188,10 +194,7 @@ export function createStage(svg: SVGSVGElement, opts: { camera: boolean; reduce:
           });
         } else {
           el.animate(
-            [
-              { opacity: 0, transform: "translateY(-22px)" },
-              { opacity: 1, transform: "translateY(0)" },
-            ],
+            [{ opacity: 0, transform: "translateY(-22px)" }, { transform: "translateY(0)" }],
             { duration: 560 * pace, delay, easing: EASE_OUT, fill: "backwards" },
           );
         }
@@ -200,7 +203,7 @@ export function createStage(svg: SVGSVGElement, opts: { camera: boolean; reduce:
     }
     built = b;
     if (b >= 4) later(() => ghost.classList.add("off"), t);
-    return t + 560 * pace;
+    return t + 560 * base;
   }
 
   function focus(ch: number) {

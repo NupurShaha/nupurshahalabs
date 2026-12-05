@@ -12,12 +12,13 @@ import { createStage, UPTO } from "./stage";
 
 interface StoryData {
   camera: boolean;
+  snap: boolean;
   badges: { snapshot: string; live: string };
 }
 
 const LAND = 0.55;
 const ORIENT = 0.45;
-const STEP = 0.33;
+const STEP = 0.4;
 /** Stories for steps 3 to 5 start once the step has settled, so fast scrolling skips them. */
 const STORY_DELAY = 800;
 
@@ -72,7 +73,8 @@ export function initStory(): void {
       return;
     }
     const n = UPTO[i] ?? 0;
-    if (n > stage.built) stage.build(stage.built, n);
+    // Layers of steps scrolled past catch up quickly; this step's own layers get full time.
+    if (n > stage.built) stage.build(stage.built, n, 1, Math.max(stage.built, UPTO[i - 1] ?? 0));
     else if (n < stage.built) stage.set(n);
     // With the camera on, the leader lines follow it when it settles (annotations.ts).
     stage.focus(i);
@@ -102,13 +104,18 @@ export function initStory(): void {
   addEventListener("scroll", queue, { passive: true });
   addEventListener("resize", queue);
 
+  /** Where each step rests: the landing, the orientation screen, then the middle of each step. */
+  const rest = (step: number) =>
+    step < 0 ? 0 : step === 0 ? LAND + ORIENT * 0.6 : LAND + ORIENT + STEP * (step - 0.5);
   const go = (at: number) =>
     scrollTo({ top: top() + innerHeight * at, behavior: reduce ? "auto" : "smooth" });
+  // Settling is motion the visitor did not ask for, so reduced motion keeps free scrolling.
+  if (data.snap && !reduce) initSettle(root, [-1, 0, 1, 2, 3, 4, 5, 6, 7].map(rest));
   root.querySelector(".rail")?.addEventListener("click", (ev) => {
     const a = (ev.target as Element).closest<HTMLAnchorElement>("a[data-step]");
     if (!a) return;
     ev.preventDefault();
-    go(LAND + ORIENT + STEP * (Number(a.dataset.step) - 1 + 0.2));
+    go(rest(Number(a.dataset.step)));
   });
   // "See how it's built" and the header's "How it's built": glide to the orientation screen.
   // Without this the link still lands there, on the #build marker.
@@ -119,7 +126,7 @@ export function initStory(): void {
     const url = new URL(a.href, location.href);
     if (url.hash !== "#build" || url.pathname !== location.pathname) return;
     ev.preventDefault();
-    go(LAND + ORIENT * 0.6);
+    go(rest(0));
   });
 
   new IntersectionObserver((es) => {
@@ -130,6 +137,62 @@ export function initStory(): void {
   document.addEventListener("visibilitychange", syncAmbient);
 
   onScroll();
+}
+
+/**
+ * Settle: when a scroll gesture ends inside the story, glide to a resting place (the landing,
+ * the orientation screen or the middle of a step), in the direction the visitor was going. A
+ * nudge smaller than DEAD_ZONE settles back instead. It never moves the page while a finger is
+ * down or while the visitor is still scrolling (any new input cancels a smooth scroll), and it
+ * leaves the page alone below the last step. CSS scroll snapping was tried first: Chrome snapped
+ * a single wheel tick on the landing straight back to the top.
+ */
+const DEAD_ZONE = 0.04;
+const IDLE_MS = 140;
+
+function initSettle(root: HTMLElement, at: number[]) {
+  const last = at[at.length - 1] ?? 0;
+  let prevY = scrollY;
+  let dir = 0;
+  let touching = false;
+  let timer = 0;
+
+  function settle() {
+    if (touching) return;
+    const vh = innerHeight;
+    const y = -root.getBoundingClientRect().top / vh;
+    if (y <= 0.001 || y >= last + DEAD_ZONE) return;
+    const near = at.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a));
+    let target = near;
+    if (Math.abs(near - y) > DEAD_ZONE) {
+      target =
+        dir > 0 ? (at.find((p) => p > y) ?? last) : ([...at].reverse().find((p) => p < y) ?? 0);
+    }
+    if (Math.abs(target - y) * vh < 2) return;
+    scrollTo({ top: scrollY + (target - y) * vh, behavior: "smooth" });
+  }
+  const arm = () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(settle, IDLE_MS);
+  };
+  addEventListener(
+    "scroll",
+    () => {
+      const d = scrollY - prevY;
+      if (d) dir = Math.sign(d);
+      prevY = scrollY;
+      if (!("onscrollend" in window)) arm();
+    },
+    { passive: true },
+  );
+  // scrollend fires once the gesture, momentum included, is over; older browsers use the timer.
+  addEventListener("scrollend", () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(settle, 40);
+  });
+  addEventListener("touchstart", () => ((touching = true), clearTimeout(timer)), { passive: true });
+  addEventListener("touchend", () => ((touching = false), arm()), { passive: true });
+  addEventListener("touchcancel", () => ((touching = false), arm()), { passive: true });
 }
 
 /**

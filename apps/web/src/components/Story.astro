@@ -63,6 +63,7 @@ const stepCount = (n: number) =>
   str(page, "stepCount").replace("{n}", String(n)).replace("{total}", String(chapters.length));
 const storyData = JSON.stringify({
   camera: site.features.storyCamera,
+  snap: site.features.storySnap,
   badges: { snapshot: str(page, "snapshotBadge"), live: str(page, "liveBadge") },
 });
 const liveTiles = [
@@ -140,27 +141,29 @@ const liveTiles = [
             <p>{ch.data.body}</p>
             {ch.data.live && (
               <>
-                <div class="kpis" data-live-tiles aria-live="off">
-                  {liveTiles.map(([key, label]) => (
-                    <span data-tile-wrap={key}>
-                      <b class="num" data-tile={key}>
-                        &hellip;
-                      </b>
-                      {label}
+                <div class="fin">
+                  <div class="kpis" data-live-tiles aria-live="off">
+                    {liveTiles.map(([key, label]) => (
+                      <span data-tile-wrap={key}>
+                        <b class="num" data-tile={key}>
+                          &hellip;
+                        </b>
+                        {label}
+                      </span>
+                    ))}
+                    <span class="badge" data-live-badge>
+                      {str(page, "sampleBadge")}
                     </span>
-                  ))}
-                  <span class="badge" data-live-badge>
-                    {str(page, "sampleBadge")}
-                  </span>
-                </div>
-                <div class="ctas">
-                  <a class="btn primary" href={insideHref}>
-                    {str(page, "liveCta")}
-                    <Arrow />
-                  </a>
-                  <a class="btn" href="#contact">
-                    {site.primaryCta.shortLabel}
-                  </a>
+                  </div>
+                  <div class="ctas">
+                    <a class="btn primary" href={insideHref}>
+                      {str(page, "liveCta")}
+                      <Arrow />
+                    </a>
+                    <a class="btn" href="#contact">
+                      {site.primaryCta.shortLabel}
+                    </a>
+                  </div>
                 </div>
               </>
             )}
@@ -178,13 +181,13 @@ const liveTiles = [
 
 <style is:global>
   /* One pin holds the landing, the orientation screen and the seven steps. The scroll length is
-     the landing handover (0.55), the orientation screen (0.45) and seven steps of 0.33 viewports,
+     the landing handover (0.55), the orientation screen (0.45) and seven steps of 0.4 viewports,
      plus a little slack before the pin releases. These numbers are LAND, ORIENT and STEP in
      src/scripts/story.ts. The section slides under the translucent sticky header (its height plus
      its 1px border), so the first screen is exactly one viewport. */
   .story {
     position: relative;
-    height: calc(100svh + 336svh);
+    height: calc(100svh + 385svh);
     margin-top: calc(-1 * (var(--header-h) + 1px));
   }
   .story .pin {
@@ -442,19 +445,30 @@ const liveTiles = [
     justify-items: center;
     gap: 8px;
   }
+  /* Every caption shares one cell, so the caption area is as tall as the tallest one and the
+     drawing above it never moves between steps. The old caption fades out quickly while the new
+     one rises in just behind it. */
   .story.is-live .cap > div {
-    display: none;
+    grid-area: 1 / 1;
+    align-self: start;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition:
+      opacity 0.15s ease,
+      transform 0s linear 0.15s,
+      visibility 0s linear 0.15s;
   }
   .story.is-live .cap > div.on {
-    display: grid;
-    animation: story-cap-up 0.45s var(--ease-out) both;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.3s ease 0.06s,
+      transform 0.45s var(--ease-out) 0.06s,
+      visibility 0s;
   }
-  @keyframes story-cap-up {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-  }
+
   .story .cap .k {
     font: 500 var(--fs-note) var(--mono);
     color: var(--ink);
@@ -482,10 +496,23 @@ const liveTiles = [
     color: var(--mut);
   }
   .story .cap .kpis b {
+    display: inline-flex;
+    height: 1.2em;
+    line-height: 1.2em;
+    overflow: hidden;
     color: var(--ink);
     font-weight: 600;
     font-size: 22px;
     margin-right: 6px;
+  }
+  /* The finale's numbers and buttons share a row on wide screens and wrap on narrow ones. */
+  .story .cap .fin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px 36px;
+    margin-top: 6px;
   }
   .story .cap .kpis [data-tile-wrap] {
     display: inline-flex;
@@ -517,7 +544,6 @@ const liveTiles = [
     gap: 12px;
     flex-wrap: wrap;
     justify-content: center;
-    margin-top: 6px;
   }
   @media (scripting: none) {
     .story .cap .kpis {
@@ -705,8 +731,10 @@ const liveTiles = [
 
   /* Still frames: no rise on the caption, orientation or flow; the camera and dimming jump. */
   @media (prefers-reduced-motion: reduce) {
+    .story.is-live .cap > div,
     .story.is-live .cap > div.on {
-      animation: none;
+      transform: none;
+      transition: none;
     }
     .story .orient,
     .story .flow li,
