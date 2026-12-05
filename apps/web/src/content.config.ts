@@ -90,13 +90,18 @@ const chapters = defineCollection({
   loader: file("./src/content/chapters.yaml"),
   schema: z.object({
     order: z.number().int().min(1).max(7),
+    /** The step's caption under the drawing: a heading and one or two sentences. */
     title: text,
     body: text,
-    /** Service links shown as tags under the chapter. Values are service ids. */
+    /** One or two words for the progress rail above the drawing. */
+    rail: text,
+    /** The step on the orientation screen's seven-step flow: a label and a short note. */
+    flow: z.object({ label: text, note: text }),
+    /** Service ids this step proves. Not shown in the story since v2; checked so links stay valid. */
     services: z.array(z.string()).default([]),
-    /** Lines typed into the small terminal under the drawing. A leading "$ " marks a command. */
+    /** Command lines for this step. Not shown since v2 (no terminal in the story); kept for now. */
     terminal: z.array(z.string().min(1)).min(1),
-    /** The last chapter shows live KPIs and the two closing buttons. */
+    /** The last step shows live KPIs and the two closing buttons. */
     live: z.boolean().default(false),
   }),
 });

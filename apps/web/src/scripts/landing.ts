@@ -73,11 +73,13 @@ const esc = (s: string) =>
 
 export function initLanding(): void {
   const root = document.querySelector<HTMLElement>(".landing");
-  const pin = root?.querySelector<HTMLElement>(".pin");
+  // The landing is the first layer of the story's pin; scroll is measured from the story's top.
+  const pin = root?.closest<HTMLElement>(".pin");
+  const host = root?.closest<HTMLElement>(".story");
   const landIn = root?.querySelector<HTMLElement>(".land-in");
   const land = root?.querySelector<HTMLElement>(".land");
   const cue = root?.querySelector<HTMLElement>(".cue");
-  if (!root || !pin || !landIn || !land || !cue) return;
+  if (!root || !pin || !host || !landIn || !land || !cue) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fleet = root.querySelector<HTMLElement>(".fleet");
   const bg = fleet && root.dataset.landing ? initBackground(root, pin, fleet, reduce) : null;
@@ -87,7 +89,7 @@ export function initLanding(): void {
   const onScroll = () => {
     raf = 0;
     const vh = innerHeight;
-    const y = Math.max(0, -root.getBoundingClientRect().top);
+    const y = Math.max(0, -host.getBoundingClientRect().top);
     const p0 = clamp(y / (vh * LAND));
     const e = p0 * p0 * (3 - 2 * p0);
     if (fleet) {
@@ -585,6 +587,8 @@ function initBackground(root: HTMLElement, pin: HTMLElement, fleet: HTMLElement,
     let praf = 0;
     const onPointer = () => {
       praf = 0;
+      // The pin also holds the build stage; once handed over, the pointer is over that instead.
+      if (away) mx = my = -999;
       hoverInst();
       hoverTraf();
     };

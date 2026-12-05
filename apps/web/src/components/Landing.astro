@@ -1,8 +1,9 @@
 ---
 /**
  * The first screen: a few centered lines over a live instance grid with the request path running
- * through its gutters (Hero D, "Instances + traffic"). The copy is plain HTML; the background SVGs
- * are empty here and drawn by src/scripts/landing.ts, because the grid depends on the viewport.
+ * through its gutters (Hero D, "Instances + traffic"). It is the first layer inside the story's pin
+ * (Story.astro). The copy is plain HTML; the background SVGs are empty here and drawn by
+ * src/scripts/landing.ts, because the grid depends on the viewport.
  * features.landingTraffic in site.config.ts switches the background off.
  */
 import { getLanding, getPage, str } from "../lib/content";
@@ -14,41 +15,39 @@ const traffic = site.features.landingTraffic;
 const data = traffic ? JSON.stringify(landing) : undefined;
 ---
 
-<section class="landing" aria-labelledby="landing-title" data-landing={data}>
-  <div class="pin">
-    {traffic && (
-      <div class="fleet" aria-hidden="true">
-        <svg class="bg-inst" />
-        <svg class="bg-traf" />
-      </div>
-    )}
-    <div class="land">
-      <div class="land-in">
-        <h1 id="landing-title" class="in" style="--d: 120ms">
-          {page.data.heading}
-        </h1>
-        {page.data.lede && (
-          <p class="sub in" style="--d: 220ms">
-            {page.data.lede}
-          </p>
-        )}
-        <div class="ctas in" style="--d: 300ms">
-          <a class="btn primary" href={bookingHref()}>
-            {site.primaryCta.label}
-            <Arrow />
-          </a>
-          <a class="btn" href="#build">
-            {str(page, "secondaryCta")}
-          </a>
-        </div>
-      </div>
-      <p class="cue in" style="--d: 900ms" aria-hidden="true">
-        <span class="m"></span>
-        <span>{str(page, "scrollHint")}</span>
-      </p>
+<div class="landing" data-landing={data}>
+  {traffic && (
+    <div class="fleet" aria-hidden="true">
+      <svg class="bg-inst" />
+      <svg class="bg-traf" />
     </div>
+  )}
+  <div class="land">
+    <div class="land-in">
+      <h1 id="landing-title" class="in" style="--d: 120ms">
+        {page.data.heading}
+      </h1>
+      {page.data.lede && (
+        <p class="sub in" style="--d: 220ms">
+          {page.data.lede}
+        </p>
+      )}
+      <div class="ctas in" style="--d: 300ms">
+        <a class="btn primary" href={bookingHref()}>
+          {site.primaryCta.label}
+          <Arrow />
+        </a>
+        <a class="btn" href="#build">
+          {str(page, "secondaryCta")}
+        </a>
+      </div>
+    </div>
+    <p class="cue in" style="--d: 900ms" aria-hidden="true">
+      <span class="m"></span>
+      <span>{str(page, "scrollHint")}</span>
+    </p>
   </div>
-</section>
+</div>
 
 <script>
   import { initLanding } from "../scripts/landing";
@@ -56,19 +55,16 @@ const data = traffic ? JSON.stringify(landing) : undefined;
 </script>
 
 <style is:global>
-  /* Exactly one viewport: the section slides under the translucent sticky header, so the scroll
-     cue sits inside the first screen. The pin is sticky so a later phase can hold it longer. */
+  /* Fills the story's pin (one viewport, under the translucent header). */
   .landing {
-    position: relative;
-    height: 100svh;
-    /* The header is --header-h plus its 1px bottom border. */
-    margin-top: calc(-1 * (var(--header-h) + 1px));
+    position: absolute;
+    inset: 0;
   }
-  .landing .pin {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    overflow: hidden;
+  @media (scripting: none) {
+    .landing {
+      position: relative;
+      height: 100svh;
+    }
   }
 
   /* Background. Idle tiles are outlines, running ones grey, busy ones ink; a deploy rolls through

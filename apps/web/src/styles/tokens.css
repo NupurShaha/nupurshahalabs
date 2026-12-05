@@ -36,7 +36,8 @@
   --fs-note: 13px;
   --fs-h1: clamp(36px, 4.3vw, 54px);
   --fs-h2: clamp(32px, 3.6vw, 48px);
-  --fs-h2-chapter: clamp(28px, 3vw, 38px);
+  --fs-h2-chapter: clamp(28px, 3vw, 44px);
+  --fs-h2-orient: clamp(30px, 3.4vw, 50px);
   --fs-h3: 24px;
 
   --r-btn: 10px;

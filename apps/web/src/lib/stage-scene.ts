@@ -1,7 +1,8 @@
 /**
  * Builds the isometric construction drawing for the scroll story, at build time.
- * Ported from the approved prototype. The markup is the FINISHED drawing (chapter 7), so visitors
- * without JavaScript or with reduced motion see it complete; the story script then scrubs it.
+ * Kept in step with the v2 mockup's M.scene(): every part has an id (see LAYERS and FOCUS in
+ * src/scripts/stage.ts). The markup is the FINISHED drawing (step 7) inside a camera group
+ * (#cam), so visitors without JavaScript see it complete; src/scripts/stage.ts then builds it.
  *
  * Projection: P(x,y,z) = [500 + (x-y)*0.866, 200 + (x+y)*0.5 - z]
  */
@@ -69,16 +70,11 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** A label. data-ch is the chapter that introduces it. */
-const lab = (
-  x: number,
-  y: number,
-  txt: string,
-  ch: number,
-  anchor = "start",
-  id = "",
-  hidden = false,
-) =>
-  `<text${id ? ` id="${id}"` : ""} class="lb" data-ch="${ch}" x="${f(x)}" y="${f(y)}" text-anchor="${anchor}"${hidden ? ' style="opacity:0"' : ""}>${esc(txt)}</text>`;
+const lab = (x: number, y: number, txt: string, ch: number, anchor = "start", id = "") =>
+  `<text${id ? ` id="${id}"` : ""} class="lb" data-ch="${ch}" x="${f(x)}" y="${f(y)}" text-anchor="${anchor}">${esc(txt)}</text>`;
+/** A label that only shows during a step's short story (no data-ch: no layer owns it). */
+const note = (x: number, y: number, txt: string, id: string) =>
+  `<text id="${id}" class="lb" x="${f(x)}" y="${f(y)}" text-anchor="end" style="opacity:0">${esc(txt)}</text>`;
 
 /** Namespaces: origin x, y and name. */
 const NS: [number, number, string][] = [
@@ -112,7 +108,7 @@ export function buildScene(L: StageLabels): string {
   const pods = PODS.map(([id, n, o]) => {
     const ns = NS[n] as [number, number, string];
     const off = OFF[o] as [number, number];
-    return { id, x: ns[0] + off[0], y: ns[1] + off[1] };
+    return { id, ns: n, x: ns[0] + off[0], y: ns[1] + off[1] };
   });
   // Paint back to front.
   const order = [...pods].sort((a, b) => a.x + a.y - (b.x + b.y));
@@ -126,19 +122,20 @@ export function buildScene(L: StageLabels): string {
   for (let i = -120; i <= 480; i += 40) {
     grid += `M${pt(i, -120, 0)}L${pt(i, 480, 0)}M${pt(-120, i, 0)}L${pt(480, i, 0)}`;
   }
-  let h = `<path class="gr" d="${grid}"/>`;
+  let h = `<path id="gr" class="gr" d="${grid}"/>`;
   h += rect(-60, -60, 420, 420, 0, "ln", "vcn") + rect(-25, -25, 385, 385, 0, "thin", "sub");
 
-  // Pencil ghosts: faded out by the time the drawing is finished.
+  // Pencil ghost of the node, namespaces and pods: shown until the pods are built, so it starts
+  // hidden (.off) in the finished drawing.
   let gh = box(0, 0, 0, 360, 360, 24);
   NS.forEach((n) => (gh += box(n[0], n[1], 24, 150, 150, 12)));
-  h += `<g id="ghost" class="gh" style="opacity:0">${gh}</g>`;
+  gh += order.map((p) => box(p.x, p.y, 36, 34, 34, 34)).join("");
+  h += `<g id="ghost" class="gh off">${gh}</g>`;
   h += `<g id="node">${box(0, 0, 0, 360, 360, 24)}</g>`;
   NS.forEach((n, i) => (h += `<g class="ns" id="ns${i}">${box(n[0], n[1], 24, 150, 150, 12)}</g>`));
-  h += `<g id="ghost2" class="gh" style="opacity:0">${order.map((p) => box(p.x, p.y, 36, 34, 34, 34)).join("")}</g>`;
   order.forEach((p) => {
     // In the finished drawing the old web pod (w2) has been rolled to the new yellow one.
-    h += `<g class="pod" id="${p.id}"${p.id === "w2" ? ' style="opacity:0"' : ""}>${box(p.x, p.y, 36, 34, 34, 34)}</g>`;
+    h += `<g class="pod ns${p.ns}p" id="${p.id}"${p.id === "w2" ? ' style="opacity:0"' : ""}>${box(p.x, p.y, 36, 34, 34, 34)}</g>`;
     if (p.id === "w2") h += `<g id="wnew">${box(p.x, p.y, 36, 34, 34, 34, "ty")}</g>`;
   });
 
@@ -146,7 +143,7 @@ export function buildScene(L: StageLabels): string {
     const x = 60 + i * 90;
     h += `<g class="stn" id="st${i}">${box(x, -160, 0, 44, 44, 18)}</g>`;
     const c = P(x + 22, -160, 18);
-    h += lab(c[0], c[1] - 14, s, 3, "middle");
+    h += lab(c[0], c[1] - 14, s, 3, "middle", `stl${i}`);
   });
   const s0 = P(82, -138, 18);
   const s3 = P(352, -138, 18);
@@ -170,7 +167,10 @@ export function buildScene(L: StageLabels): string {
     .join("")}</g>`;
   h += `<g id="chart"><rect x="40" y="560" width="270" height="150" rx="10" class="t"/><text x="58" y="590">${esc(L.chart)}</text><path id="spark" class="ln" style="stroke-width:2" d="M58 680L84 664L110 670L136 648L162 656L188 636L214 644L240 622L266 632L292 612"/><text id="sparkv" x="292" y="590" text-anchor="end"></text></g>`;
   h += `<g id="tag"><path class="thin" d="M820 590L812 392"/><rect x="690" y="590" width="290" height="114" rx="10" class="t"/><text x="718" y="622">${esc(L.bill)}</text><text x="718" y="664" class="big">${esc(L.amount)}</text><text x="718" y="690" class="small">${esc(L.aws)}</text></g>`;
-  h += lab(92, 410, L.vcn, 1) + lab(930, 470, L.subnet, 1, "end") + lab(660, 575, L.machine, 1);
+  h +=
+    lab(92, 410, L.vcn, 1, "start", "lvcn") +
+    lab(930, 470, L.subnet, 1, "end", "lsub") +
+    lab(660, 575, L.machine, 1, "start", "lmach");
   const nl: [number, number, string][] = [
     [430, 170, "end"],
     [792, 335, "start"],
@@ -178,12 +178,14 @@ export function buildScene(L: StageLabels): string {
     [515, 522, "start"],
   ];
   nl.forEach((n, i) => (h += lab(n[0], n[1], NS[i]?.[2] ?? "", 2, n[2], `nl${i}`)));
-  h += lab(g1[0] + 30, g1[1] - 26, L.argo, 3) + lab(o1[0] - 24, o1[1] + 40, L.prometheus, 5, "end");
+  h +=
+    lab(g1[0] + 30, g1[1] - 26, L.argo, 3, "start", "largo") +
+    lab(o1[0] - 24, o1[1] + 40, L.prometheus, 5, "end", "lprom");
   const w3 = top("w3");
-  h += lab(w3[0] - 40, w3[1] - 30, L.alert, 5, "end", "al1", true);
-  h += lab(w3[0] - 40, w3[1] - 30, L.replaced, 5, "end", "al2", true);
+  h += note(w3[0] - 40, w3[1] - 30, L.alert, "al1");
+  h += note(w3[0] - 40, w3[1] - 30, L.replaced, "al2");
   h += `<g id="bad" style="opacity:0"><circle r="7" fill="var(--ink)"/><path d="M-3-3L3 3M3-3L-3 3" stroke="var(--bg)" stroke-width="1.5"/></g>`;
   h += `<circle id="pk1" r="5" class="ty" style="opacity:0"/><circle id="pk2" r="5" class="ty" style="opacity:0"/>`;
   h += `<rect id="tok" x="-8" y="-8" width="16" height="16" class="ty" style="stroke-width:1.4;opacity:0"/>`;
-  return h;
+  return `<g id="cam">${h}</g>`;
 }

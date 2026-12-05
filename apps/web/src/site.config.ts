@@ -57,6 +57,11 @@ export interface SiteConfig {
      * running through it. Off: the headline sits on plain white.
      */
     landingTraffic: boolean;
+    /**
+     * The build story's camera: each step eases the drawing onto its parts (zoom up to 1.35).
+     * Off (the approved design): steps only dim the other parts and the drawing stays put.
+     */
+    storyCamera: boolean;
     /** Read-only cluster console on the home page. */
     liveConsole: boolean;
     /** The "Delete a demo pod" button inside the console. */
@@ -115,6 +120,7 @@ export const site: SiteConfig = {
   },
   features: {
     landingTraffic: true,
+    storyCamera: false,
     liveConsole: true,
     chaosButton: true,
     liveData: "auto",

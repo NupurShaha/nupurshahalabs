@@ -12,6 +12,16 @@ strings:
   secondaryCta: See how it's built
   scrollHint: Scroll to see how this site is built
   storyHeading: How this platform is built
+  # The build story (components/Story.astro): the orientation screen before step 1, the progress
+  # rail and the step counter. {n} and {total} are filled in.
+  orientHeading: This is the platform this website runs on.
+  orientBody: >-
+    Keep scrolling and it gets built in seven steps, the same way I set up platforms for clients.
+    Each step shows what was built and why it matters. At the end, it's live, and you can look
+    inside.
+  orientCue: Scroll to start with step 1
+  railLabel: Build steps
+  stepCount: "{n} of {total}"
   liveNote: >-
     Sample values for now. Once the read-only gateway is running, these come from the cluster
     every few seconds, with a dated snapshot if the feed pauses.
@@ -23,9 +33,6 @@ strings:
   livePods: pods ready
   liveDeploy: since last deploy
   sampleBadge: Sample data
-  # Shown in the small terminal before the first chapter is reached.
-  termIdleCommand: "$ terraform plan"
-  termIdleOutput: "Plan: 9 to add, 0 to change, 0 to destroy."
   # Labels inside the isometric drawing. The number after "stage" is the chapter that shows it.
   stage1Vcn: VCN 10.0.0.0/16
   stage1Subnet: Public subnet 10.0.1.0/24
