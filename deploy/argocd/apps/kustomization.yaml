@@ -8,3 +8,6 @@ resources:
   - image-policy.yaml
   - site.yaml
   - tunnel.yaml
+  - data.yaml
+  - sandbox.yaml
+  - gateway.yaml
