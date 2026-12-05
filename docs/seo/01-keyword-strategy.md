@@ -195,7 +195,9 @@ Source: https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-
 Sign in at https://www.bing.com/webmasters and choose **Import from Google Search Console**. It
 copies the verified site and its sitemap.
 
-Tell the next session when A and B are done; SEO-2 will check the live result.
+**Status 2026-12-05:** A, B and C done by the owner. Checked: no obfuscated email on the live
+pages, and the Google verification TXT record is on the apex. Sitemap submission and Bing are
+the owner's report.
 
 ## 8. Owner decisions and inputs needed
 
