@@ -13,5 +13,5 @@ resources:
   - deployment.yaml
 images:
   - name: ghcr.io/nupurshaha/nupurshahalabs-sandbox
-    newTag: sha-4612a6ef8cb6
-    digest: sha256:1277c15d2d017238810d6aec83dc8b7d3063d0a714750a86d9c9419d99e0015a
+    newTag: sha-a3ba8fbe2078
+    digest: sha256:59998905f1bd4f922a00cae736f8bb9b501530bbda16c461d8c5a5cf3769a276
