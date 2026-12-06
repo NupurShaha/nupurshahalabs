@@ -66,6 +66,12 @@ export interface SiteConfig {
    * key file off.
    */
   indexNowKey: string;
+  /**
+   * /.well-known/security.txt (RFC 9116): how to report a security issue, using contact.email.
+   * Its Expires date is the build date plus this many days, so every deploy renews it. Keep it
+   * under 365 (the RFC's advice). 0 turns the file off.
+   */
+  securityTxtDays: number;
   nav: NavLink[];
   primaryCta: { label: string; shortLabel: string };
   footer: {
@@ -139,6 +145,7 @@ export const site: SiteConfig = {
   ],
   pricing: "Pricing on request. Every engagement starts with a free 30-minute call.",
   indexNowKey: "b51138cf52c4a67a2b7083aa6c3588fd",
+  securityTxtDays: 180,
   nav: [
     { label: "Services", href: "/#services" },
     { label: "How it's built", href: "/#build" },

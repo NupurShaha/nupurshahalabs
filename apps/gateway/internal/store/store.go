@@ -208,6 +208,19 @@ func (s *Store) Prune(ctx context.Context) error {
 	return err
 }
 
+// CapRequests keeps at most max rows in the request log by deleting the oldest (lowest id). Every
+// page view becomes a row, so a flood could otherwise fill the database volume long before the
+// hourly age-based prune runs. With fewer than max rows the subquery is NULL and nothing goes.
+func (s *Store) CapRequests(ctx context.Context, max int64) error {
+	if max <= 0 {
+		return nil
+	}
+	_, err := s.App.Exec(ctx, `
+		DELETE FROM requests
+		WHERE id <= (SELECT id FROM requests ORDER BY id DESC OFFSET $1 LIMIT 1)`, max)
+	return err
+}
+
 // Traffic builds the Traffic tab from the request log.
 func (s *Store) Traffic(ctx context.Context, sloPct float64) (model.Traffic, error) {
 	t := model.Traffic{RPM: make([]int, 0, 30), Recent: []model.RequestLine{}}

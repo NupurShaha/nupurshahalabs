@@ -20,6 +20,3 @@ docs/private/
 .vscode/*
 !.vscode/extensions.json
 
-# Local AI assistant instructions and settings (kept on this machine only)
-CLAUDE.md
-.claude/

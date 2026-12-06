@@ -74,7 +74,7 @@ in other namespaces.
 | Slow or huge requests | `http.Server` timeouts (read header 2 s, read 5 s, write 10 s, idle 60 s), a 2 KB body cap, header size cap, JSON decoding with unknown fields rejected |
 | Slow upstreams | Every upstream call has a context timeout. On failure the last good value is served with `status: degraded` |
 | The GitHub rate limit (60 an hour, no token) | Only the leader replica calls GitHub, every 5 minutes. Finished runs are stored in Postgres and never fetched again |
-| Database growth | The leader deletes request rows older than 35 days every hour |
+| Database growth | The leader deletes request rows older than 35 days every hour, and every minute trims the request log to its newest `REQUEST_ROWS_MAX` rows (default 1.5 million, about 400 MB), so a flood of page views cannot fill the 2 Gi volume |
 | Gateway memory | Limits on the container, bounded caches (fixed set of keys), bounded log reads per poll |
 
 ### Terminal
@@ -132,6 +132,14 @@ forging (nginx escapes JSON and the gateway sanitises again), terminal injection
 match, never executed), chaos bypass (Turnstile checked on the server, global lock, UID
 precondition, delete right only in `sandbox`), CSRF (JSON content type forces a preflight),
 and workflow injection (no untrusted expressions in `run` steps).
+
+## Security audit (2026-12-06)
+
+An audit of the live site and repository found an open redirect in the site's nginx config, now
+fixed: a path starting with a backslash, such as `/%5Cevil.com/`, was redirected to
+`Location: /\evil.com`, which browsers follow to another site. The three rewrites now only take
+paths that start with a letter or digit. The same audit added the request log row cap above and
+`/.well-known/security.txt`.
 
 ## Consequences
 

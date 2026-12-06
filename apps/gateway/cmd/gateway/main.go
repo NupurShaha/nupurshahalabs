@@ -186,10 +186,16 @@ func main() {
 func lead(ctx context.Context, log *slog.Logger, srv *api.Server, st *store.Store, k *kube.Client, gh *github.Client, in *ingest.Ingester) {
 	me := env("POD_NAME", "gateway")
 	snapNS, snapCM := env("SNAPSHOT_NAMESPACE", "site"), env("SNAPSHOT_CONFIGMAP", "live-snapshot")
+	// The request log's row cap. About 250 bytes a row with indexes, so the default is roughly
+	// 400 MB, a fifth of the 2 Gi volume, and room for 35 days at about 30 requests a minute.
+	maxRows, err := strconv.ParseInt(env("REQUEST_ROWS_MAX", "1500000"), 10, 64)
+	if err != nil || maxRows < 10000 {
+		maxRows = 1500000
+	}
 	tick := time.NewTicker(5 * time.Second)
 	defer tick.Stop()
 	leader := false
-	var lastIngest, lastSample, lastGitHub, lastSnap, lastPrune time.Time
+	var lastIngest, lastSample, lastGitHub, lastSnap, lastPrune, lastCap time.Time
 	run := func(name string, every time.Duration, last *time.Time, fn func(context.Context) error) {
 		if time.Since(*last) < every {
 			return
@@ -246,5 +252,6 @@ func lead(ctx context.Context, log *slog.Logger, srv *api.Server, st *store.Stor
 			return k.PatchConfigMapData(c, snapNS, snapCM, map[string]string{"snapshot.json": string(b)})
 		})
 		run("prune", time.Hour, &lastPrune, st.Prune)
+		run("cap", time.Minute, &lastCap, func(c context.Context) error { return st.CapRequests(c, maxRows) })
 	}
 }
