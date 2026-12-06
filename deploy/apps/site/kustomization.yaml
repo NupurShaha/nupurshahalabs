@@ -18,5 +18,5 @@ resources:
   - rbac-gateway.yaml
 images:
   - name: ghcr.io/nupurshaha/nupurshahalabs-web
-    newTag: sha-44419bd32c20
-    digest: sha256:89cdfb6d68b2f1477213bc6757d2805f352a178a41fc7afc6c2f3a26089694e7
+    newTag: sha-a3ba8fbe2078
+    digest: sha256:11b8f842e5205d3b04b1f6964ec18ec9bd40853a92af3bf00289f04e6bbf8941
