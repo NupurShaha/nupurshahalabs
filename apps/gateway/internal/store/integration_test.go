@@ -147,6 +147,29 @@ func TestIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// The row cap keeps the newest rows and is a no-op under the cap.
+	var before, after, newest, newestAfter int64
+	if err := s.App.QueryRow(ctx, `SELECT count(*), coalesce(max(id), 0) FROM requests`).Scan(&before, &newest); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CapRequests(ctx, before+10); err != nil {
+		t.Fatal("cap above count:", err)
+	}
+	if err := s.App.QueryRow(ctx, `SELECT count(*) FROM requests`).Scan(&after); err != nil || after != before {
+		t.Fatalf("cap above count deleted rows: %d -> %d (%v)", before, after, err)
+	}
+	if before > 1 {
+		if err := s.CapRequests(ctx, 1); err != nil {
+			t.Fatal("cap to 1:", err)
+		}
+		if err := s.App.QueryRow(ctx, `SELECT count(*), max(id) FROM requests`).Scan(&after, &newestAfter); err != nil {
+			t.Fatal(err)
+		}
+		if after != 1 || newestAfter != newest {
+			t.Fatalf("cap to 1 left %d rows, newest %d, want 1 row with id %d", after, newestAfter, newest)
+		}
+	}
+
 	// CI runs: stages round-trip through jsonb, and a run is stored once.
 	synced := now.Add(-time.Minute)
 	run := CIRun{ID: 9000000001, Workflow: "web", SHA: "abc1234", Message: "test run", Committed: now.Add(-5 * time.Minute),
